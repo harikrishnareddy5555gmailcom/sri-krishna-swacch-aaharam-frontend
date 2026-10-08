@@ -1,0 +1,330 @@
+/**
+ * Sri Krishna Swacch Aaharam — Master Design System & Theme
+ * 
+ * Provides unified theme variables, glassmorphism tokens,
+ * natural food palettes, micro-animation keyframes, and global dark-mode overrides.
+ */
+
+:root {
+  /* ── 1. Sri Krishna Swacch Aaharam Brand Colors ── */
+  --brand-forest: #0E4D2A;
+  --brand-forest-light: #156639;
+  --brand-forest-dark: #09341C;
+  --brand-gold: #D49F2B;
+  --brand-gold-light: #E0B042;
+  --brand-gold-dark: #C89228;
+  --brand-cream: #FAF6ED;
+  --brand-sand: #F5EDE0;
+  --brand-clay: #E6DAC6;
+
+  /* ── 2. Backgrounds & Surfaces (Light Mode) ── */
+  --color-bg: #FAF6ED;
+  --color-bg-subtle: #FFFFFF;
+  --color-bg-muted: #F5EDE0;
+  --surface: #FFFFFF;
+  --surface-secondary: #F5EDE0;
+  --color-text: #182B21;
+  --color-text-subtle: #425B4C;
+  --color-text-muted: #688072;
+  --color-border: #E3D8C3;
+  --color-border-strong: #CFBEA3;
+
+  /* Form & Interactive Tokens */
+  --input-bg: #FFFFFF;
+  --input-border: #D8CEBD;
+  --input-text: #182B21;
+  --card-shadow: 0 4px 20px rgba(14, 77, 42, 0.08);
+
+  /* ── 3. Glassmorphism & Elevation ── */
+  --header-bg-glass: rgba(250, 246, 237, 0.92);
+  --header-border-glass: rgba(14, 77, 42, 0.12);
+  --header-blur: blur(16px);
+  --card-glass-bg: rgba(255, 255, 255, 0.9);
+  --card-glass-border: rgba(14, 77, 42, 0.08);
+
+  /* ── 4. Shadows ── */
+  --shadow-premium-sm: 0 2px 8px rgba(14, 77, 42, 0.05);
+  --shadow-premium-md: 0 6px 20px rgba(14, 77, 42, 0.08);
+  --shadow-premium-lg: 0 12px 36px rgba(14, 77, 42, 0.13);
+  --shadow-gold-glow: 0 0 20px rgba(212, 159, 43, 0.25);
+
+  /* ── 5. Interactive & Focus Rings ── */
+  --focus-ring: 0 0 0 3px rgba(212, 159, 43, 0.35);
+  --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+/* ── 6. Global Dark Mode Palette ── */
+html[data-theme="dark"],
+[data-theme="dark"],
+body[data-theme="dark"] {
+  /* Brand accents in dark mode */
+  --brand-forest: #2EB875;
+  --brand-forest-light: #44DB93;
+  --brand-forest-dark: #12492D;
+  --brand-gold: #E5AC35;
+  --brand-gold-light: #F3C55C;
+  --brand-gold-dark: #C89228;
+
+  /* Natural Food Forest Near-Black Surfaces */
+  --color-bg: #07150E;
+  --color-bg-subtle: #0D2218;
+  --color-bg-muted: #132D21;
+  --surface: #0D2218;
+  --surface-secondary: #132D21;
+
+  /* Accessible Warm Cream Typography */
+  --color-text: #FAF6ED;
+  --color-text-subtle: #CAD6CF;
+  --color-text-muted: #8E9F95;
+
+  /* Forest Toned Borders */
+  --color-border: #1B3C2D;
+  --color-border-strong: #275640;
+
+  /* Brand Overrides for dark backgrounds */
+  --brand-cream: #07150E;
+  --brand-sand: #0D2218;
+  --brand-clay: #132D21;
+
+  /* Form & Interactive Tokens */
+  --input-bg: #0A1C14;
+  --input-border: #204735;
+  --input-text: #FAF6ED;
+  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+
+  /* Glassmorphism in Dark Mode */
+  --header-bg-glass: rgba(7, 21, 14, 0.94);
+  --header-border-glass: rgba(43, 90, 68, 0.35);
+  --card-glass-bg: rgba(13, 34, 24, 0.88);
+  --card-glass-border: rgba(43, 90, 68, 0.3);
+
+  /* Shadows */
+  --shadow-premium-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-premium-md: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-premium-lg: 0 12px 36px rgba(0, 0, 0, 0.65);
+
+  color-scheme: dark;
+}
+
+/* ── 6b. Deep Dark Mode Element Visibility & Contrast Overrides ── */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .page-root,
+html[data-theme="dark"] .page-main,
+html[data-theme="dark"] .admin-shell-layout,
+html[data-theme="dark"] .admin-main-wrapper,
+html[data-theme="dark"] .admin-main-wrapper main {
+  background-color: #07150E !important;
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] .admin-topbar,
+html[data-theme="dark"] header:not(.announcement-bar) {
+  background: rgba(7, 21, 14, 0.95) !important;
+  border-bottom-color: #1B3C2D !important;
+}
+
+/* Headings & Text Contrast in Dark Mode */
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6 {
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] p {
+  color: #CAD6CF;
+}
+
+html[data-theme="dark"] .text-forest {
+  color: #44DB93 !important;
+}
+
+html[data-theme="dark"] .text-gold {
+  color: #F3C55C !important;
+}
+
+html[data-theme="dark"] .text-subtle {
+  color: #CAD6CF !important;
+}
+
+html[data-theme="dark"] .text-muted {
+  color: #8E9F95 !important;
+}
+
+/* Cards & Surface Containers in Dark Mode */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] [class*="-card"]:not(.hero-rounded-card),
+html[data-theme="dark"] .glass-panel,
+html[data-theme="dark"] .section--cream,
+html[data-theme="dark"] .bg-surface,
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background: #FFF"],
+html[data-theme="dark"] [style*="background-color: #fff"],
+html[data-theme="dark"] [style*="background-color: #FFF"],
+html[data-theme="dark"] [style*="backgroundColor: '#ffffff'"],
+html[data-theme="dark"] [style*="backgroundColor: '#FAF8F4'"] {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+
+/* Tables & Data Grid Contrast in Dark Mode */
+html[data-theme="dark"] table {
+  color: #FAF6ED !important;
+  border-color: #1B3C2D !important;
+}
+
+html[data-theme="dark"] thead th,
+html[data-theme="dark"] th {
+  background-color: #132D21 !important;
+  color: #F3C55C !important;
+  border-color: #1B3C2D !important;
+}
+
+html[data-theme="dark"] td {
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] tr:hover td {
+  background-color: rgba(46, 184, 117, 0.08) !important;
+}
+
+/* Inputs, Textareas, Selects in Dark Mode */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0A1C14 !important;
+  border-color: #204735 !important;
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8E9F95 !important;
+}
+
+/* Secondary & Ghost Buttons in Dark Mode */
+html[data-theme="dark"] button:not([class*="primary"]):not([class*="admin-mobile"]):not(.btn-primary) {
+  border-color: #275640 !important;
+  color: #FAF6ED !important;
+}
+
+/* Modal Windows in Dark Mode */
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] [role="dialog"] {
+  background-color: #0D2218 !important;
+  border-color: #275640 !important;
+  color: #FAF6ED !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* ── 6c. Responsive Screen & Mobile Auto-Adjustment ── */
+* {
+  overflow-wrap: break-word;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+}
+
+.card, [class*="-card"], .glass-panel {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  /* Tables auto-scroll smoothly on small mobile screens */
+  .table-responsive,
+  table {
+    display: block !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Grid containers auto-fit viewport width */
+  .grid, [class*="grid"] {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ── 7. Micro-Animations ── */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(212, 159, 43, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(212, 159, 43, 0.35);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.animate-slide-down {
+  animation: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite;
+}
+
+.shimmer-loading {
+  background: linear-gradient(90deg, var(--color-bg-muted) 25%, var(--color-bg-subtle) 50%, var(--color-bg-muted) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ── 8. Global Focus & Accessibility ── */
+:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

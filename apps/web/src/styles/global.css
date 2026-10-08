@@ -1,0 +1,767 @@
+/**
+ * Global CSS — Design System Foundation
+ *
+ * This file establishes the design tokens and base styles.
+ * All component styles should reference these tokens.
+ *
+ * Structure:
+ *   1. CSS Custom Properties (Design Tokens)
+ *   2. CSS Reset
+ *   3. Base Typography
+ *   4. Utility Classes
+ *   5. Responsive Breakpoints
+ */
+
+/* ─── 1. Google Font Import ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import './theme.css';
+@import './premium-ui.css';
+
+/* ─── 2. Design Tokens ───────────────────────────────────────────────────── */
+:root {
+  /* Brand Palette — Sri Krishna Swacch Aaharam Forest Green */
+  --color-primary-50: #f0f7f3;
+  --color-primary-100: #dcefe4;
+  --color-primary-200: #bddfcc;
+  --color-primary-300: #8ec7a9;
+  --color-primary-400: #55a87e;
+  --color-primary-500: #298a58;
+  --color-primary-600: #1b6f44;
+  --color-primary-700: #134e2f;
+  --color-primary-800: #0e4d2a;
+  --color-primary-900: #09341c;
+
+  /* Traditional Gold Palette */
+  --color-accent-50: #fdfaf2;
+  --color-accent-100: #f9f0db;
+  --color-accent-200: #f2deb4;
+  --color-accent-500: #d49f2b;
+  --color-accent-600: #c89228;
+  --color-accent-700: #a7751c;
+
+  /* Neutral Palette — Warm Organic Slate */
+  --color-neutral-50: hsl(210, 20%, 98%);
+  --color-neutral-100: hsl(215, 18%, 94%);
+  --color-neutral-200: hsl(215, 14%, 87%);
+  --color-neutral-300: hsl(215, 12%, 75%);
+  --color-neutral-400: hsl(215, 10%, 58%);
+  --color-neutral-500: hsl(215, 10%, 45%);
+  --color-neutral-600: hsl(215, 14%, 33%);
+  --color-neutral-700: hsl(215, 18%, 23%);
+  --color-neutral-800: hsl(215, 24%, 15%);
+  --color-neutral-900: hsl(215, 30%, 10%);
+
+  /* Semantic Colors */
+  --color-success-50: hsl(142, 76%, 95%);
+  --color-success-200: hsl(142, 72%, 80%);
+  --color-success-500: hsl(142, 72%, 29%);
+  --color-success-600: hsl(142, 76%, 24%);
+
+  --color-warning-50: hsl(43, 100%, 95%);
+  --color-warning-200: hsl(43, 96%, 80%);
+  --color-warning-500: hsl(43, 96%, 56%);
+  --color-warning-600: hsl(32, 95%, 44%);
+
+  --color-error-50: hsl(0, 86%, 97%);
+  --color-error-200: hsl(0, 86%, 85%);
+  --color-error-500: hsl(0, 72%, 51%);
+  --color-error-600: hsl(0, 74%, 42%);
+
+  --color-info-50: hsl(215, 60%, 96%);
+  --color-info-200: hsl(215, 60%, 85%);
+  --color-info-500: hsl(215, 70%, 45%);
+  --color-info-600: hsl(215, 70%, 35%);
+
+  /* Semantic Aliases */
+  --color-bg: hsl(0, 0%, 100%);
+  --color-bg-subtle: var(--color-neutral-50);
+  --color-bg-muted: var(--color-neutral-100);
+  --color-text: var(--color-neutral-900);
+  --color-text-subtle: var(--color-neutral-600);
+  --color-text-muted: var(--color-neutral-500);
+  --color-border: var(--color-neutral-200);
+  --color-border-strong: var(--color-neutral-300);
+
+  /* Typography */
+  --font-family-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  --font-size-2xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --font-size-4xl: 2.25rem;
+  --font-size-5xl: 3rem;
+
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.2;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.7;
+
+  /* Spacing Scale (4px base) */
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Border Radius */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Enhanced Shadows with Natural Depth */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.18);
+  --shadow-glow: 0 0 20px -3px hsla(158, 64%, 32%, 0.22);
+  --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-blur: blur(12px);
+
+  /* Z-index Scale */
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-overlay: 1200;
+  --z-modal: 1300;
+  --z-toast: 1400;
+
+  /* Breakpoints (reference only — use media queries) */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+
+  /* Deterministic light color-scheme across Chrome, Opera, Edge, Safari */
+  color-scheme: light;
+}
+
+/* Theme overrides are defined centrally in theme.css */
+
+/* ─── 3. CSS Reset ───────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  color-scheme: light;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+main, section, article, header, footer {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+img,
+video,
+svg,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a {
+  color: var(--color-primary-600);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Focus styles for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* ─── Skip to Main Content Link (Accessibility) ────────────────────────── */
+.skip-to-content-link {
+  position: absolute;
+  top: -9999px;
+  left: var(--space-4);
+  z-index: var(--z-toast);
+  padding: 0.625rem 1.25rem;
+  background-color: var(--color-primary-600);
+  color: #ffffff !important;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  text-decoration: none;
+  transition: top var(--transition-fast) ease-out;
+}
+
+.skip-to-content-link:focus,
+.skip-to-content-link:focus-visible {
+  top: var(--space-3);
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* ─── 4. Base Utility Classes ────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+  box-sizing: border-box;
+}
+
+/* Text wrapping safety across all devices */
+h1, h2, h3, h4, h5, h6, p, span, a, label {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+code, pre {
+  font-family: var(--font-family-mono);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+td, th {
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: var(--space-8);
+  }
+}
+
+/* ─── 5. Micro-Animations & Skeleton Shimmer ─────────────────────────────── */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-base) forwards;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-neutral-100) 25%,
+    var(--color-neutral-200) 50%,
+    var(--color-neutral-100) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite ease-in-out;
+  border-radius: var(--radius-md);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.card-hover {
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Accessible interactive focus */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary-600);
+  outline-offset: 2px;
+}
+
+/* ─── 6. Design System Form Controls ─────────────────────────────────────── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin-bottom: var(--space-4);
+}
+
+.form-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.form-label--required::after {
+  content: ' *';
+  color: var(--color-error-600);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  line-height: var(--line-height-normal);
+}
+
+.form-input:hover:not(:disabled),
+.form-select:hover:not(:disabled),
+.form-textarea:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-600);
+  box-shadow: 0 0 0 3px hsla(158, 64%, 32%, 0.15);
+}
+
+.form-input--error,
+.form-select--error,
+.form-textarea--error {
+  border-color: var(--color-error-500) !important;
+}
+
+.form-input--error:focus,
+.form-select--error:focus,
+.form-textarea--error:focus {
+  box-shadow: 0 0 0 3px hsla(0, 72%, 51%, 0.15) !important;
+}
+
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
+  background-color: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.form-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-error-600);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.form-helper {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+  margin-top: var(--space-1);
+}
+
+/* ─── 7. Responsive Tables ────────────────────────────────────────────────── */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  box-shadow: var(--shadow-xs);
+}
+
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+  background: var(--color-neutral-300);
+  border-radius: var(--radius-full);
+}
+
+/* ─── 8. Mobile Touch Target Accessibility ────────────────────────────────── */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── 9. Luxury Botanical Storefront Tokens & Utilities (Phase 20D.2) ────── */
+.announcement-bar {
+  background-color: var(--color-primary-800);
+  color: #fefce8;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  position: relative;
+  z-index: calc(var(--z-sticky) + 1);
+}
+
+.category-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--transition-fast) ease;
+}
+
+.category-circle:hover {
+  transform: translateY(-3px);
+  text-decoration: none;
+}
+
+.category-circle-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-fast) ease;
+}
+
+.category-circle:hover .category-circle-icon,
+.category-circle--active .category-circle-icon {
+  border-color: var(--color-primary-600);
+  background-color: var(--color-primary-50);
+  box-shadow: 0 0 0 3px hsla(158, 64%, 32%, 0.15);
+}
+
+.category-circle-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* Luxury Card */
+.card-luxury {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.card-luxury:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-border-strong);
+}
+
+/* Bestseller & Discount Badges */
+.badge-bestseller {
+  background-color: #d97706;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.badge-discount-tag {
+  background-color: #0f523e;
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.2rem 0.45rem;
+  border-radius: var(--radius-sm);
+}
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--font-size-xs);
+  color: #b45309;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Direct Add Button */
+.btn-add-quick {
+  background-color: var(--color-primary-700);
+  color: #ffffff;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-add-quick:hover:not(:disabled) {
+  background-color: var(--color-primary-800);
+  transform: translateY(-1px);
+}
+
+.btn-add-quick:disabled {
+  background-color: var(--color-neutral-300);
+  color: var(--color-neutral-600);
+  cursor: not-allowed;
+}
+
+/* Sticky PDP Bottom Bar */
+.sticky-pdp-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  padding: 0.75rem 1rem;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* ─── 10. Phase 20D.5: Premium Motion, Image Loading & Restrained 3D Depth ─── */
+
+/* Smooth Image Fade-In to eliminate abrupt layout pops */
+.image-fade-in {
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.image-fade-in.loaded {
+  opacity: 1;
+}
+
+/* Shimmer Skeleton Placeholder */
+.image-skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    hsl(38, 30%, 94%) 0%,
+    hsl(38, 40%, 97%) 50%,
+    hsl(38, 30%, 94%) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSkeleton 1.8s infinite ease-in-out;
+}
+
+@keyframes shimmerSkeleton {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Restrained 3D Depth Layering for Luxury Cards */
+.depth-card-3d {
+  transform: perspective(1000px) translateZ(0);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s ease;
+  will-change: transform, box-shadow;
+}
+
+.depth-card-3d:hover {
+  transform: perspective(1000px) translateY(-4px) rotateX(1deg);
+  box-shadow: 0 14px 28px -6px rgba(7, 51, 39, 0.12),
+              0 8px 10px -6px rgba(7, 51, 39, 0.06);
+}
+
+/* Wishlist Button Micro-interaction */
+.btn-wishlist-toggle {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.15s ease;
+}
+
+.btn-wishlist-toggle:active {
+  transform: scale(0.88);
+}
+
+/* Reduced Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  .depth-card-3d,
+  .card-luxury,
+  .btn-wishlist-toggle,
+  .category-circle,
+  .btn-add-quick {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .image-skeleton-shimmer {
+    animation: none !important;
+  }
+}
+
+
+

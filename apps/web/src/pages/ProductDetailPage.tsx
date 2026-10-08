@@ -1,0 +1,1357 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  getPublicProductBySlug,
+  getPublicProducts,
+  formatPrice,
+  calculateDiscountPercentage,
+  calculateDiscountAmount,
+} from '../api/catalog.js';
+import { useCartSafe } from '../cart/CartContext.js';
+import { useWishlist } from '../wishlist/WishlistContext.js';
+import { Header, Footer } from '../components/index.js';
+import { VishkaraaBrandMark, WishlistHeartIcon } from '../components/BotanicalIcons.js';
+import { ArtisanalFoliageCorner } from '../components/ArtisanalIcons.js';
+import { buildBuyNowQuery } from '../api/checkout.js';
+import DeliveryEstimatorWidget from '../components/DeliveryEstimatorWidget.js';
+import { ColdPressedAdvisoryWidget } from '../components/ColdPressedAdvisoryWidget.js';
+import { useCurrency } from '../context/CurrencyContext.js';
+import { ProductVariantStatus } from '@vishkaraa/types';
+import type { PublicProductDetailDto, PublicVariantDto, PublicProductListItem } from '@vishkaraa/types';
+
+
+/**
+ * Product Detail Page — Anveshan-inspired Luxury Experience (Phase 20D.2)
+ *
+ * Displays multi-image gallery with thumbnails and arrow navigation,
+ * clear pricing, authoritative discount calculation, variant cards,
+ * discreet stock indicators, Uses & Features points, and sticky bottom bar.
+ */
+export default function ProductDetailPage(): React.ReactElement {
+  const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+  const [product, setProduct] = useState<PublicProductDetailDto | null>(null);
+  const [selectedVariant, setSelectedVariant] = useState<PublicVariantDto | null>(null);
+  const [relatedProducts, setRelatedProducts] = useState<PublicProductListItem[]>([]);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const cartContext = useCartSafe();
+  const itemCount = cartContext?.itemCount ?? 0;
+  const { isWishlisted, addToWishlist, removeFromWishlist, items: wishlistItems } = useWishlist();
+  const { formatDualPrice } = useCurrency();
+  const [quantity, setQuantity] = useState(1);
+  const [isAdding, setIsAdding] = useState(false);
+  const [addSuccessMessage, setAddSuccessMessage] = useState<string | null>(null);
+  const [addErrorMessage, setAddErrorMessage] = useState<string | null>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+
+  // Monitor scroll to display bottom sticky purchase bar
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowStickyBar(window.scrollY > 450);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // When customer selects a size (e.g. 5 L):
+  // 1. If 5 L variant has specific imageUrl, automatically swap hero to that 5 L container photo (slot 0)
+  // 2. That variant image is first slot in thumbnails carousel, followed by shared images
+  // 3. Smooth CSS transition without layout shifts
+  const handleSelectVariant = (v: PublicVariantDto) => {
+    setSelectedVariant(v);
+    if (v.imageUrl) {
+      setActiveImageIndex(0);
+    } else if (product?.media) {
+      const idx = product.media.findIndex((m) => (m as { variantId?: string }).variantId === v.id);
+      if (idx !== -1) {
+        setActiveImageIndex(idx);
+      }
+    }
+  };
+
+  const handleAddToCart = async (goToCart = false): Promise<void> => {
+    if (!product || !cartContext) return;
+    const variantToUse = selectedVariant ?? product.variants.find((v) => v.status === ProductVariantStatus.ACTIVE) ?? product.variants[0];
+    if (!variantToUse) {
+      setAddErrorMessage('No active variant available for this product');
+      return;
+    }
+    setIsAdding(true);
+    setAddSuccessMessage(null);
+    setAddErrorMessage(null);
+    try {
+      await cartContext.addToCart(product.id, variantToUse.id, quantity);
+      if (goToCart) {
+        void navigate('/cart');
+      } else {
+        setAddSuccessMessage(`Added ${quantity} × ${product.name} to cart!`);
+        setTimeout(() => setAddSuccessMessage(null), 3000);
+      }
+    } catch (err) {
+      setAddErrorMessage((err as Error).message || 'Failed to add item to cart');
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const handleBuyNow = (): void => {
+    if (!product) return;
+    if (product.isOutOfStock) {
+      setAddErrorMessage('This product is currently sold out.');
+      return;
+    }
+    const variantToUse =
+      selectedVariant ??
+      product.variants.find((v) => v.isDefault) ??
+      product.variants.find((v) => v.status === ProductVariantStatus.ACTIVE) ??
+      product.variants[0];
+
+    if (!variantToUse) {
+      setAddErrorMessage('No package option available for this product');
+      return;
+    }
+    if (variantToUse.status !== ProductVariantStatus.ACTIVE) {
+      setAddErrorMessage('The selected package option is no longer available');
+      return;
+    }
+
+    const buyNowQty = Math.max(1, Math.min(quantity, 20));
+    const buyNowQuery = buildBuyNowQuery(product.id, variantToUse.id, buyNowQty);
+
+    void navigate({
+      pathname: '/checkout',
+      search: buyNowQuery,
+    });
+  };
+
+  useEffect(() => {
+    if (!slug) return;
+    setLoading(true);
+    setError(null);
+    getPublicProductBySlug(slug)
+      .then((p) => {
+        setProduct(p);
+        const defaultVar = p.variants.find((v) => v.isDefault) ?? p.variants[0] ?? null;
+        setSelectedVariant(defaultVar);
+        setActiveImageIndex(0);
+
+        // Fetch similar / related products in category
+        if (p.categoryId) {
+          getPublicProducts({ categoryId: p.categoryId, limit: 6 })
+            .then((res) => {
+              const others = (res.data || []).filter(
+                (item) => item.id !== p.id && item.slug !== p.slug,
+              );
+              setRelatedProducts(others);
+            })
+            .catch(() => {
+              getPublicProducts({ limit: 6 })
+                .then((res) => {
+                  const others = (res.data || []).filter(
+                    (item) => item.id !== p.id && item.slug !== p.slug,
+                  );
+                  setRelatedProducts(others);
+                })
+                .catch(() => {});
+            });
+        }
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [slug]);
+
+  // Dynamic multi-size gallery:
+  // Slot 0: Selected variant container photo (if provided)
+  // Subsequent slots: Variant-specific secondary media, then shared product images & certificates
+  const galleryMedia = useMemo(() => {
+    if (!product) return [];
+    const items: Array<{ id: string; url: string; altText?: string }> = [];
+    const seenUrls = new Set<string>();
+
+    // 1. Variant container hero image
+    if (selectedVariant?.imageUrl) {
+      items.push({
+        id: `var-hero-${selectedVariant.id}`,
+        url: selectedVariant.imageUrl,
+        altText: `${product.name} - ${selectedVariant.packageSize || selectedVariant.name}`,
+      });
+      seenUrls.add(selectedVariant.imageUrl);
+
+      // Any variant secondary media
+      if (Array.isArray(selectedVariant.mediaUrls)) {
+        selectedVariant.mediaUrls.forEach((u, i) => {
+          if (!seenUrls.has(u)) {
+            seenUrls.add(u);
+            items.push({
+              id: `var-media-${selectedVariant.id}-${i}`,
+              url: u,
+              altText: `${product.name} - ${selectedVariant.packageSize || selectedVariant.name} view ${i + 1}`,
+            });
+          }
+        });
+      }
+    }
+
+    // 2. Shared product images (infographics, certifications, etc.)
+    if (Array.isArray(product.images)) {
+      product.images.forEach((u, idx) => {
+        if (!seenUrls.has(u)) {
+          seenUrls.add(u);
+          items.push({
+            id: `shared-img-${idx}`,
+            url: u,
+            altText: `${product.name} shared photo ${idx + 1}`,
+          });
+        }
+      });
+    }
+
+    // 3. Legacy media entries
+    if (Array.isArray(product.media)) {
+      product.media.forEach((m) => {
+        if (!seenUrls.has(m.url)) {
+          seenUrls.add(m.url);
+          items.push({
+            id: m.id || `media-${m.url}`,
+            url: m.url,
+            altText: m.altText || `${product.name} gallery image`,
+          });
+        }
+      });
+    }
+
+    return items;
+  }, [product, selectedVariant]);
+
+  if (loading) {
+    return (
+      <div className="product-detail-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
+        <Header />
+        <div className="container" style={{ flex: 1, padding: '4rem 1rem' }}>
+          <div className="skeleton-shimmer" style={{ height: '400px', borderRadius: 'var(--radius-2xl)', maxWidth: '900px', margin: '0 auto' }} aria-label="Loading product..." />
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="product-detail-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
+        <Header />
+        <div className="container" style={{ flex: 1, padding: '4rem 1rem', textAlign: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <VishkaraaBrandMark size={56} color="#073327" accentColor="#c48b28" />
+          </div>
+          <h1 style={{ marginTop: '0.5rem', color: '#073327' }}>Product Not Found</h1>
+          <p style={{ color: 'var(--color-text-subtle)', marginBottom: '2rem' }}>{error ?? 'This product is no longer available.'}</p>
+          <Link to="/products" id="back-to-catalog" style={{ textDecoration: 'none' }}>
+            <button type="button" className="btn-add-quick" style={{ padding: '0.75rem 1.5rem', fontSize: '1rem' }}>
+              ← Back to Catalog
+            </button>
+          </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  const allMedia = galleryMedia;
+  const currentImage = allMedia[activeImageIndex] ?? allMedia[0];
+
+  const handlePrevImage = () => {
+    if (allMedia.length <= 1) return;
+    setActiveImageIndex((prev) => (prev === 0 ? allMedia.length - 1 : prev - 1));
+  };
+
+  const handleNextImage = () => {
+    if (allMedia.length <= 1) return;
+    setActiveImageIndex((prev) => (prev === allMedia.length - 1 ? 0 : prev + 1));
+  };
+
+  return (
+    <div className="product-detail-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', width: '100%', maxWidth: '100vw', overflowX: 'hidden', boxSizing: 'border-box' }}>
+      <Header />
+
+      <main id="main-content" style={{ flex: 1, paddingBottom: '5rem' }}>
+        <div className="container" style={{ paddingTop: '1.5rem' }}>
+          {/* Breadcrumb & Cart Badge Bar */}
+          <div className="breadcrumb-cart-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <nav className="breadcrumb" aria-label="Breadcrumb">
+              <ol style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, fontSize: 'var(--font-size-xs)', color: 'var(--color-text-subtle)' }}>
+                <li><Link to="/" id="bc-home" style={{ color: 'var(--color-primary-700)', textDecoration: 'none' }}>Home</Link></li>
+                <li aria-hidden="true">›</li>
+                <li><Link to="/products" id="bc-catalog" style={{ color: 'var(--color-primary-700)', textDecoration: 'none' }}>Products</Link></li>
+                <li aria-hidden="true">›</li>
+                <li aria-current="page" style={{ fontWeight: 600, color: 'var(--color-text)' }}>{product.name}</li>
+              </ol>
+            </nav>
+
+            <Link
+              to="/cart"
+              id="pdp-cart-link"
+              className="pdp-cart-badge"
+              aria-label={`View cart with ${itemCount} items`}
+              style={{
+                backgroundColor: 'var(--color-primary-50)',
+                color: 'var(--color-primary-800)',
+                border: '1px solid var(--color-primary-200)',
+                padding: '0.35rem 0.85rem',
+                borderRadius: 'var(--radius-full)',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                textDecoration: 'none',
+              }}
+            >
+              🛒 Cart ({itemCount})
+            </Link>
+          </div>
+
+          {/* ── Main Two-Column Product Layout ── */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1.05fr 0.95fr',
+              gap: '3rem',
+              alignItems: 'start',
+            }}
+            className="pdp-grid"
+          >
+            {/* ── Left Column: Multi-Image Gallery ── */}
+            <section className="pdp-gallery-section" aria-label="Product Media Gallery" style={{ position: 'sticky', top: '5rem' }}>
+              <div
+                className="pdp-main-image-wrap"
+                style={{
+                  position: 'relative',
+                  background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF6EE 100%)',
+                  borderRadius: 'var(--radius-2xl)',
+                  border: '1.5px solid #E8DFD1',
+                  overflow: 'hidden',
+                  height: '460px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 4px 18px rgba(7, 51, 39, 0.05)',
+                }}
+              >
+                {currentImage ? (
+                  <img
+                    id="pdp-main-image"
+                    src={currentImage.url}
+                    alt={currentImage.altText ?? product.name}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      padding: '1.5rem',
+                      transition: 'opacity 0.2s ease',
+                    }}
+                  />
+                ) : (
+                  <div style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    <span style={{ fontSize: '4rem' }}>🫒</span>
+                  </div>
+                )}
+
+                {/* Left/Right Floating Arrows */}
+                {allMedia.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevImage}
+                      aria-label="Previous image"
+                      style={{
+                        position: 'absolute',
+                        left: '1rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '50%',
+                        backgroundColor: '#FAF6EE',
+                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.2rem',
+                        fontWeight: 700,
+                        color: '#073327',
+                      }}
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextImage}
+                      aria-label="Next image"
+                      style={{
+                        position: 'absolute',
+                        right: '1rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '50%',
+                        backgroundColor: '#FAF6EE',
+                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.2rem',
+                        fontWeight: 700,
+                        color: '#073327',
+                      }}
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {/* Thumbnails Carousel */}
+              {allMedia.length > 1 && (
+                <div
+                  className="gallery-thumbnails"
+                  role="tablist"
+                  aria-label="Product thumbnails"
+                  style={{
+                    display: 'flex',
+                    gap: '0.75rem',
+                    marginTop: '1rem',
+                    overflowX: 'auto',
+                    paddingBottom: '0.5rem',
+                  }}
+                >
+                  {allMedia.map((media, index) => (
+                    <button
+                      key={media.id}
+                      id={`thumb-${media.id}`}
+                      className={`gallery-thumb${index === activeImageIndex ? ' gallery-thumb--active' : ''}`}
+                      onClick={() => setActiveImageIndex(index)}
+                      role="tab"
+                      aria-selected={index === activeImageIndex}
+                      aria-label={`View image ${index + 1}`}
+                      style={{
+                        width: '74px',
+                        height: '74px',
+                        borderRadius: 'var(--radius-lg)',
+                        border: index === activeImageIndex ? '2px solid #C48B28' : '1.5px solid #E8DFD1',
+                        padding: '4px',
+                        backgroundColor: '#ffffff',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                        overflow: 'hidden',
+                        boxShadow: index === activeImageIndex ? '0 2px 8px rgba(196, 139, 40, 0.25)' : 'none',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <img
+                        src={media.url}
+                        alt={media.altText ?? `${product.name} thumbnail ${index + 1}`}
+                        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* ── Right Column: Purchase & Details ── */}
+            <section className="product-info-section">
+              {/* Botanical highlights subtitle */}
+              {/* Product Brand badge (if supplied by backend) */}
+              {product.brand && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    color: 'var(--color-primary-800)',
+                    backgroundColor: 'var(--color-primary-50)',
+                    border: '1px solid var(--color-primary-200)',
+                    padding: '0.2rem 0.65rem',
+                    borderRadius: 'var(--radius-full)',
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                    marginBottom: '0.75rem',
+                  }}
+                >
+                  <span>✦</span>
+                  <span>{product.brand}</span>
+                </div>
+              )}
+
+              {/* Title */}
+              <h1
+                className="detail-name"
+                style={{
+                  fontFamily: 'var(--font-family-display)',
+                  fontSize: 'clamp(1.75rem, 3vw, 2.35rem)',
+                  fontWeight: 800,
+                  color: '#073327',
+                  margin: '0 0 0.5rem 0',
+                  lineHeight: 1.2,
+                }}
+              >
+                {product.name}
+              </h1>
+
+              {/* Customer Reviews Status (Truthful state when no verified reviews exist) */}
+              <div
+                id="pdp-reviews-status"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  marginBottom: '1.25rem',
+                  fontSize: '0.85rem',
+                  color: 'var(--color-text-muted)',
+                }}
+              >
+                <span>No customer reviews yet.</span>
+              </div>
+
+              {/* Pricing Section */}
+              {selectedVariant && (
+                <div
+                  style={{
+                    background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                    borderRadius: '16px',
+                    padding: '1.25rem 1.5rem',
+                    border: '1.5px solid #E8DFD1',
+                    marginBottom: '1.5rem',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.85rem', flexWrap: 'wrap' }}>
+                    <div
+                      id="pdp-selling-price"
+                      style={{
+                        fontSize: '2.1rem',
+                        fontWeight: 900,
+                        color: '#073327',
+                        fontFamily: 'var(--font-family-display)',
+                      }}
+                    >
+                      {formatDualPrice(selectedVariant.price)}
+                    </div>
+                    {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
+                      <div
+                        id="pdp-mrp"
+                        style={{
+                          textDecoration: 'line-through',
+                          color: '#7C8A82',
+                          fontSize: '1.1rem',
+                        }}
+                      >
+                        MRP: {formatPrice(selectedVariant.compareAtPrice, selectedVariant.currency)}
+                      </div>
+                    )}
+                    {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
+                      <span
+                        id="pdp-discount-badge"
+                        className="badge-discount-tag"
+                        style={{
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          padding: '0.25rem 0.65rem',
+                          background: 'linear-gradient(135deg, #C48B28 0%, #9B6717 100%)',
+                          color: '#FFFFFF',
+                          borderRadius: '9999px',
+                          boxShadow: '0 2px 6px rgba(196,139,40,0.25)',
+                        }}
+                      >
+                        {calculateDiscountPercentage(selectedVariant.compareAtPrice, selectedVariant.price)}% OFF
+                      </span>
+                    )}
+                  </div>
+
+                  {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
+                    <div id="pdp-savings-note" style={{ fontSize: '0.825rem', color: '#047857', fontWeight: 700, marginTop: '0.35rem' }}>
+                      You save: {formatPrice(calculateDiscountAmount(selectedVariant.compareAtPrice, selectedVariant.price), selectedVariant.currency)} ({calculateDiscountPercentage(selectedVariant.compareAtPrice, selectedVariant.price)}%)
+                    </div>
+                  )}
+
+                  <div style={{ fontSize: '0.75rem', color: '#6B7280', marginTop: '0.3rem' }}>
+                    Inclusive of all taxes • Free Shipping above ₹999
+                  </div>
+                </div>
+              )}
+
+              {/* Package Size Badge */}
+              {typeof product.metadata?.['packageSize'] === 'string' ? (
+                <div
+                  className="detail-package-size-badge"
+                  style={{
+                    display: 'inline-block',
+                    marginBottom: '1.25rem',
+                    fontSize: '0.825rem',
+                    fontWeight: 700,
+                    color: '#7A5210',
+                    background: 'rgba(196, 139, 40, 0.08)',
+                    padding: '0.25rem 0.75rem',
+                    borderRadius: '9999px',
+                    border: '1px solid rgba(196, 139, 40, 0.25)',
+                  }}
+                >
+                  Package Size: {product.metadata['packageSize']}
+                </div>
+              ) : null}
+
+              {/* Variant Selector Cards (Amazon & Flipkart style) */}
+              {product.variants.length > 1 && (
+                <div style={{ marginBottom: '1.5rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#073327', marginBottom: '0.65rem' }}>
+                    Select Size &amp; Packaging:
+                  </label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+                    {product.variants.map((v) => {
+                      const isSelected = selectedVariant?.id === v.id;
+                      const discount = calculateDiscountPercentage(v.compareAtPrice, v.price);
+                      const isVarOutOfStock = Boolean(v.isOutOfStock);
+                      const sizeLabel = v.packageSize || v.name;
+                      return (
+                        <button
+                          key={v.id}
+                          id={`variant-${v.id}`}
+                          type="button"
+                          onClick={() => handleSelectVariant(v)}
+                          style={{
+                            textAlign: 'left',
+                            padding: '0.85rem 1rem',
+                            borderRadius: '14px',
+                            border: isSelected ? '2px solid #C48B28' : '1.5px solid #E8DFD1',
+                            background: isSelected ? 'linear-gradient(180deg, #FFFFFF 0%, #FAF6EE 100%)' : '#FFFFFF',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            opacity: isVarOutOfStock ? 0.65 : 1,
+                            boxShadow: isSelected ? '0 2px 8px rgba(196, 139, 40, 0.16)' : '0 1px 3px rgba(0,0,0,0.02)',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span
+                              style={{
+                                fontSize: '0.95rem',
+                                fontWeight: 800,
+                                color: isSelected ? '#073327' : 'var(--color-text)',
+                                textDecoration: isVarOutOfStock ? 'line-through' : 'none',
+                              }}
+                            >
+                              {sizeLabel}
+                            </span>
+                            {isSelected && (
+                              <span
+                                style={{
+                                  fontSize: '0.7rem',
+                                  color: '#7A5210',
+                                  fontWeight: 700,
+                                  background: 'rgba(196, 139, 40, 0.12)',
+                                  border: '1px solid rgba(196, 139, 40, 0.3)',
+                                  padding: '0.1rem 0.5rem',
+                                  borderRadius: '9999px',
+                                }}
+                              >
+                                ✓ Selected
+                              </span>
+                            )}
+                            {isVarOutOfStock && (
+                              <span
+                                style={{
+                                  fontSize: '0.7rem',
+                                  color: '#be123c',
+                                  fontWeight: 700,
+                                  background: '#ffe4e6',
+                                  padding: '0.1rem 0.4rem',
+                                  borderRadius: '9999px',
+                                }}
+                              >
+                                Out of Stock
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
+                            <span
+                              style={{
+                                fontSize: '1.05rem',
+                                fontWeight: 900,
+                                color: isSelected ? '#073327' : '#1C3B2B',
+                                textDecoration: isVarOutOfStock ? 'line-through' : 'none',
+                              }}
+                            >
+                              {formatPrice(v.price, v.currency)}
+                            </span>
+                            {discount > 0 && !isVarOutOfStock && (
+                              <span
+                                style={{
+                                  fontSize: '0.7rem',
+                                  color: '#9B6717',
+                                  fontWeight: 700,
+                                  background: 'rgba(196, 139, 40, 0.1)',
+                                  border: '1px solid rgba(196, 139, 40, 0.2)',
+                                  padding: '0.05rem 0.4rem',
+                                  borderRadius: '6px',
+                                }}
+                              >
+                                Save {discount}%
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Discreet Stock Status Alert */}
+              <div style={{ marginBottom: '1.5rem' }}>
+                {product.isOutOfStock ? (
+                  <div
+                    id="pdp-stock-status"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      background: '#fff1f2',
+                      color: '#be123c',
+                      border: '1px solid #fecdd3',
+                      padding: '0.35rem 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.85rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    ✕ Out of Stock
+                  </div>
+                ) : product.isLowStock ? (
+                  <div
+                    id="pdp-stock-status"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      background: '#fef3c7',
+                      color: '#b45309',
+                      border: '1px solid #fde68a',
+                      padding: '0.35rem 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.85rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    ⚡ Only a few left in stock — order soon
+                  </div>
+                ) : (
+                  <div
+                    id="pdp-stock-status"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      background: 'rgba(4, 120, 87, 0.08)',
+                      color: '#047857',
+                      border: '1px solid rgba(4, 120, 87, 0.22)',
+                      padding: '0.35rem 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.85rem',
+                      fontWeight: 700,
+                    }}
+                  >
+                    ✓ In Stock &amp; Ready to Dispatch
+                  </div>
+                )}
+              </div>
+
+              {/* Quantity Stepper & Dual Actions (Add to Cart + Buy Now) */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
+                <div className="pdp-actions-row">
+                  <div className="pdp-actions-top-group">
+                    <div
+                      className="pdp-qty-stepper-wrap"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        border: '1.5px solid #E8DFD1',
+                        borderRadius: '9999px',
+                        backgroundColor: '#ffffff',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                      }}
+                    >
+                      <button
+                        id="btn-qty-decrease"
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1 || isAdding}
+                        aria-label="Decrease quantity"
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          border: 'none',
+                          background: 'none',
+                          fontSize: '1.2rem',
+                          cursor: 'pointer',
+                          color: '#073327',
+                          fontWeight: 700,
+                        }}
+                      >
+                        −
+                      </button>
+                      <span id="pdp-qty-value" style={{ minWidth: '32px', textAlign: 'center', fontWeight: 800, color: '#073327' }}>
+                        {quantity}
+                      </span>
+                      <button
+                        id="btn-qty-increase"
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                        disabled={quantity >= 20 || isAdding}
+                        aria-label="Increase quantity"
+                        style={{
+                          width: '38px',
+                          height: '38px',
+                          border: 'none',
+                          background: 'none',
+                          fontSize: '1.2rem',
+                          cursor: 'pointer',
+                          color: '#073327',
+                          fontWeight: 700,
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    {/* Wishlist Button */}
+                    <button
+                      id="pdp-btn-wishlist"
+                      type="button"
+                      aria-label={isWishlisted(product.id, selectedVariant?.id) ? 'Remove from wishlist' : 'Save to wishlist'}
+                      title={isWishlisted(product.id, selectedVariant?.id) ? 'Saved in Wishlist' : 'Save to Wishlist'}
+                      onClick={() => {
+                        const wishlisted = isWishlisted(product.id, selectedVariant?.id);
+                        if (wishlisted) {
+                          const match = wishlistItems.find(
+                            (w) => w.productId === product.id && (selectedVariant ? w.variantId === selectedVariant.id : true),
+                          );
+                          if (match) void removeFromWishlist(match.id, product.id);
+                        } else {
+                          void addToWishlist(
+                            { productId: product.id, variantId: selectedVariant?.id },
+                            {
+                              id: product.id,
+                              title: product.name,
+                              slug: product.slug,
+                              price: selectedVariant?.price ?? 0,
+                              compareAtPrice: selectedVariant?.compareAtPrice,
+                              primaryImage: currentImage?.url,
+                            },
+                          );
+                        }
+                      }}
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '9999px',
+                        border: '1.5px solid #E8DFD1',
+                        backgroundColor: isWishlisted(product.id, selectedVariant?.id) ? '#fef2f2' : '#ffffff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <WishlistHeartIcon
+                        size={22}
+                        filled={isWishlisted(product.id, selectedVariant?.id)}
+                        color="#073327"
+                      />
+                    </button>
+                  </div>
+
+                  <div className="pdp-actions-cta-group">
+                    {/* Add to Cart Button */}
+                    <button
+                      id="btn-add-to-cart"
+                      type="button"
+                      className="btn-add-to-cart"
+                      disabled={(!selectedVariant && product.variants.length === 0) || isAdding || Boolean(product.isOutOfStock)}
+                      onClick={() => { void handleAddToCart(false); }}
+                      aria-label={product.isOutOfStock ? 'Sold Out' : 'Add to cart'}
+                      style={{
+                        flex: 1,
+                        backgroundColor: '#073327',
+                        color: '#ffffff',
+                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                        padding: '0.85rem 1.6rem',
+                        borderRadius: '9999px',
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                        cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                        boxShadow: '0 3px 12px rgba(7, 51, 39, 0.18)',
+                        transition: 'all 0.2s ease',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {isAdding ? 'Adding to Cart...' : product.isOutOfStock ? 'Sold Out' : '🛒 Add to Cart'}
+                    </button>
+
+                    {/* Buy Now Button */}
+                    <button
+                      id="btn-buy-now"
+                      type="button"
+                      disabled={(!selectedVariant && product.variants.length === 0) || isAdding || Boolean(product.isOutOfStock)}
+                      onClick={handleBuyNow}
+                      style={{
+                        flex: 1,
+                        background: 'linear-gradient(135deg, #C48B28 0%, #B27A1E 100%)',
+                        color: '#ffffff',
+                        border: 'none',
+                        padding: '0.85rem 1.6rem',
+                        borderRadius: '9999px',
+                        fontSize: '1rem',
+                        fontWeight: 800,
+                        cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                        boxShadow: '0 3px 12px rgba(196, 139, 40, 0.25)',
+                        transition: 'all 0.2s ease',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      Buy Now
+                    </button>
+                  </div>
+                </div>
+
+                {/* Toast feedback */}
+                {addSuccessMessage && (
+                  <div id="add-success-toast" style={{ padding: '0.75rem 1rem', background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span>✅ {addSuccessMessage}</span>
+                    <Link to="/cart" style={{ fontWeight: 700, color: '#047857', textDecoration: 'underline' }}>
+                      View Cart →
+                    </Link>
+                  </div>
+                )}
+                {addErrorMessage && (
+                  <div id="add-error-toast" style={{ padding: '0.75rem 1rem', background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3', borderRadius: 'var(--radius-md)' }}>
+                    <span>⚠️ {addErrorMessage}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Multi-Carrier Delivery Estimator & Prepaid-Only Routing Widget (Phase 20D.9) */}
+              <DeliveryEstimatorWidget
+                weightGrams={
+                  ((selectedVariant as { weightGrams?: number })?.weightGrams ?? 1000) * quantity
+                }
+                isBulk={
+                  (((selectedVariant as { weightGrams?: number })?.weightGrams ?? 1000) * quantity >= 5000) ||
+                  Boolean(selectedVariant?.name?.toLowerCase().includes('5 l')) ||
+                  Boolean(selectedVariant?.name?.toLowerCase().includes('5l'))
+                }
+              />
+
+              {/* Ambient Weather & Purity Storage Advisory (Open-Meteo Free Public API) */}
+              <ColdPressedAdvisoryWidget productName={product.name} />
+
+              {/* Uses & Features Section */}
+              {Array.isArray(product.metadata?.['usesAndFeatures']) &&
+                (product.metadata['usesAndFeatures'] as string[]).length > 0 && (
+                  <div
+                    className="detail-uses-features"
+                    id="pdp-uses-features-section"
+                    style={{
+                      marginBottom: '2rem',
+                      padding: '1.35rem 1.6rem',
+                      background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                      borderRadius: '16px',
+                      border: '1.5px solid #E8DFD1',
+                      boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
+                    }}
+                  >
+                    <h2
+                      style={{
+                        fontSize: '1.15rem',
+                        fontWeight: 800,
+                        color: '#073327',
+                        margin: '0 0 0.85rem 0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                      }}
+                    >
+                      <VishkaraaBrandMark size={22} color="#073327" accentColor="#C48B28" /> Uses &amp; Features
+                    </h2>
+                    <ul
+                      style={{
+                        margin: 0,
+                        padding: 0,
+                        listStyle: 'none',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.65rem',
+                      }}
+                    >
+                      {(product.metadata['usesAndFeatures'] as string[]).map((point, idx) => (
+                        <li
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.6rem',
+                            color: '#2C3E35',
+                            fontSize: '0.925rem',
+                            lineHeight: '1.5',
+                          }}
+                        >
+                          <span style={{ color: '#C48B28', fontWeight: 'bold' }}>✓</span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              {/* Description */}
+              {product.description && (
+                <div style={{ marginBottom: '2rem' }}>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#073327', marginBottom: '0.5rem' }}>
+                    About this product
+                  </h2>
+                  <p style={{ color: 'var(--color-text-subtle)', lineHeight: 1.7, margin: 0, fontSize: '0.95rem' }}>
+                    {product.description}
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* ── Related / Similar Products Section (Amazon & Flipkart style) ── */}
+          {relatedProducts.length > 0 && (
+            <section
+              className="pdp-related-products-section"
+              aria-label="Similar Products"
+              style={{
+                marginTop: '4rem',
+                paddingTop: '2.5rem',
+                borderTop: '1.5px solid #E8DFD1',
+              }}
+            >
+              <div style={{ marginBottom: '1.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
+                <div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#7A5210', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', backgroundColor: 'rgba(196, 139, 40, 0.08)', border: '1px solid rgba(196, 139, 40, 0.2)', padding: '0.2rem 0.65rem', borderRadius: '9999px', marginBottom: '0.4rem' }}>
+                    <span>✦</span>
+                    <span>More Pure Essentials</span>
+                  </div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#073327', margin: 0, fontFamily: 'var(--font-family-display)' }}>
+                    Similar Products &amp; Recommended For You
+                  </h2>
+                </div>
+                <Link
+                  to="/products"
+                  style={{
+                    color: '#073327',
+                    fontWeight: 700,
+                    fontSize: '0.9rem',
+                    textDecoration: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                  }}
+                >
+                  Explore All Products <span>→</span>
+                </Link>
+              </div>
+
+              <div
+                className="pdp-related-grid"
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                  gap: '1.25rem',
+                }}
+              >
+                {relatedProducts.slice(0, 4).map((rel) => {
+                  const discount = calculateDiscountPercentage(rel.fromCompareAtPrice, rel.fromPrice);
+                  return (
+                    <div
+                      key={rel.id}
+                      style={{
+                        background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%)',
+                        borderRadius: '16px',
+                        border: '1.5px solid #E8DFD1',
+                        padding: '1.1rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+                        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                        position: 'relative',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <ArtisanalFoliageCorner size={32} color="#C48B28" style={{ position: 'absolute', top: 0, right: 0, pointerEvents: 'none' }} />
+                      <Link to={`/products/${rel.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                        <div
+                          className="pdp-related-img-wrap"
+                          style={{
+                            height: '180px',
+                            backgroundColor: '#F5F0E6',
+                            borderRadius: '12px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            marginBottom: '0.85rem',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {rel.primaryImage?.url ? (
+                            <img
+                              src={rel.primaryImage.url}
+                              alt={rel.primaryImage.altText || rel.name}
+                              style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '0.5rem' }}
+                            />
+                          ) : (
+                            <span style={{ fontSize: '3rem' }}>🫒</span>
+                          )}
+                        </div>
+
+                        <div style={{ fontSize: '0.725rem', color: '#7A5210', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.25rem' }}>
+                          {rel.brand || 'Sri Krishna Swacch Aaharam'}
+                        </div>
+                        <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#073327', margin: '0 0 0.5rem 0', lineHeight: 1.35 }}>
+                          {rel.name}
+                        </h3>
+                      </Link>
+
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.45rem', marginBottom: '0.85rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#073327' }}>
+                            {formatPrice(rel.fromPrice ?? 0, rel.currency)}
+                          </span>
+                          {rel.fromCompareAtPrice && rel.fromCompareAtPrice > (rel.fromPrice ?? 0) && (
+                            <span style={{ fontSize: '0.85rem', color: '#7C8A82', textDecoration: 'line-through' }}>
+                              {formatPrice(rel.fromCompareAtPrice, rel.currency)}
+                            </span>
+                          )}
+                          {discount > 0 && (
+                            <span style={{ fontSize: '0.7rem', color: '#FFFFFF', fontWeight: 700, background: 'linear-gradient(135deg, #C48B28 0%, #9B6717 100%)', padding: '0.15rem 0.5rem', borderRadius: '9999px' }}>
+                              {discount}% OFF
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          className="btn-add-quick"
+                          style={{
+                            width: '100%',
+                            padding: '0.65rem',
+                            fontSize: '0.85rem',
+                            borderRadius: '9999px',
+                            background: '#073327',
+                            color: '#FFFFFF',
+                            border: '1px solid rgba(196, 139, 40, 0.35)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            boxShadow: '0 2px 6px rgba(7, 51, 39, 0.15)',
+                          }}
+                          onClick={() => {
+                            void (async () => {
+                              if (cartContext && rel.defaultVariantId) {
+                                await cartContext.addToCart(rel.id, rel.defaultVariantId, 1);
+                                setAddSuccessMessage(`Added ${rel.name} to cart!`);
+                                setTimeout(() => setAddSuccessMessage(null), 3000);
+                              }
+                            })();
+                          }}
+                        >
+                          🛒 Quick Add
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* ── Sticky Bottom Purchase Bar (Anveshan style on scroll) ── */}
+        {showStickyBar && selectedVariant && (
+          <div
+            className="sticky-pdp-bar"
+            role="region"
+            aria-label="Quick Purchase"
+            style={{
+              background: 'rgba(255, 253, 249, 0.96)',
+              backdropFilter: 'blur(12px)',
+              borderTop: '1.5px solid #E8DFD1',
+              boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0, flex: 1, overflow: 'hidden' }}>
+              {currentImage && (
+                <img
+                  src={currentImage.url}
+                  alt=""
+                  style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', border: '1.5px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FAF7F0' }}
+                />
+              )}
+              <div style={{ minWidth: 0, overflow: 'hidden' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#073327', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {product.name}
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#073327', fontWeight: 800 }}>
+                  {formatDualPrice(selectedVariant.price)}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                className="btn-add-quick"
+                disabled={Boolean(product.isOutOfStock) || isAdding}
+                onClick={() => { void handleAddToCart(false); }}
+                style={{
+                  padding: '0.6rem 1.1rem',
+                  fontSize: '0.85rem',
+                  whiteSpace: 'nowrap',
+                  borderRadius: '9999px',
+                  backgroundColor: '#073327',
+                  color: '#ffffff',
+                  border: '1px solid rgba(196, 139, 40, 0.35)',
+                  fontWeight: 700,
+                  cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {product.isOutOfStock ? 'Sold Out' : '🛒 Add'}
+              </button>
+              <button
+                id="mobile-btn-buy-now"
+                type="button"
+                disabled={Boolean(product.isOutOfStock) || isAdding}
+                onClick={handleBuyNow}
+                style={{
+                  background: 'linear-gradient(135deg, #C48B28 0%, #B27A1E 100%)',
+                  color: '#ffffff',
+                  border: 'none',
+                  padding: '0.6rem 1.1rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.85rem',
+                  fontWeight: 800,
+                  cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 2px 8px rgba(196, 139, 40, 0.2)',
+                }}
+              >
+                Buy Now
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+
+      <style>{`
+        .pdp-actions-row {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+        .pdp-actions-top-group {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+        }
+        .pdp-actions-cta-group {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          flex: 1;
+        }
+
+        @media (max-width: 840px) {
+          .pdp-grid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+          }
+          .pdp-gallery-section {
+            position: static !important;
+          }
+          .pdp-main-image-wrap {
+            height: clamp(260px, 68vw, 380px) !important;
+          }
+          .sticky-pdp-bar {
+            bottom: 56px !important;
+            padding: 0.65rem 0.85rem !important;
+          }
+        }
+
+        @media (max-width: 640px) {
+          .pdp-actions-row {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+          }
+          .pdp-actions-top-group {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+          }
+          .pdp-actions-cta-group {
+            display: flex !important;
+            gap: 0.65rem !important;
+            width: 100% !important;
+          }
+          .pdp-actions-cta-group .btn-add-to-cart,
+          .pdp-actions-cta-group #btn-buy-now {
+            padding: 0.75rem 0.65rem !important;
+            font-size: 0.88rem !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+          }
+          .pdp-related-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
+          }
+          .pdp-related-img-wrap {
+            height: 135px !important;
+          }
+          .gallery-thumb {
+            width: 58px !important;
+            height: 58px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .pdp-actions-cta-group {
+            flex-direction: column !important;
+          }
+          .pdp-actions-cta-group .btn-add-to-cart,
+          .pdp-actions-cta-group #btn-buy-now {
+            width: 100% !important;
+          }
+        }
+
+        @media (max-width: 340px) {
+          .pdp-related-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

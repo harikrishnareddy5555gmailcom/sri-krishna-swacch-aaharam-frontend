@@ -1,0 +1,1194 @@
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  getAdminCategories,
+  getAdminProducts,
+  createCategory,
+  updateCategory,
+  archiveCategory,
+  archiveProduct,
+  nameToSlug,
+} from '../../api/catalog.js';
+import { VishkaraaBrandMark } from '../../components/BotanicalIcons.js';
+import { type Category, CategoryStatus } from '@vishkaraa/types';
+
+type ProductRow = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  brand?: string;
+  categoryId: string;
+  createdAt: string;
+  metadata?: Record<string, unknown>;
+  _count?: { variants: number; media: number };
+  category?: {
+    id: string;
+    name: string;
+    slug?: string;
+    parent?: { id: string; name: string; slug?: string } | null;
+  };
+  media?: Array<{ id: string; url: string; altText?: string }>;
+  variants?: Array<{
+    id: string;
+    name: string;
+    price: number;
+    compareAtPrice?: number | null;
+    inventoryItem?: {
+      onHand: number;
+      reserved: number;
+      committed: number;
+      lowStockThreshold: number;
+    } | null;
+  }>;
+};
+
+type TabKey = 'categories' | 'products';
+
+/**
+ * Admin Catalog Management Page
+ *
+ * Protected: ADMIN or SUPER_ADMIN role required.
+ * Provides: Category management, Product management, quick-create flows.
+ */
+export function AdminCatalogPage(): React.ReactElement {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const [activeTab, setActiveTab] = useState<TabKey>(
+    tabParam === 'categories' ? 'categories' : 'products'
+  );
+
+  useEffect(() => {
+    if (tabParam === 'categories' || tabParam === 'products') {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
+
+  const handleTabChange = (newTab: TabKey) => {
+    setActiveTab(newTab);
+    setSearchParams((prev) => {
+      const updated = new URLSearchParams(prev);
+      if (newTab === 'products') {
+        updated.delete('tab');
+      } else {
+        updated.set('tab', newTab);
+      }
+      return updated;
+    }, { replace: true });
+  };
+
+  return (
+    <div className="admin-catalog-page" style={{ padding: '1rem 0', background: '#FAF8F4', minHeight: '85vh' }}>
+      <div className="admin-page-header">
+        <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 1rem' }}>
+          <div style={{ marginBottom: '1rem' }}>
+            <Link
+              to="/admin"
+              id="catalog-back-to-dashboard"
+              aria-label="Return to Admin Dashboard"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                color: '#073327',
+                textDecoration: 'none',
+                fontWeight: 600,
+                fontSize: '0.85rem',
+                padding: '0.45rem 1rem',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                border: '1.5px solid #E8DFD1',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+              }}
+            >
+              ← Back to Admin Dashboard
+            </Link>
+          </div>
+          <h1 className="admin-page-title" style={{ fontFamily: 'serif', fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)', fontWeight: 700, color: '#073327', margin: '0 0 0.35rem 0', letterSpacing: '-0.02em' }}>
+            Catalog Management
+          </h1>
+          <p className="admin-page-subtitle" style={{ color: '#5C5549', fontSize: '0.875rem', margin: 0 }}>
+            Manage your product catalog, categories, and variants.
+          </p>
+        </div>
+      </div>
+
+      <div className="container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 1rem' }}>
+        {/* Tabs */}
+        <div className="admin-tabs" role="tablist" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.75rem', flexWrap: 'wrap' }}>
+          <button
+            id="tab-products"
+            role="tab"
+            className={`admin-tab${activeTab === 'products' ? ' admin-tab--active' : ''}`}
+            aria-selected={activeTab === 'products'}
+            onClick={() => handleTabChange('products')}
+            style={{
+              padding: '0.55rem 1.25rem',
+              minHeight: '44px',
+              borderRadius: '9999px',
+              fontSize: '0.875rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              border: '1.5px solid #E8DFD1',
+              background: activeTab === 'products' ? 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)' : '#FFFFFF',
+              color: activeTab === 'products' ? '#FFFDF9' : '#5C5549',
+              boxShadow: activeTab === 'products' ? '0 4px 12px rgba(7, 51, 39, 0.15)' : 'none',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            📦 Products
+          </button>
+          <button
+            id="tab-categories"
+            role="tab"
+            className={`admin-tab${activeTab === 'categories' ? ' admin-tab--active' : ''}`}
+            aria-selected={activeTab === 'categories'}
+            onClick={() => handleTabChange('categories')}
+            style={{
+              padding: '0.55rem 1.25rem',
+              minHeight: '44px',
+              borderRadius: '9999px',
+              fontSize: '0.875rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              border: '1.5px solid #E8DFD1',
+              background: activeTab === 'categories' ? 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)' : '#FFFFFF',
+              color: activeTab === 'categories' ? '#FFFDF9' : '#5C5549',
+              boxShadow: activeTab === 'categories' ? '0 4px 12px rgba(7, 51, 39, 0.15)' : 'none',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            🗂️ Categories
+          </button>
+        </div>
+
+        {/* Panel */}
+        <div
+          className="admin-tab-panel"
+          role="tabpanel"
+          style={{
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+            border: '1.5px solid #E8DFD1',
+            borderRadius: '24px',
+            boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06)',
+            overflow: 'hidden',
+          }}
+        >
+          {activeTab === 'products' && <ProductsPanel />}
+          {activeTab === 'categories' && <CategoriesPanel />}
+        </div>
+      </div>
+
+      <style>{`
+        .admin-catalog-page {
+          min-height: 100vh;
+          background: #FAF8F4;
+          padding-bottom: 3rem;
+        }
+
+        .admin-page-header {
+          background: transparent;
+          border-bottom: none;
+          padding: 1rem 0 1.5rem 0;
+          margin-bottom: 0.5rem;
+        }
+
+        .admin-page-title {
+          font-family: serif;
+          font-size: clamp(1.75rem, 2.5vw, 2.2rem);
+          font-weight: 700;
+          color: #073327;
+          margin-bottom: 0.35rem;
+          letter-spacing: -0.02em;
+        }
+
+        .admin-page-subtitle {
+          color: #5C5549;
+          font-size: 0.875rem;
+        }
+
+        .admin-tabs {
+          display: flex;
+          gap: 0.75rem;
+          border-bottom: none;
+          margin-bottom: 1.5rem;
+          flex-wrap: wrap;
+        }
+
+        .admin-tab {
+          padding: 0.55rem 1.25rem;
+          min-height: 44px;
+          border-radius: 9999px;
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: #5C5549;
+          border: 1.5px solid #E8DFD1;
+          background: #FFFFFF;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+        }
+
+        .admin-tab:hover {
+          color: #073327;
+          border-color: #C48B28;
+        }
+
+        .admin-tab--active {
+          color: #FFFDF9 !important;
+          background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%) !important;
+          border-color: #073327 !important;
+          box-shadow: 0 4px 12px rgba(7, 51, 39, 0.15);
+        }
+
+        .admin-tab-panel {
+          background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%);
+          border: 1.5px solid #E8DFD1;
+          border-radius: 24px;
+          box-shadow: 0 8px 24px rgba(7, 51, 39, 0.06);
+          overflow: hidden;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+// ─── Products Panel ────────────────────────────────────────────────────────────
+
+function ProductsPanel(): React.ReactElement {
+  const [products, setProducts] = useState<ProductRow[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterCategoryId, setFilterCategoryId] = useState('');
+  const [filterStockStatus, setFilterStockStatus] = useState<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>('ALL');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [prodsRes, catsRes] = await Promise.all([
+        getAdminProducts({ limit: 100 }),
+        getAdminCategories(),
+      ]);
+      setProducts((prodsRes as { data: ProductRow[] }).data ?? []);
+      setTotal((prodsRes as { total: number }).total ?? 0);
+      setCategories(catsRes as Category[]);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const handleArchive = async (id: string, name: string) => {
+    if (!window.confirm(`Archive "${name}"? It will be hidden from the customer storefront.`)) return;
+    try {
+      await archiveProduct(id);
+      await loadData();
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  };
+
+  const statusColors: Record<string, string> = {
+    ACTIVE: 'status--active',
+    DRAFT: 'status--draft',
+    INACTIVE: 'status--inactive',
+    ARCHIVED: 'status--archived',
+  };
+
+  // Filtered products calculation
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      // Search
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesName = p.name.toLowerCase().includes(q);
+        const matchesSlug = p.slug.toLowerCase().includes(q);
+        const matchesBrand = p.brand?.toLowerCase().includes(q) ?? false;
+        if (!matchesName && !matchesSlug && !matchesBrand) return false;
+      }
+
+      // Category
+      if (filterCategoryId) {
+        const isCat = p.categoryId === filterCategoryId || p.category?.id === filterCategoryId || p.category?.parent?.id === filterCategoryId;
+        if (!isCat) return false;
+      }
+
+      // Stock
+      if (filterStockStatus !== 'ALL') {
+        const totalOnHand = p.variants?.reduce((sum, v) => sum + (v.inventoryItem?.onHand ?? 0), 0) ?? 0;
+        const metaThreshold = typeof p.metadata?.['lowStockThreshold'] === 'number' ? p.metadata['lowStockThreshold'] : undefined;
+        const threshold = metaThreshold ?? p.variants?.[0]?.inventoryItem?.lowStockThreshold ?? 10;
+        if (filterStockStatus === 'OUT_OF_STOCK' && totalOnHand > 0) return false;
+        if (filterStockStatus === 'LOW_STOCK' && (totalOnHand <= 0 || totalOnHand > threshold)) return false;
+        if (filterStockStatus === 'IN_STOCK' && totalOnHand <= threshold) return false;
+      }
+
+      return true;
+    });
+  }, [products, searchQuery, filterCategoryId, filterStockStatus]);
+
+  return (
+    <div className="panel">
+      <div className="panel-header">
+        <div>
+          <h2 className="panel-title">Products</h2>
+          <p className="panel-meta">
+            {filteredProducts.length} of {total} products showing
+          </p>
+        </div>
+        <Link
+          to="/admin/catalog/products/new"
+          id="create-product-btn"
+          className="btn-create"
+          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+        >
+          <span>+ Add New Product</span>
+        </Link>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="admin-filters-bar" style={{ padding: '1rem var(--space-6)', borderBottom: '1px solid var(--color-border)', display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center', background: 'var(--color-bg)' }}>
+        <div style={{ flex: '1', minWidth: '220px' }}>
+          <input
+            id="product-search-input"
+            type="search"
+            placeholder="Search products by name or slug..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ width: '100%', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontSize: 'var(--font-size-sm)' }}
+          />
+        </div>
+
+        <div style={{ minWidth: '180px' }}>
+          <select
+            id="product-category-filter"
+            value={filterCategoryId}
+            onChange={(e) => setFilterCategoryId(e.target.value)}
+            style={{ width: '100%', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontSize: 'var(--font-size-sm)' }}
+          >
+            <option value="">All Categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div style={{ minWidth: '160px' }}>
+          <select
+            id="product-stock-filter"
+            value={filterStockStatus}
+            onChange={(e) => setFilterStockStatus(e.target.value as 'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK')}
+            style={{ width: '100%', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontSize: 'var(--font-size-sm)' }}
+          >
+            <option value="ALL">All Stock Levels</option>
+            <option value="IN_STOCK">In Stock</option>
+            <option value="LOW_STOCK">Low Stock (≤ threshold)</option>
+            <option value="OUT_OF_STOCK">Out of Stock (0)</option>
+          </select>
+        </div>
+
+        {(searchQuery || filterCategoryId || filterStockStatus !== 'ALL') && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setFilterCategoryId('');
+              setFilterStockStatus('ALL');
+            }}
+            style={{ background: 'none', border: 'none', color: 'var(--color-primary-700)', cursor: 'pointer', fontSize: 'var(--font-size-xs)', fontWeight: 600 }}
+          >
+            Reset Filters
+          </button>
+        )}
+      </div>
+
+      {/* Error/Loading */}
+      {error && <div className="panel-error" role="alert">{error}</div>}
+      {loading && <div className="panel-loading" aria-busy="true">Loading products...</div>}
+
+      {/* Products Table */}
+      {!loading && (
+        <div className="table-wrapper">
+          <table className="data-table" aria-label="Products list">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price & Discount</th>
+                <th>Stock Status</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredProducts.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="empty-row">
+                    {searchQuery || filterCategoryId || filterStockStatus !== 'ALL'
+                      ? 'No products match your filters.'
+                      : 'No products yet. Click "+ Add New Product" above to create your first product.'}
+                  </td>
+                </tr>
+              )}
+              {filteredProducts.map((product) => {
+                const primaryMedia = product.media?.[0];
+                const primaryVariant = product.variants?.[0];
+                const sellingPaise = primaryVariant?.price ?? 0;
+                const mrpPaise = primaryVariant?.compareAtPrice ?? null;
+                const sellingRupees = sellingPaise / 100;
+                const mrpRupees = mrpPaise ? mrpPaise / 100 : null;
+                const discountPct = mrpRupees && mrpRupees > sellingRupees ? Math.round(((mrpRupees - sellingRupees) / mrpRupees) * 100) : 0;
+
+                const totalOnHand = product.variants?.reduce((sum, v) => sum + (v.inventoryItem?.onHand ?? 0), 0) ?? 0;
+                const threshold = (product.metadata?.['lowStockThreshold'] as number) ?? primaryVariant?.inventoryItem?.lowStockThreshold ?? 10;
+                const isOutOfStock = totalOnHand <= 0;
+                const isLowStock = !isOutOfStock && totalOnHand <= threshold;
+
+                return (
+                  <tr key={product.id} id={`product-row-${product.id}`}>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <div style={{ width: '48px', height: '48px', borderRadius: 'var(--radius-md)', overflow: 'hidden', background: 'var(--color-bg-subtle)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--color-border)' }}>
+                          {primaryMedia ? (
+                            <img src={primaryMedia.url} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          ) : (
+                            <VishkaraaBrandMark size={24} color="#073327" accentColor="#c48b28" />
+                          )}
+                        </div>
+                        <div className="product-name-cell">
+                          <strong>{product.name}</strong>
+                          <span className="slug-text">/{product.slug}</span>
+                          {product.brand && <span style={{ fontSize: '0.7rem', color: 'var(--color-text-subtle)' }}>{product.brand}</span>}
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                        <span style={{ fontWeight: 600 }}>
+                          {product.category?.parent ? `${product.category.parent.name} › ` : ''}
+                          {product.category?.name ?? '—'}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      {primaryVariant ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <span style={{ fontWeight: 700, color: 'var(--color-primary-700)' }}>
+                            ₹{sellingRupees.toLocaleString('en-IN')}
+                          </span>
+                          {mrpRupees && mrpRupees > sellingRupees && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ textDecoration: 'line-through', fontSize: '0.75rem', color: 'var(--color-text-subtle)' }}>
+                                ₹{mrpRupees.toLocaleString('en-IN')}
+                              </span>
+                              <span style={{ fontSize: '0.7rem', color: 'hsl(142, 72%, 29%)', fontWeight: 700 }}>
+                                {discountPct}% OFF
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <span style={{ color: 'var(--color-text-subtle)' }}>No pricing</span>
+                      )}
+                    </td>
+                    <td>
+                      {isOutOfStock ? (
+                        <span style={{ padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600, background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3' }}>
+                          Out of Stock (0)
+                        </span>
+                      ) : isLowStock ? (
+                        <span style={{ padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600, background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' }}>
+                          ⚡ Low Stock ({totalOnHand})
+                        </span>
+                      ) : (
+                        <span style={{ padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600, background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }}>
+                          In Stock ({totalOnHand})
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={`status-badge ${statusColors[product.status] ?? ''}`}>
+                        {product.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="action-btns">
+                        <Link
+                          to={`/admin/catalog/products/${product.id}`}
+                          className="btn-action btn-action--view"
+                          id={`manage-product-${product.id}`}
+                        >
+                          Edit
+                        </Link>
+                        {product.status !== 'ARCHIVED' && (
+                          <button
+                            className="btn-action btn-action--danger"
+                            id={`archive-product-${product.id}`}
+                            onClick={() => void handleArchive(product.id, product.name)}
+                          >
+                            Archive
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <style>{panelStyles}</style>
+    </div>
+  );
+}
+
+// ─── Categories Panel ──────────────────────────────────────────────────────────
+
+function CategoriesPanel(): React.ReactElement {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const initialForm = {
+    name: '',
+    slug: '',
+    description: '',
+    imageUrl: '',
+    parentId: '',
+    sortOrder: 0,
+    status: CategoryStatus.ACTIVE,
+  };
+  const [form, setForm] = useState(initialForm);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getAdminCategories({ includeArchived: false });
+      setCategories(res as Category[]);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  const handleNameChange = (name: string) => {
+    setForm((f) => ({ ...f, name, slug: editingId ? f.slug : nameToSlug(name) }));
+  };
+
+  const handleOpenCreate = () => {
+    setEditingId(null);
+    setForm(initialForm);
+    setSaveError(null);
+    setShowForm(true);
+  };
+
+  const handleOpenEdit = (cat: Category) => {
+    setEditingId(cat.id);
+    setForm({
+      name: cat.name,
+      slug: cat.slug,
+      description: cat.description ?? '',
+      imageUrl: cat.imageUrl ?? '',
+      parentId: cat.parentId ?? '',
+      sortOrder: cat.sortOrder ?? 0,
+      status: cat.status ?? CategoryStatus.ACTIVE,
+    });
+    setSaveError(null);
+    setShowForm(true);
+  };
+
+  const handleCancelForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setForm(initialForm);
+    setSaveError(null);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setSaveError(null);
+    try {
+      if (editingId) {
+        await updateCategory(editingId, {
+          name: form.name.trim(),
+          slug: form.slug.trim(),
+          description: form.description.trim() || undefined,
+          imageUrl: form.imageUrl.trim() || undefined,
+          parentId: form.parentId ? form.parentId : null,
+          sortOrder: Number(form.sortOrder) || 0,
+          status: form.status,
+        });
+      } else {
+        await createCategory({
+          name: form.name.trim(),
+          slug: form.slug.trim(),
+          description: form.description.trim() || undefined,
+          imageUrl: form.imageUrl.trim() || undefined,
+          parentId: form.parentId ? form.parentId : undefined,
+          sortOrder: Number(form.sortOrder) || 0,
+          status: form.status,
+        });
+      }
+      handleCancelForm();
+      await loadData();
+    } catch (err) {
+      setSaveError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleArchive = async (id: string, name: string) => {
+    if (!window.confirm(`Archive category "${name}"?`)) return;
+    try {
+      await archiveCategory(id);
+      await loadData();
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  };
+
+  return (
+    <div className="panel">
+      <div className="panel-header">
+        <div>
+          <h2 className="panel-title">Categories</h2>
+          <p className="panel-meta">{categories.length} active categories</p>
+        </div>
+        <button
+          id="create-category-btn"
+          className="btn-create"
+          onClick={showForm ? handleCancelForm : handleOpenCreate}
+        >
+          {showForm ? '✕ Cancel' : '+ New Category'}
+        </button>
+      </div>
+
+      {showForm && (
+        <form className="create-form" onSubmit={(e) => void handleSave(e)}>
+          <h3 className="form-section-title">
+            {editingId ? 'Edit Category' : 'Create New Category'}
+          </h3>
+          {saveError && <div className="form-error" role="alert">{saveError}</div>}
+          <div className="form-grid">
+            <div className="form-field">
+              <label htmlFor="cat-name">Category Name *</label>
+              <input
+                id="cat-name"
+                type="text"
+                value={form.name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                required
+                placeholder="e.g. Groundnut Oil"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="cat-slug">Slug *</label>
+              <input
+                id="cat-slug"
+                type="text"
+                value={form.slug}
+                onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))}
+                required
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                placeholder="e.g. groundnut-oil"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="cat-parent">Parent Category (optional)</label>
+              <select
+                id="cat-parent"
+                value={form.parentId}
+                onChange={(e) => setForm((f) => ({ ...f, parentId: e.target.value }))}
+              >
+                <option value="">Root category</option>
+                {categories
+                  .filter((c) => c.id !== editingId)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="cat-status">Status</label>
+              <select
+                id="cat-status"
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as CategoryStatus }))}
+              >
+                <option value={CategoryStatus.ACTIVE}>Active</option>
+                <option value={CategoryStatus.INACTIVE}>Inactive</option>
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="cat-sort">Display Sort Order</label>
+              <input
+                id="cat-sort"
+                type="number"
+                value={form.sortOrder}
+                onChange={(e) => setForm((f) => ({ ...f, sortOrder: parseInt(e.target.value, 10) || 0 }))}
+                min={0}
+                placeholder="0"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="cat-image">Category Image URL</label>
+              <input
+                id="cat-image"
+                type="text"
+                value={form.imageUrl}
+                onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+                placeholder="e.g. /category-groundnut.jpg or https://..."
+              />
+            </div>
+
+            {/* Real-time image preview */}
+            {form.imageUrl && (
+              <div className="form-field form-field--full" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <span style={{ fontSize: '0.825rem', fontWeight: 600 }}>Image Preview:</span>
+                <img
+                  src={form.imageUrl}
+                  alt="Preview"
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '8px',
+                    objectFit: 'cover',
+                    border: '1px solid var(--color-border)',
+                  }}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                  }}
+                />
+              </div>
+            )}
+
+            <div className="form-field form-field--full">
+              <label htmlFor="cat-description">Description</label>
+              <textarea
+                id="cat-description"
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                rows={2}
+                placeholder="Short simple category description"
+              />
+            </div>
+          </div>
+          <div className="form-actions" style={{ display: 'flex', gap: '0.75rem' }}>
+            <button
+              id="submit-category"
+              type="submit"
+              className="btn-primary"
+              disabled={saving}
+            >
+              {saving ? 'Saving...' : editingId ? 'Update Category' : 'Create Category'}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleCancelForm}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {error && <div className="panel-error" role="alert">{error}</div>}
+      {loading && <div className="panel-loading" aria-busy="true">Loading categories...</div>}
+
+      {!loading && (
+        <div className="table-wrapper">
+          <table className="data-table" aria-label="Categories list">
+            <thead>
+              <tr>
+                <th style={{ width: '60px' }}>Image</th>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Parent</th>
+                <th>Products</th>
+                <th>Order</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="empty-row">
+                    No categories yet. Create your first category above.
+                  </td>
+                </tr>
+              )}
+              {categories.map((cat) => {
+                const parent = categories.find((c) => c.id === cat.parentId);
+                return (
+                  <tr key={cat.id} id={`cat-row-${cat.id}`}>
+                    <td>
+                      {cat.imageUrl ? (
+                        <img
+                          src={cat.imageUrl}
+                          alt={cat.name}
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            borderRadius: '6px',
+                            objectFit: 'cover',
+                            display: 'block',
+                            border: '1px solid var(--color-border)',
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            borderRadius: '6px',
+                            backgroundColor: 'var(--color-bg-muted)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '0.75rem',
+                            color: 'var(--color-text-subtle)',
+                          }}
+                        >
+                          —
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div style={{ paddingLeft: cat.parentId ? '1rem' : '0' }}>
+                        {cat.parentId && <span style={{ color: 'var(--color-text-muted)', marginRight: '0.25rem' }}>└</span>}
+                        <strong>{cat.name}</strong>
+                        {cat.description && (
+                          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-subtle)', marginTop: '2px' }}>
+                            {cat.description}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td><code className="slug-text">{cat.slug}</code></td>
+                    <td>{parent?.name ?? '—'}</td>
+                    <td>
+                      <span style={{ fontWeight: 600 }}>
+                        {cat.productCount != null ? cat.productCount : '—'}
+                      </span>
+                    </td>
+                    <td>{cat.sortOrder ?? 0}</td>
+                    <td>
+                      <span className={`status-badge ${cat.status === CategoryStatus.ACTIVE ? 'status--active' : 'status--inactive'}`}>
+                        {cat.status}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <button
+                          type="button"
+                          className="btn-action"
+                          id={`edit-cat-${cat.id}`}
+                          onClick={() => handleOpenEdit(cat)}
+                          style={{
+                            padding: '0.3rem 0.6rem',
+                            fontSize: '0.8rem',
+                            borderRadius: '4px',
+                            border: '1px solid var(--color-border)',
+                            backgroundColor: 'var(--surface)',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="btn-action btn-action--danger"
+                          id={`archive-cat-${cat.id}`}
+                          onClick={() => void handleArchive(cat.id, cat.name)}
+                          disabled={cat.status === CategoryStatus.ARCHIVED}
+                        >
+                          Archive
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <style>{panelStyles}</style>
+    </div>
+  );
+}
+
+// ─── Shared Panel Styles ──────────────────────────────────────────────────────
+
+const panelStyles = `
+  .panel {
+    padding: var(--space-6);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-6);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .panel-title {
+    font-family: serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #073327;
+    margin-bottom: 0.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-meta {
+    font-size: 0.875rem;
+    color: #5C5549;
+  }
+
+  .btn-create {
+    padding: 0.55rem 1.25rem;
+    min-height: 44px;
+    background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%);
+    color: #FFFDF9;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(196, 139, 40, 0.35);
+    box-shadow: 0 4px 14px rgba(7, 51, 39, 0.18);
+    transition: opacity var(--transition-fast);
+  }
+
+  .btn-create:hover { opacity: 0.92; }
+
+  .create-form {
+    background: #FAF8F4;
+    border: 1.5px solid #E8DFD1;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .form-section-title {
+    font-family: serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: var(--space-5);
+    color: #073327;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .form-field--full { grid-column: 1 / -1; }
+
+  .form-field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #5C5549;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    padding: 0.65rem 1rem;
+    border: 1.5px solid #E8DFD1;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    background: #FFFFFF;
+    color: #1C1917;
+    transition: border-color var(--transition-fast);
+    font-family: inherit;
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    border-color: #073327;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(7, 51, 39, 0.12);
+  }
+
+  .form-error {
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1.5px solid #FECACA;
+    border-radius: 12px;
+    padding: var(--space-3) var(--space-4);
+    font-size: 0.875rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .form-actions {
+    margin-top: var(--space-5);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn-primary {
+    padding: 0.55rem 1.25rem;
+    min-height: 44px;
+    background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%);
+    color: #FFFDF9;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(196, 139, 40, 0.35);
+    box-shadow: 0 4px 14px rgba(7, 51, 39, 0.18);
+    transition: opacity var(--transition-fast);
+  }
+
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+
+  .table-wrapper { overflow-x: auto; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 0.85rem 1.15rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #5C5549;
+    font-weight: 700;
+    background: #FAF8F4;
+    border-bottom: 1.5px solid #E8DFD1;
+  }
+
+  .data-table td {
+    padding: 0.85rem 1.15rem;
+    border-bottom: 1px solid #E8DFD1;
+    color: #1C1917;
+    vertical-align: middle;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .data-table tbody tr:hover { background: #FBF9F5; }
+
+  .product-name-cell { display: flex; flex-direction: column; gap: 2px; }
+
+  .slug-text {
+    font-family: var(--font-family-mono);
+    font-size: 0.75rem;
+    color: #8A8275;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .status--active { background: #EAF4EE; color: #0A4A38; border: 1px solid #D1E5DA; }
+  .status--draft { background: #FEF9EE; color: #9A6700; border: 1px solid #F6E2B3; }
+  .status--inactive { background: #F5F3ED; color: #8A8275; border: 1px solid #E8DFD1; }
+  .status--archived { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+
+  .action-btns { display: flex; gap: 0.5rem; align-items: center; }
+
+  .btn-action {
+    padding: 0.35rem 0.85rem;
+    min-height: 36px;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+
+  .btn-action--view {
+    border-color: #D1E5DA;
+    color: #073327;
+    background: #F4F8F5;
+  }
+
+  .btn-action--danger {
+    border-color: #FECACA;
+    color: #991B1B;
+    background: #FEF2F2;
+  }
+
+  .btn-action--danger:hover:not(:disabled) { opacity: 0.85; }
+  .btn-action--danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .empty-row {
+    text-align: center;
+    color: #8A8275;
+    padding: 3.5rem !important;
+  }
+
+  .panel-loading {
+    padding: 3rem;
+    text-align: center;
+    color: #8A8275;
+  }
+
+  .panel-error {
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1.5px solid #FECACA;
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-size: 0.875rem;
+  }
+`;
+
+export default AdminCatalogPage;

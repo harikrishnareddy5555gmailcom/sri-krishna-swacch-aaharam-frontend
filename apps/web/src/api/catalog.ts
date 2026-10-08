@@ -1,0 +1,433 @@
+/**
+ * Catalog API Client
+ *
+ * Typed fetch wrappers for the Vishkaraa catalog API.
+ * Public endpoints: no authentication needed.
+ * Admin endpoints: use the authenticated client.
+ */
+import { apiClient } from './client.js';
+import type {
+  PublicCategoryDto,
+  PublicProductListItem,
+  PublicProductDetailDto,
+  CatalogSortOption,
+  UpsertProductVariantDto,
+} from '@vishkaraa/types';
+
+const API_BASE: string =
+  typeof import.meta.env['VITE_API_URL'] === 'string'
+    ? import.meta.env['VITE_API_URL']
+    : 'http://localhost:3001/api/v1';
+
+// ─── Public Helpers ────────────────────────────────────────────────────────────
+
+async function publicGet<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    throw new Error(err?.error?.message ?? `API error: ${res.status}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+const categoryClientCache = new Map<string, { data: PublicCategoryDto[]; timestamp: number }>();
+const CATEGORY_CLIENT_CACHE_TTL_MS = 60_000; // 60 seconds
+
+// ─── Public Catalog API ─────────────────────────────────────────────────────
+
+/**
+ * List active categories. Pass tree=true for hierarchical structure.
+ * Uses lightweight in-memory client cache (60s TTL) to prevent redundant fetches on navigation.
+ */
+export async function getPublicCategories(tree = false): Promise<PublicCategoryDto[]> {
+  const cacheKey = `categories:${tree}`;
+  const cached = categoryClientCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CATEGORY_CLIENT_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const result = await publicGet<PublicCategoryDto[]>(
+    `/catalog/categories${tree ? '?tree=true' : ''}`,
+  );
+  categoryClientCache.set(cacheKey, { data: result, timestamp: Date.now() });
+  return result;
+}
+
+/**
+ * Convenience helper to fetch hierarchical category tree.
+ */
+export async function getPublicCategoryTree(): Promise<PublicCategoryDto[]> {
+  return getPublicCategories(true);
+}
+
+/**
+ * Clears the lightweight client-side category cache.
+ */
+export function clearCategoryClientCache(): void {
+  categoryClientCache.clear();
+}
+
+/**
+ * Get a public category by slug.
+ */
+export async function getPublicCategoryBySlug(slug: string): Promise<PublicCategoryDto> {
+  return publicGet<PublicCategoryDto>(`/catalog/categories/${slug}`);
+}
+
+export interface PublicProductsParams {
+  page?: number | undefined;
+  limit?: number | undefined;
+  categoryId?: string | undefined;
+  categoryIds?: string[] | string | undefined;
+  search?: string | undefined;
+  sortBy?: CatalogSortOption | undefined;
+}
+
+/**
+ * List active products with pagination, multi-category filter, search, and server-side sorting.
+ */
+export async function getPublicProducts(params?: PublicProductsParams): Promise<{
+  data: PublicProductListItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}> {
+  const qs = new URLSearchParams();
+  if (params?.page !== undefined && params.page > 0) {
+    qs.set('page', String(params.page));
+  }
+  if (params?.limit !== undefined && params.limit > 0) {
+    qs.set('limit', String(params.limit));
+  }
+  if (params?.categoryId) {
+    const trimmed = params.categoryId.trim();
+    if (trimmed) qs.set('categoryId', trimmed);
+  }
+  if (params?.categoryIds) {
+    const raw = Array.isArray(params.categoryIds)
+      ? params.categoryIds
+      : params.categoryIds.split(',');
+    const sanitized = raw
+      .map((c) => c.trim())
+      .filter((c) => c.length > 0);
+    if (sanitized.length > 0) {
+      qs.set('categoryIds', sanitized.join(','));
+    }
+  }
+  if (params?.search) {
+    const trimmed = params.search.trim();
+    if (trimmed) qs.set('search', trimmed);
+  }
+  if (params?.sortBy) {
+    const trimmed = params.sortBy.trim();
+    if (trimmed) qs.set('sortBy', trimmed);
+  }
+  const query = qs.toString() ? `?${qs.toString()}` : '';
+  return publicGet(`/catalog/products${query}`);
+}
+
+/**
+ * Get a public product detail by slug (active variants and media).
+ */
+export async function getPublicProductBySlug(slug: string): Promise<PublicProductDetailDto> {
+  return publicGet<PublicProductDetailDto>(`/catalog/products/${slug}`);
+}
+
+// ─── Admin Catalog API ──────────────────────────────────────────────────────
+
+export async function getAdminCategories(params?: {
+  includeArchived?: boolean;
+  tree?: boolean;
+}): Promise<unknown> {
+  const qs = new URLSearchParams();
+  if (params?.includeArchived) qs.set('includeArchived', 'true');
+  if (params?.tree) qs.set('tree', 'true');
+  const query = qs.toString() ? `?${qs.toString()}` : '';
+  const res = await apiClient.get(`/admin/categories${query}`);
+  return res.data;
+}
+
+export async function createCategory(data: {
+  name: string;
+  slug: string;
+  description?: string | undefined;
+  imageUrl?: string | undefined;
+  parentId?: string | undefined;
+  sortOrder?: number;
+  status?: string;
+}): Promise<unknown> {
+  const res = await apiClient.post('/admin/categories', data);
+  return res.data;
+}
+
+export async function updateCategory(id: string, data: Record<string, unknown>): Promise<unknown> {
+  const res = await apiClient.patch(`/admin/categories/${id}`, data);
+  return res.data;
+}
+
+export async function archiveCategory(id: string): Promise<unknown> {
+  const res = await apiClient.delete(`/admin/categories/${id}`);
+  return res.data;
+}
+
+export async function getAdminProducts(params?: {
+  page?: number;
+  limit?: number;
+  status?: string;
+  categoryId?: string;
+}): Promise<unknown> {
+  const qs = new URLSearchParams();
+  if (params?.page) qs.set('page', String(params.page));
+  if (params?.limit) qs.set('limit', String(params.limit));
+  if (params?.status) qs.set('status', params.status);
+  if (params?.categoryId) qs.set('categoryId', params.categoryId);
+  const query = qs.toString() ? `?${qs.toString()}` : '';
+  const res = await apiClient.get(`/admin/products${query}`);
+  return res.data;
+}
+
+export async function getAdminProductById(id: string): Promise<unknown> {
+  const res = await apiClient.get(`/admin/products/${id}`);
+  return res.data;
+}
+
+export async function createProduct(data: {
+  name: string;
+  slug?: string;
+  shortDescription?: string;
+  description?: string;
+  categoryId: string;
+  brand?: string;
+  status?: string;
+  images?: string[];
+  variants?: UpsertProductVariantDto[];
+  metadata?: Record<string, unknown>;
+}): Promise<unknown> {
+  const res = await apiClient.post('/admin/products', data);
+  return res.data;
+}
+
+export async function getVariantInventory(variantId: string): Promise<{
+  onHand: number;
+  reserved: number;
+  committed: number;
+  available: number;
+  lowStockThreshold: number;
+}> {
+  const res = await apiClient.get(`/admin/inventory/${variantId}`);
+  return res.data as {
+    onHand: number;
+    reserved: number;
+    committed: number;
+    available: number;
+    lowStockThreshold: number;
+  };
+}
+
+export async function increaseVariantStock(
+  variantId: string,
+  quantity: number,
+  reason = 'Stock addition',
+  notes?: string,
+): Promise<unknown> {
+  const res = await apiClient.post(`/admin/inventory/${variantId}/increase`, {
+    quantity,
+    reason,
+    notes,
+    idempotencyKey: `inv-inc-${variantId}-${Date.now()}`,
+  });
+  return res.data;
+}
+
+export async function adjustVariantStock(
+  variantId: string,
+  delta: number,
+  reason: string,
+): Promise<unknown> {
+  const res = await apiClient.post(`/admin/inventory/${variantId}/adjust`, {
+    delta,
+    reason,
+    idempotencyKey: `inv-adj-${variantId}-${Date.now()}`,
+  });
+  return res.data;
+}
+
+export async function updateProduct(id: string, data: Record<string, unknown>): Promise<unknown> {
+  const res = await apiClient.put(`/admin/products/${id}`, data);
+  return res.data;
+}
+
+export async function publishProduct(id: string): Promise<unknown> {
+  const res = await apiClient.patch(`/admin/products/${id}/publish`);
+  return res.data;
+}
+
+export async function archiveProduct(id: string): Promise<unknown> {
+  const res = await apiClient.delete(`/admin/products/${id}`);
+  return res.data;
+}
+
+export async function createVariant(
+  productId: string,
+  data: {
+    name: string;
+    sku: string;
+    price: number;
+    compareAtPrice?: number;
+    currency?: string;
+    sortOrder?: number;
+    attributes?: Record<string, string>;
+  },
+): Promise<unknown> {
+  const res = await apiClient.post(`/admin/products/${productId}/variants`, data);
+  return res.data;
+}
+
+export async function updateVariant(
+  productId: string,
+  variantId: string,
+  data: Record<string, unknown>,
+): Promise<unknown> {
+  const res = await apiClient.patch(`/admin/products/${productId}/variants/${variantId}`, data);
+  return res.data;
+}
+
+export async function deleteVariant(productId: string, variantId: string): Promise<unknown> {
+  const res = await apiClient.delete(`/admin/products/${productId}/variants/${variantId}`);
+  return res.data;
+}
+
+export async function addProductMedia(
+  productId: string,
+  data: { url: string; altText?: string; isPrimary?: boolean; sortOrder?: number },
+): Promise<unknown> {
+  const res = await apiClient.post(`/admin/products/${productId}/media`, data);
+  return res.data;
+}
+
+export async function removeProductMedia(productId: string, mediaId: string): Promise<unknown> {
+  const res = await apiClient.delete(`/admin/products/${productId}/media/${mediaId}`);
+  return res.data;
+}
+
+/**
+ * Requests a presigned upload URL from backend for Cloudflare R2 / S3 storage.
+ */
+export async function getPresignedUploadUrl(data: {
+  fileName: string;
+  contentType: string;
+  fileSizeBytes: number;
+}): Promise<{
+  uploadUrl: string;
+  publicUrl: string;
+  storageKey: string;
+  expiresInSeconds: number;
+}> {
+  const res = await apiClient.post<{
+    uploadUrl: string;
+    publicUrl: string;
+    storageKey: string;
+    expiresInSeconds: number;
+  }>('/admin/products/media/upload-url', data);
+  return res.data;
+}
+
+/**
+ * Uploads a binary file directly to storage via presigned URL.
+ */
+export async function uploadFileToPresignedUrl(
+  uploadUrl: string,
+  file: File,
+): Promise<void> {
+  const res = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': file.type,
+    },
+    body: file,
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to upload image to storage provider (${res.status} ${res.statusText})`);
+  }
+}
+
+/**
+ * Uploads a file via the backend API directly to Cloudflare R2 / S3 storage.
+ * Completely eliminates browser CORS restrictions on 3rd-party S3 buckets.
+ */
+export async function uploadProductMediaDirect(file: File): Promise<{
+  publicUrl: string;
+  storageKey: string;
+  fileSizeBytes: number;
+  contentType: string;
+}> {
+  const reader = new FileReader();
+  const base64Promise = new Promise<string>((resolve, reject) => {
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Failed to read file as data URL'));
+  });
+  reader.readAsDataURL(file);
+  const dataBase64 = await base64Promise;
+
+  const res = await apiClient.post<{
+    publicUrl: string;
+    storageKey: string;
+    fileSizeBytes: number;
+    contentType: string;
+  }>('/admin/products/media/upload-direct', {
+    fileName: file.name,
+    contentType: file.type,
+    dataBase64,
+  });
+
+  return res.data;
+}
+
+// ─── Price Helpers ──────────────────────────────────────────────────────────
+
+/**
+ * Format a paise value to a human-readable currency string.
+ * e.g. formatPrice(50000, 'INR') → '₹500.00'
+ */
+export function formatPrice(paise: number, currency = 'INR'): string {
+  const amount = paise / 100;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+/**
+ * Convert a product name to a slug.
+ * e.g. 'Groundnut Oil' → 'groundnut-oil'
+ */
+export function nameToSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Convert rupees to paise (for price input).
+ */
+export function rupeesToPaise(rupees: number): number {
+  return Math.round(rupees * 100);
+}
+
+/**
+ * Convert paise to rupees (for display in admin forms).
+ */
+export function paiseToRupees(paise: number): number {
+  return paise / 100;
+}
+
+export { calculateDiscountAmount, calculateDiscountPercentage } from '@vishkaraa/shared';
+

@@ -1,0 +1,26 @@
+{
+  "name": "sri-krishna-swacch-aaharam-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sri Krishna Swacch Aaharam — Official Storefront & Admin Portal",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @vishkaraa/web run dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm --filter @vishkaraa/web run test",
+    "lint": "pnpm --filter @vishkaraa/web run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "clean": "pnpm -r run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

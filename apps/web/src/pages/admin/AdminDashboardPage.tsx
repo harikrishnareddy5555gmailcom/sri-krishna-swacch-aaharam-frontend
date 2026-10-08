@@ -1,0 +1,487 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext.js';
+import { usePermissions } from '../../permissions/PermissionContext.js';
+import { Card } from '../../components/index.js';
+import {
+  ArtisanalLedgerIcon,
+  ArtisanalBottlesIcon,
+  ArtisanalScrollsIcon,
+  ArtisanalTruckIcon,
+  ArtisanalCoinPouchIcon,
+  ArtisanalFinanceIcon,
+  ArtisanalFigurinesIcon,
+  ArtisanalPaletteIcon,
+  ArtisanalShieldIcon,
+  ArtisanalGearsIcon,
+  ArtisanalFoliageCorner,
+} from '../../components/ArtisanalIcons.js';
+import { Permissions, FeatureKey } from '@vishkaraa/types';
+
+interface AdminNavCardProps {
+  to: string;
+  id: string;
+  icon?: string;
+  artisanalIcon?: React.ReactNode;
+  title: string;
+  description: string;
+  danger?: boolean;
+}
+
+function AdminNavCard({
+  to,
+  id,
+  artisanalIcon,
+  icon,
+  title,
+  description,
+  danger,
+}: AdminNavCardProps): React.ReactElement {
+  return (
+    <Link to={to} id={id} style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
+      <div
+        className="admin-artisanal-card"
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+          borderRadius: '20px',
+          border: danger ? '1.5px solid #F87171' : '1.5px solid #E8DFD1',
+          boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02)',
+          padding: '1.5rem 1.35rem',
+          transition: 'transform 0.22s cubic-bezier(0.16,1,0.3,1), box-shadow 0.22s ease, border-color 0.22s ease',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Watercolor Foliage Corner Decoration */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '-2px',
+            right: '-2px',
+            pointerEvents: 'none',
+            opacity: 0.85,
+          }}
+          aria-hidden="true"
+        >
+          <ArtisanalFoliageCorner size={60} color="#073327" goldColor="#C48B28" />
+        </div>
+
+        {/* Card Icon */}
+        <div style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center' }}>
+          {artisanalIcon ? (
+            artisanalIcon
+          ) : (
+            <span style={{ fontSize: '1.75rem', lineHeight: 1 }} aria-hidden="true">
+              {icon}
+            </span>
+          )}
+        </div>
+
+        {/* Title */}
+        <h2
+          style={{
+            fontFamily: 'serif',
+            fontSize: '1.15rem',
+            fontWeight: 700,
+            color: '#073327',
+            margin: '0 0 0.4rem 0',
+            lineHeight: 1.3,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          {title}
+        </h2>
+
+        {/* Description */}
+        <p
+          style={{
+            fontSize: '0.85rem',
+            color: '#5C5549',
+            margin: 0,
+            lineHeight: 1.5,
+            flex: 1,
+          }}
+        >
+          {description}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * Admin Dashboard — Protected, requires ADMIN or SUPER_ADMIN role.
+ */
+export default function AdminDashboardPage(): React.ReactElement {
+  const { user } = useAuth();
+  const { can, isFeatureEnabled } = usePermissions();
+
+  const canViewProducts = can(Permissions.PRODUCTS_VIEW);
+  const canCreateProduct = can(Permissions.PRODUCTS_CREATE);
+  const isProductsEnabled = isFeatureEnabled(FeatureKey.PRODUCTS);
+  const canViewCategories = can(Permissions.CATEGORIES_VIEW);
+  const isCategoriesEnabled = isFeatureEnabled(FeatureKey.CATEGORIES);
+  const canViewOrders = can(Permissions.ORDERS_VIEW);
+  const isOrdersEnabled = isFeatureEnabled(FeatureKey.ORDERS);
+  const canViewInvoices = can(Permissions.INVOICES_VIEW);
+  const isInvoicesEnabled = isFeatureEnabled(FeatureKey.INVOICES);
+  const canViewShipping = can(Permissions.SHIPPING_VIEW);
+  const isShippingEnabled = isFeatureEnabled(FeatureKey.SHIPPING);
+  const canViewExpenses = can(Permissions.EXPENSES_VIEW);
+  const isExpensesEnabled = isFeatureEnabled(FeatureKey.EXPENSES);
+  const canViewFinance = can(Permissions.FINANCE_VIEW);
+  const isFinanceEnabled = isFeatureEnabled(FeatureKey.FINANCE);
+  const canViewUsers = can(Permissions.USERS_VIEW);
+  const isUsersEnabled = isFeatureEnabled(FeatureKey.USER_MANAGEMENT);
+  const canViewSettings = can(Permissions.SETTINGS_VIEW);
+  const isSettingsEnabled = isFeatureEnabled(FeatureKey.SETTINGS);
+
+  // Storefront content currently has no dedicated permission or feature key in types
+  const canViewContent = true;
+
+  const showQuickActions =
+    (isProductsEnabled && (canCreateProduct || canViewProducts)) ||
+    (isCategoriesEnabled && canViewCategories) ||
+    (isOrdersEnabled && canViewOrders) ||
+    canViewContent;
+
+  return (
+    <div
+      id="admin-dashboard-page"
+      style={{
+        maxWidth: '1000px',
+        margin: '0 auto',
+        fontFamily: 'var(--font-family-sans)',
+      }}
+    >
+      {/* ── Page Title ── */}
+      <div style={{ marginBottom: '2rem' }}>
+        <h1
+          id="admin-heading"
+          style={{
+            fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
+            fontWeight: 700,
+            color: '#073327',
+            marginBottom: '0.35rem',
+            fontFamily: 'serif',
+            letterSpacing: '-0.02em',
+          }}
+        >
+          Admin Dashboard
+        </h1>
+        {user && (
+          <p
+            style={{
+              color: '#5C5549',
+              fontSize: '0.875rem',
+              margin: 0,
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
+            <span>Logged in as <strong style={{ color: '#073327' }}>{user.email}</strong></span>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: '0.15rem 0.65rem',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                color: '#073327',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                border: '1.5px solid #D1E5DA',
+                boxShadow: '0 2px 4px rgba(7, 51, 39, 0.04)',
+              }}
+            >
+              {user.role}
+            </span>
+          </p>
+        )}
+      </div>
+
+      {/* ── Prominent Operational Shortcuts ── */}
+      {showQuickActions && (
+        <div
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+            border: '1.5px solid #E8DFD1',
+            borderRadius: '20px',
+            padding: '1.5rem 1.75rem',
+            marginBottom: '2rem',
+            boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06)',
+          }}
+        >
+          {/* Decorative Corner Foliage */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-5px',
+              right: '-5px',
+              opacity: 0.85,
+              pointerEvents: 'none',
+            }}
+            aria-hidden="true"
+          >
+            <ArtisanalFoliageCorner size={64} color="#073327" goldColor="#C48B28" />
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem', position: 'relative', zIndex: 1 }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#C48B28' }}>
+              ⚡ Operational Quick Actions
+            </span>
+            <span style={{ fontSize: '0.8rem', color: '#8A8275' }}>
+              Common administrative workflows
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', position: 'relative', zIndex: 1 }}>
+            {isProductsEnabled && canCreateProduct && (
+              <Link
+                to="/admin/catalog/products/new"
+                id="shortcut-add-product"
+                className="btn-primary"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  textDecoration: 'none',
+                  padding: '0.55rem 1.25rem',
+                  minHeight: '44px',
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                  background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+                  border: '1px solid rgba(196, 139, 40, 0.35)',
+                  boxShadow: '0 4px 14px rgba(7, 51, 39, 0.2)',
+                  color: '#FFFDF9',
+                  borderRadius: '9999px',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <span style={{ color: '#E3B34C', fontSize: '1.1rem', fontWeight: 800 }}>+</span> Add Product
+              </Link>
+            )}
+            {isProductsEnabled && canViewProducts && (
+              <Link
+                to="/admin/catalog"
+                id="shortcut-manage-products"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  textDecoration: 'none',
+                  padding: '0.55rem 1.15rem',
+                  minHeight: '44px',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                  border: '1.5px solid #E8DFD1',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  color: '#073327',
+                  borderRadius: '9999px',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <ArtisanalLedgerIcon size={18} /> Manage Products
+              </Link>
+            )}
+            {isCategoriesEnabled && canViewCategories && (
+              <Link
+                to="/admin/catalog?tab=categories"
+                id="shortcut-manage-categories"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  textDecoration: 'none',
+                  padding: '0.55rem 1.15rem',
+                  minHeight: '44px',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                  border: '1.5px solid #E8DFD1',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  color: '#073327',
+                  borderRadius: '9999px',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <span style={{ fontSize: '1rem' }}>📁</span> Manage Categories
+              </Link>
+            )}
+            {isOrdersEnabled && canViewOrders && (
+              <Link
+                to="/admin/orders"
+                id="shortcut-view-orders"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  textDecoration: 'none',
+                  padding: '0.55rem 1.15rem',
+                  minHeight: '44px',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                  border: '1.5px solid #E8DFD1',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  color: '#073327',
+                  borderRadius: '9999px',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <ArtisanalBottlesIcon size={18} /> View Orders
+              </Link>
+            )}
+            {canViewContent && (
+              <Link
+                to="/admin/content"
+                id="shortcut-storefront-content"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  textDecoration: 'none',
+                  padding: '0.55rem 1.15rem',
+                  minHeight: '44px',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                  border: '1.5px solid #E8DFD1',
+                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  color: '#073327',
+                  borderRadius: '9999px',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                <ArtisanalPaletteIcon size={18} /> Storefront Content
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
+          {/* ── Navigation Cards ── */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '1.25rem',
+              marginBottom: '2.5rem',
+            }}
+          >
+            {isProductsEnabled && canViewProducts && (
+              <AdminNavCard
+                to="/admin/catalog"
+                id="admin-nav-catalog"
+                artisanalIcon={<ArtisanalLedgerIcon size={44} />}
+                icon="📦"
+                title="Catalog"
+                description="Manage products, variants, and pricing"
+              />
+            )}
+            {isOrdersEnabled && canViewOrders && (
+              <AdminNavCard
+                to="/admin/orders"
+                id="admin-nav-orders"
+                artisanalIcon={<ArtisanalBottlesIcon size={44} />}
+                icon="🛍️"
+                title="Orders"
+                description="Fulfill, transition, and inspect customer orders"
+              />
+            )}
+
+            {isInvoicesEnabled && canViewInvoices && (
+              <AdminNavCard
+                to="/admin/invoices"
+                id="admin-nav-invoices"
+                artisanalIcon={<ArtisanalScrollsIcon size={44} />}
+                icon="🧾"
+                title="Invoices"
+                description="View and audit immutable platform invoices"
+              />
+            )}
+
+            {isShippingEnabled && canViewShipping && (
+              <AdminNavCard
+                to="/admin/shipments"
+                id="admin-nav-shipments"
+                artisanalIcon={<ArtisanalTruckIcon size={44} />}
+                icon="🚚"
+                title="Shipments"
+                description="Manage fulfillment, tracking, courier dispatch, and reconciliation"
+              />
+            )}
+
+            {isExpensesEnabled && canViewExpenses && (
+              <AdminNavCard
+                to="/admin/expenses"
+                id="admin-nav-expenses"
+                artisanalIcon={<ArtisanalCoinPouchIcon size={44} />}
+                icon="💸"
+                title="Expenses"
+                description="Manage operational expenditures, approvals, receipts, and postings"
+              />
+            )}
+
+            {isFinanceEnabled && canViewFinance && (
+              <AdminNavCard
+                to="/admin/finance"
+                id="admin-nav-finance"
+                artisanalIcon={<ArtisanalFinanceIcon size={44} />}
+                icon="📊"
+                title="Finance Reports"
+                description="Trial balance, profit & loss, and balance sheet statements"
+              />
+            )}
+
+            {isUsersEnabled && canViewUsers && (
+              <AdminNavCard
+                to="/admin/users"
+                id="admin-nav-users"
+                artisanalIcon={<ArtisanalFigurinesIcon size={44} />}
+                icon="👥"
+                title="User Management"
+                description="Manage registered users, customers, and account status"
+              />
+            )}
+
+            <AdminNavCard
+              to="/admin/content"
+              id="admin-nav-content"
+              artisanalIcon={<ArtisanalPaletteIcon size={44} />}
+              icon="🎨"
+              title="Storefront Content"
+              description="Edit homepage hero, chekku storytelling, FAQs, policies, and media"
+            />
+
+            <AdminNavCard
+              to="/permissions"
+              id="admin-nav-permissions"
+              artisanalIcon={<ArtisanalShieldIcon size={44} />}
+              icon="🛡️"
+              title="Permissions"
+              description="Inspect effective roles and capability grants"
+            />
+
+            {isSettingsEnabled && canViewSettings && (
+              <AdminNavCard
+                to="/admin/settings"
+                id="admin-nav-settings"
+                artisanalIcon={<ArtisanalGearsIcon size={44} />}
+                icon="⚙️"
+                title="Settings"
+                description="Configure system preferences, operational thresholds, and store policies"
+              />
+            )}
+          </div>
+    </div>
+  );
+}

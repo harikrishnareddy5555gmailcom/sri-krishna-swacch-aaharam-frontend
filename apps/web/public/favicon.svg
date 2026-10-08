@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D49F2B"/>
+      <stop offset="100%" stop-color="#C89228"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#134E2F"/>
+      <stop offset="100%" stop-color="#0E4D2A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Forest Green Border Ring -->
+  <circle cx="32" cy="32" r="30" fill="#FAF6ED" stroke="#0E4D2A" stroke-width="3.5"/>
+  <circle cx="32" cy="32" r="26.5" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+
+  <!-- Inner Traditional Ghani / Kalash Urn Symbol -->
+  <!-- Base Stand -->
+  <path d="M22 47 L42 47 L39 43 L25 43 Z" fill="url(#goldGrad)"/>
+  
+  <!-- Traditional Urn / Oil Vessel Body -->
+  <path d="M25 43 C22 36 21 30 25 24 C28 20 36 20 39 24 C43 30 42 36 39 43 Z" fill="url(#greenGrad)" stroke="#D49F2B" stroke-width="1"/>
+  
+  <!-- Vessel Rim -->
+  <ellipse cx="32" cy="23" rx="7" ry="2" fill="url(#goldGrad)"/>
+  
+  <!-- Golden Pure Oil Drop Atop Vessel -->
+  <path d="M32 12 C32 12 27 18 27 20.5 C27 23.3 29.2 25.5 32 25.5 C34.8 25.5 37 23.3 37 20.5 C37 18 32 12 32 12 Z" fill="#D49F2B" stroke="#0E4D2A" stroke-width="0.8"/>
+
+  <!-- Decorative Botanical Leaves -->
+  <path d="M22 31 C17 31 16 26 16 26 C16 26 20 25 22 28 Z" fill="#134E2F"/>
+  <path d="M42 31 C47 31 48 26 48 26 C48 26 44 25 42 28 Z" fill="#134E2F"/>
+
+  <!-- Brand Typography Arc "SKSA" -->
+  <text x="32" y="55" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="6.5" font-weight="900" fill="#0E4D2A" text-anchor="middle" letter-spacing="1">SKSA</text>
+</svg>
