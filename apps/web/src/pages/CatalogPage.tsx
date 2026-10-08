@@ -11,6 +11,7 @@ import { useWishlist } from '../wishlist/WishlistContext.js';
 import { Header, Footer, Breadcrumbs } from '../components/index.js';
 import { useCurrency } from '../context/CurrencyContext.js';
 import { BrandLogo } from '../components/BrandLogo.js';
+import { SmartProductImage } from '../components/SmartProductImage.js';
 import {
   WishlistHeartIcon,
   ColdPressedAllIcon,
@@ -35,6 +36,8 @@ export default function CatalogPage(): React.ReactElement {
   // Filters & query states (synced with URL)
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [otherProducts, setOtherProducts] = useState<PublicProductListItem[]>([]);
+  const [relatedProducts, setRelatedProducts] = useState<PublicProductListItem[]>([]);
+  const [trendingProducts, setTrendingProducts] = useState<PublicProductListItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
@@ -173,8 +176,6 @@ export default function CatalogPage(): React.ReactElement {
 
   // ─── 5. Fetch Products (Server-Side Filter, Search & Sort) ───────────────────
   useEffect(() => {
-    if (!isInitialUrlSyncRef.current) return;
-
     setLoading(true);
     setError(null);
     const requestId = ++latestRequestIdRef.current;
@@ -209,9 +210,45 @@ export default function CatalogPage(): React.ReactElement {
       });
   }, [selectedCategoryIds, debouncedSearch, sortBy, page]);
 
-  // ─── 5b. Fetch Other Products When Category Has Zero Products (Part 11) ───
+  // ─── 5b. Fetch Related & Trending Products (Flipkart / Amazon Discovery) ───
   useEffect(() => {
-    if (!loading && products.length === 0 && selectedCategoryIds.length > 0) {
+    // When searching: fetch related products and trending/other products
+    if (!loading && debouncedSearch.trim() !== '') {
+      getPublicProducts({ page: 1, limit: 16 })
+        .then((res) => {
+          if (res?.data) {
+            const allItems = res.data;
+            const matchedIds = new Set(products.map((p) => p.id));
+            const matchedCatIds = new Set(products.map((p) => p.categoryId).filter(Boolean));
+
+            // 1. Related: items in same category or sharing terms, not in matched products
+            const related = allItems.filter((p) => !matchedIds.has(p.id) && matchedCatIds.has(p.categoryId)).slice(0, 6);
+            const relatedIds = new Set(related.map((p) => p.id));
+
+            // 2. Trending / More: items neither in matched nor in related
+            const trending = allItems.filter((p) => !matchedIds.has(p.id) && !relatedIds.has(p.id)).slice(0, 6);
+
+            // If products is empty (0 search matches), provide trending fallback
+            if (products.length === 0) {
+              setRelatedProducts([]);
+              setTrendingProducts(allItems.slice(0, 6));
+            } else {
+              setRelatedProducts(related);
+              setTrendingProducts(trending);
+            }
+          }
+        })
+        .catch(() => {
+          setRelatedProducts([]);
+          setTrendingProducts([]);
+        });
+    } else {
+      setRelatedProducts([]);
+      setTrendingProducts([]);
+    }
+
+    // When category filter has 0 products
+    if (!loading && products.length === 0 && selectedCategoryIds.length > 0 && !debouncedSearch.trim()) {
       getPublicProducts({ page: 1, limit: 6 })
         .then((res) => {
           if (res?.data) {
@@ -222,10 +259,10 @@ export default function CatalogPage(): React.ReactElement {
         .catch(() => {
           setOtherProducts([]);
         });
-    } else {
+    } else if (!debouncedSearch.trim()) {
       setOtherProducts([]);
     }
-  }, [loading, products.length, selectedCategoryIds]);
+  }, [loading, products, debouncedSearch, selectedCategoryIds]);
 
   // ─── Filter Interaction Handlers ─────────────────────────────────────────────
 
@@ -450,6 +487,216 @@ export default function CatalogPage(): React.ReactElement {
     );
   };
 
+  // ─── Render Product Card (Used for Main, Related, & Trending Products) ─────
+  const renderProductCard = (product: PublicProductListItem, keyPrefix = '') => {
+    const hasDiscount =
+      product.fromCompareAtPrice &&
+      product.fromPrice !== undefined &&
+      product.fromCompareAtPrice > product.fromPrice;
+
+    const discountPercent =
+      hasDiscount && product.fromCompareAtPrice && product.fromPrice !== undefined
+        ? calculateDiscountPercentage(product.fromCompareAtPrice, product.fromPrice)
+        : 0;
+
+    const packageSize =
+      typeof product.metadata?.['packageSize'] === 'string'
+        ? product.metadata['packageSize']
+        : null;
+
+    const hasActiveVariant = Boolean(product.defaultVariantId && product.fromPrice !== undefined);
+    const isOutOfStock = Boolean(product.isOutOfStock);
+    const isPurchasable = hasActiveVariant && !isOutOfStock;
+    const isPriceAvailable = product.fromPrice !== undefined;
+    const categoryName = categoryMap.get(product.categoryId);
+    const isOilProduct = Boolean(
+      product.name.toLowerCase().includes('oil') ||
+      (categoryName && categoryName.toLowerCase().includes('oil')) ||
+      product.slug.includes('oil')
+    );
+
+    return (
+      <article
+        key={`${keyPrefix}${product.id}`}
+        className="catalog-product-card"
+        role="listitem"
+        id={`product-card-${product.id}`}
+      >
+        <ArtisanalFoliageCorner size={24} opacity={0.25} />
+        {/* Card Header: Wishlist Button & Discount Tag */}
+        <div className="card-top-overlay">
+          <div className="card-badges-stack">
+            {hasDiscount && (
+              <span className="badge-discount-percent">
+                {discountPercent}% OFF
+              </span>
+            )}
+            {isOilProduct && (
+              <span className="badge-wood-pressed">
+                ✦ Wood-Pressed
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            id={`wishlist-btn-${product.id}`}
+            className={`btn-wishlist-toggle ${isWishlisted(product.id) ? 'btn-wishlist-toggle--active' : ''}`}
+            aria-label={
+              isWishlisted(product.id)
+                ? `Remove ${product.name} from wishlist`
+                : `Add ${product.name} to wishlist`
+            }
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (isWishlisted(product.id)) {
+                const match = wishlistItems.find((w) => w.productId === product.id);
+                if (match) void removeFromWishlist(match.id, product.id);
+              } else {
+                void addToWishlist(
+                  { productId: product.id },
+                  {
+                    id: product.id,
+                    title: product.name,
+                    slug: product.slug,
+                    price: product.fromPrice ?? 0,
+                    compareAtPrice: product.fromCompareAtPrice,
+                    primaryImage: product.primaryImage?.url,
+                  }
+                );
+              }
+            }}
+          >
+            <WishlistHeartIcon
+              size={18}
+              filled={isWishlisted(product.id)}
+              color={isWishlisted(product.id) ? '#e11d48' : 'currentColor'}
+            />
+          </button>
+        </div>
+
+        {/* Product Image Link */}
+        <Link
+          to={`/products/${product.slug}`}
+          className="product-card-image-link"
+          id={`product-link-${product.id}`}
+          aria-label={`View details for ${product.name}`}
+        >
+          <div className="card-image-wrapper">
+            <SmartProductImage
+              src={product.primaryImage?.url}
+              alt={product.primaryImage?.altText ?? product.name}
+              category={categoryName || 'Cold-Pressed Oil'}
+              objectFit="contain"
+              className="product-card-img"
+              loading="lazy"
+            />
+          </div>
+        </Link>
+
+        {/* Product Info Body */}
+        <div className="product-card-body">
+          {/* Category / Package Size Info */}
+          <div className="product-meta-row">
+            {categoryName ? (
+              <span className="product-category-name">{categoryName}</span>
+            ) : (
+              <span />
+            )}
+            {packageSize && (
+              <span className="product-size-pill">{packageSize}</span>
+            )}
+          </div>
+
+          {/* Product Title */}
+          <h3 className="product-card-title">
+            <Link to={`/products/${product.slug}`} className="title-link">
+              {product.name}
+            </Link>
+          </h3>
+
+          {/* Price Row */}
+          <div className="product-price-container">
+            {isPriceAvailable ? (
+              <div className="price-display-group">
+                <span className="current-price">
+                  {formatDualPrice(product.fromPrice!)}
+                </span>
+                {hasDiscount && (
+                  <span className="compare-at-price">
+                    {formatPrice(product.fromCompareAtPrice!, product.currency)}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="price-on-request">Price on Request</span>
+            )}
+          </div>
+
+          {/* Genuine Stock Status */}
+          <div className="product-stock-status-row">
+            {!hasActiveVariant ? (
+              <span className="status-unavailable" id={`stock-status-${product.id}`}>
+                Currently Unavailable
+              </span>
+            ) : isOutOfStock ? (
+              <span className="status-sold-out" id={`stock-status-${product.id}`}>
+                Sold Out
+              </span>
+            ) : product.isLowStock ? (
+              <span className="status-low-stock" id={`stock-status-${product.id}`}>
+                Only a few left in stock
+              </span>
+            ) : (
+              <span className="status-in-stock" id={`stock-status-${product.id}`}>
+                Available
+              </span>
+            )}
+          </div>
+
+          {/* Actions: Quick Add & View */}
+          <div className="product-card-actions">
+            <button
+              type="button"
+              className={`btn-card-add-cart ${addedId === product.id ? 'btn-card-add-cart--added' : ''}`}
+              disabled={!isPurchasable || addingId === product.id}
+              onClick={(e) => {
+                void handleQuickAdd(product, e);
+              }}
+              aria-label={
+                !hasActiveVariant
+                  ? `${product.name} is currently unavailable for purchase`
+                  : isOutOfStock
+                    ? `${product.name} is sold out`
+                    : `Add ${product.name} to cart`
+              }
+            >
+              {!hasActiveVariant
+                ? 'Unavailable'
+                : isOutOfStock
+                  ? 'Sold Out'
+                  : addedId === product.id
+                    ? '✓ In Cart'
+                    : addingId === product.id
+                      ? 'Adding...'
+                      : 'Add to Cart'}
+            </button>
+
+            <Link
+              to={`/products/${product.slug}`}
+              className="btn-card-view-details"
+              id={`view-${product.id}`}
+              aria-label={`View details for ${product.name}`}
+            >
+              View
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
   const activeCategoryId = selectedCategoryIds.length === 1 ? selectedCategoryIds[0] : undefined;
   const activeCategoryName = activeCategoryId ? categoryMap.get(activeCategoryId) : null;
 
@@ -457,7 +704,7 @@ export default function CatalogPage(): React.ReactElement {
     <div className="catalog-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--color-bg)', width: '100%', maxWidth: '100vw', overflowX: 'hidden', boxSizing: 'border-box' }}>
       <Header />
 
-      <main id="main-content" style={{ flex: 1, paddingBottom: '5rem' }}>
+      <main id="main-content" className="catalog-main-content" style={{ flex: 1, paddingBottom: '5rem' }}>
         {/* Preserved Top Bar for tests needing catalog-cart-link */}
         <div className="catalog-top-bar" style={{ display: 'none' }}>
           <Link to="/" className="catalog-brand-link">✦ Sri Krishna Swacch Aaharam</Link>
@@ -468,13 +715,40 @@ export default function CatalogPage(): React.ReactElement {
 
         {/* ── Breadcrumb & Introductory Header ── */}
         <div className="catalog-header-section">
-          <div className="container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.75rem 1.5rem 1rem' }}>
-            <Breadcrumbs
-              items={[
-                { label: 'Home', to: '/' },
-                { label: activeCategoryName ? `${activeCategoryName} Products` : 'Shop Catalog' },
-              ]}
-            />
+          <div className="container catalog-header-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.25rem 1rem 0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/')}
+                className="btn-back-nav"
+                aria-label="Back to home"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.3rem 0.7rem',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #E8DFD1',
+                  background: '#FAF7F0',
+                  color: '#073327',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+              </button>
+              <Breadcrumbs
+                items={[
+                  { label: 'Home', to: '/' },
+                  { label: activeCategoryName ? `${activeCategoryName} Products` : 'Shop Catalog' },
+                ]}
+              />
+            </div>
 
             <div className="catalog-intro-banner">
               <h1 className="catalog-title">
@@ -489,7 +763,7 @@ export default function CatalogPage(): React.ReactElement {
           </div>
         </div>
 
-        <div className="container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1.5rem' }}>
+        <div className="container catalog-content-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1.5rem' }}>
           {/* ── Toolbar: Search, Mobile Filter Trigger, Sort ── */}
           <div className="catalog-toolbar">
             {/* Search Input with Debounce & Clear */}
@@ -741,244 +1015,64 @@ export default function CatalogPage(): React.ReactElement {
 
               {/* Empty state */}
               {!loading && !error && products.length === 0 && (
-                <div className="catalog-empty-state" role="status">
-                  <div className="empty-icon-wrap">
-                    <BrandLogo variant="clean" size={56} />
+                <>
+                  <div className="catalog-empty-state" role="status">
+                    <div className="empty-icon-wrap">
+                      <BrandLogo variant="clean" size={56} />
+                    </div>
+                    <h3 className="empty-state-title">
+                      {debouncedSearch ? `No exact matches for "${debouncedSearch}"` : 'No products found'}
+                    </h3>
+                    <p className="empty-state-desc">
+                      {debouncedSearch
+                        ? `We couldn't find any products matching "${debouncedSearch}". Check your spelling or browse our bestselling cold-pressed oils below.`
+                        : 'No products are currently available in the selected categories. Try clearing filters to see all products.'}
+                    </p>
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        className="btn-empty-reset"
+                        onClick={handleClearAllFilters}
+                      >
+                        Clear All Filters
+                      </button>
+                    )}
                   </div>
-                  <h3 className="empty-state-title">No products found</h3>
-                  <p className="empty-state-desc">
-                    {debouncedSearch
-                      ? `We couldn't find any products matching "${debouncedSearch}". Try checking your spelling or selecting a broader category.`
-                      : 'No products are currently available in the selected categories. Try clearing filters to see all products.'}
-                  </p>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      className="btn-empty-reset"
-                      onClick={handleClearAllFilters}
-                    >
-                      Clear All Filters
-                    </button>
+
+                  {/* Flipkart / Amazon Zero-Results Fallback Recommendations */}
+                  {debouncedSearch && trendingProducts.length > 0 && (
+                    <div className="search-discovery-section search-discovery-section--fallback">
+                      <div className="discovery-header">
+                        <span className="discovery-header-badge">⭐ Popular Bestsellers</span>
+                        <h2 className="discovery-title">You Might Like These Popular Essentials</h2>
+                        <p className="discovery-subtitle">
+                          Customer favourites pressed in traditional wooden Ghani (Mara Chekku)
+                        </p>
+                      </div>
+                      <div className="catalog-cards-grid" role="list">
+                        {trendingProducts.map((p) => renderProductCard(p, 'fallback-'))}
+                      </div>
+                    </div>
                   )}
-                </div>
+                </>
               )}
 
               {/* Product Grid */}
               {!loading && !error && products.length > 0 && (
-                <div className="catalog-cards-grid" role="list">
-                  {products.map((product) => {
-                    const hasDiscount =
-                      product.fromCompareAtPrice &&
-                      product.fromPrice !== undefined &&
-                      product.fromCompareAtPrice > product.fromPrice;
+                <>
+                  {debouncedSearch && (
+                    <div className="search-results-banner">
+                      <div className="search-results-text">
+                        Showing search results for <span className="search-results-highlight">"{debouncedSearch}"</span>
+                      </div>
+                      <span className="search-results-count">{total} {total === 1 ? 'item' : 'items'} found</span>
+                    </div>
+                  )}
 
-                    const discountPercent =
-                      hasDiscount && product.fromCompareAtPrice && product.fromPrice !== undefined
-                        ? calculateDiscountPercentage(product.fromCompareAtPrice, product.fromPrice)
-                        : 0;
-
-                    const packageSize =
-                      typeof product.metadata?.['packageSize'] === 'string'
-                        ? product.metadata['packageSize']
-                        : null;
-
-                    const hasActiveVariant = Boolean(product.defaultVariantId && product.fromPrice !== undefined);
-                    const isOutOfStock = Boolean(product.isOutOfStock);
-                    const isPurchasable = hasActiveVariant && !isOutOfStock;
-                    const isPriceAvailable = product.fromPrice !== undefined;
-                    const categoryName = categoryMap.get(product.categoryId);
-                    const isOilProduct = Boolean(
-                      product.name.toLowerCase().includes('oil') ||
-                      (categoryName && categoryName.toLowerCase().includes('oil')) ||
-                      product.slug.includes('oil')
-                    );
-
-                    return (
-                      <article
-                        key={product.id}
-                        className="catalog-product-card"
-                        role="listitem"
-                        id={`product-card-${product.id}`}
-                      >
-                        <ArtisanalFoliageCorner size={24} opacity={0.25} />
-                        {/* Card Header: Wishlist Button & Discount Tag */}
-                        <div className="card-top-overlay">
-                          <div className="card-badges-stack">
-                            {hasDiscount && (
-                              <span className="badge-discount-percent">
-                                {discountPercent}% OFF
-                              </span>
-                            )}
-                            {isOilProduct && (
-                              <span className="badge-wood-pressed">
-                                ✦ Wood-Pressed
-                              </span>
-                            )}
-                          </div>
-
-                          <button
-                            type="button"
-                            id={`wishlist-btn-${product.id}`}
-                            className={`btn-wishlist-toggle ${isWishlisted(product.id) ? 'btn-wishlist-toggle--active' : ''}`}
-                            aria-label={
-                              isWishlisted(product.id)
-                                ? `Remove ${product.name} from wishlist`
-                                : `Add ${product.name} to wishlist`
-                            }
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              if (isWishlisted(product.id)) {
-                                const match = wishlistItems.find((w) => w.productId === product.id);
-                                if (match) void removeFromWishlist(match.id, product.id);
-                              } else {
-                                void addToWishlist(
-                                  { productId: product.id },
-                                  {
-                                    id: product.id,
-                                    title: product.name,
-                                    slug: product.slug,
-                                    price: product.fromPrice ?? 0,
-                                    compareAtPrice: product.fromCompareAtPrice,
-                                    primaryImage: product.primaryImage?.url,
-                                  }
-                                );
-                              }
-                            }}
-                          >
-                            <WishlistHeartIcon
-                              size={18}
-                              filled={isWishlisted(product.id)}
-                              color={isWishlisted(product.id) ? '#be123c' : '#073327'}
-                            />
-                          </button>
-                        </div>
-
-                        {/* Product Image Link */}
-                        <Link
-                          to={`/products/${product.slug}`}
-                          className="product-card-image-link"
-                          id={`product-link-${product.id}`}
-                          aria-label={`View details for ${product.name}`}
-                        >
-                          <div className="card-image-wrapper">
-                            {product.primaryImage?.url ? (
-                              <img
-                                src={product.primaryImage.url}
-                                alt={product.primaryImage.altText ?? product.name}
-                                className="product-card-img"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="product-card-fallback-art" aria-hidden="true">
-                                <BrandLogo variant="clean" size={48} />
-                              </div>
-                            )}
-                          </div>
-                        </Link>
-
-                        {/* Product Info Body */}
-                        <div className="product-card-body">
-                          {/* Category / Package Size Info */}
-                          <div className="product-meta-row">
-                            {categoryName ? (
-                              <span className="product-category-name">{categoryName}</span>
-                            ) : (
-                              <span />
-                            )}
-                            {packageSize && (
-                              <span className="product-size-pill">{packageSize}</span>
-                            )}
-                          </div>
-
-                          {/* Product Title */}
-                          <h3 className="product-card-title">
-                            <Link to={`/products/${product.slug}`} className="title-link">
-                              {product.name}
-                            </Link>
-                          </h3>
-
-                          {/* Price Row */}
-                          <div className="product-price-container">
-                            {isPriceAvailable ? (
-                              <div className="price-display-group">
-                                <span className="current-price">
-                                  {formatDualPrice(product.fromPrice!)}
-                                </span>
-                                {hasDiscount && (
-                                  <span className="compare-at-price">
-                                    {formatPrice(product.fromCompareAtPrice!, product.currency)}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="price-on-request">Price on Request</span>
-                            )}
-                          </div>
-
-                          {/* Genuine Stock Status (Only when supported by actual backend data) */}
-                          <div className="product-stock-status-row">
-                            {!hasActiveVariant ? (
-                              <span className="status-unavailable" id={`stock-status-${product.id}`}>
-                                Currently Unavailable
-                              </span>
-                            ) : isOutOfStock ? (
-                              <span className="status-sold-out" id={`stock-status-${product.id}`}>
-                                Sold Out
-                              </span>
-                            ) : product.isLowStock ? (
-                              <span className="status-low-stock" id={`stock-status-${product.id}`}>
-                                Only a few left in stock
-                              </span>
-                            ) : (
-                              <span className="status-in-stock" id={`stock-status-${product.id}`}>
-                                Available
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Actions: Quick Add & View */}
-                          <div className="product-card-actions">
-                            <button
-                              type="button"
-                              className={`btn-card-add-cart ${addedId === product.id ? 'btn-card-add-cart--added' : ''}`}
-                              disabled={!isPurchasable || addingId === product.id}
-                              onClick={(e) => {
-                                void handleQuickAdd(product, e);
-                              }}
-                              aria-label={
-                                !hasActiveVariant
-                                  ? `${product.name} is currently unavailable for purchase`
-                                  : isOutOfStock
-                                    ? `${product.name} is sold out`
-                                    : `Add ${product.name} to cart`
-                              }
-                            >
-                              {!hasActiveVariant
-                                ? 'Unavailable'
-                                : isOutOfStock
-                                  ? 'Sold Out'
-                                  : addedId === product.id
-                                    ? '✓ In Cart'
-                                    : addingId === product.id
-                                      ? 'Adding...'
-                                      : 'Add to Cart'}
-                            </button>
-
-                            <Link
-                              to={`/products/${product.slug}`}
-                              className="btn-card-view-details"
-                              id={`view-${product.id}`}
-                              aria-label={`View details for ${product.name}`}
-                            >
-                              View
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                  <div className="catalog-cards-grid" role="list">
+                    {products.map((product) => renderProductCard(product))}
+                  </div>
+                </>
               )}
 
               {/* ── Pagination ── */}
@@ -1031,8 +1125,41 @@ export default function CatalogPage(): React.ReactElement {
                   </button>
                 </nav>
               )}
-              {/* ── More Products Honest Section ── */}
-              {!loading && selectedCategoryIds.length > 0 && otherProducts.length > 0 && (
+              {/* ── Flipkart / Amazon Search Discovery Sections ── */}
+              {/* 1. Related Products You May Like */}
+              {!loading && debouncedSearch && relatedProducts.length > 0 && (
+                <div className="search-discovery-section search-discovery-section--related">
+                  <div className="discovery-header">
+                    <span className="discovery-header-badge">✦ Recommended for You</span>
+                    <h2 className="discovery-title">Related Products You May Like</h2>
+                    <p className="discovery-subtitle">
+                      Similar wood-pressed oils & traditional natural foods based on your search
+                    </p>
+                  </div>
+                  <div className="catalog-cards-grid" role="list">
+                    {relatedProducts.map((p) => renderProductCard(p, 'related-'))}
+                  </div>
+                </div>
+              )}
+
+              {/* 2. Customers Also Bought / Trending Essentials */}
+              {!loading && debouncedSearch && trendingProducts.length > 0 && (
+                <div className="search-discovery-section search-discovery-section--trending">
+                  <div className="discovery-header">
+                    <span className="discovery-header-badge discovery-header-badge--trending">🔥 Customers Also Bought</span>
+                    <h2 className="discovery-title">Trending Essentials & More Products</h2>
+                    <p className="discovery-subtitle">
+                      Popular cold-pressed staples loved by families across India
+                    </p>
+                  </div>
+                  <div className="catalog-cards-grid" role="list">
+                    {trendingProducts.map((p) => renderProductCard(p, 'trending-'))}
+                  </div>
+                </div>
+              )}
+
+              {/* ── More Products Honest Section (Category Fallback) ── */}
+              {!loading && !debouncedSearch && selectedCategoryIds.length > 0 && otherProducts.length > 0 && (
                 <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: '1px solid var(--color-border)' }}>
                   <div style={{ marginBottom: '1.5rem' }}>
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-gold)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
@@ -1046,95 +1173,7 @@ export default function CatalogPage(): React.ReactElement {
                     </p>
                   </div>
                   <div className="catalog-cards-grid" role="list">
-                    {otherProducts.map((product) => {
-                      const hasActiveVariant = Boolean(product.defaultVariantId && product.fromPrice !== undefined);
-                      const isOutOfStock = Boolean(product.isOutOfStock);
-                      const isPurchasable = hasActiveVariant && !isOutOfStock;
-                      const otherCategoryName = categoryMap.get(product.categoryId);
-
-                      return (
-                        <article
-                          key={`other-${product.id}`}
-                          className="catalog-product-card"
-                          role="listitem"
-                          id={`product-card-${product.id}`}
-                        >
-                          <ArtisanalFoliageCorner size={26} opacity={0.3} />
-                          <Link
-                            to={`/products/${product.slug}`}
-                            className="product-card-link-wrapper"
-                            tabIndex={0}
-                          >
-                            <div className="product-card-img-box">
-                              {product.primaryImage?.url ? (
-                                <img
-                                  src={product.primaryImage.url}
-                                  alt={product.primaryImage.altText ?? product.name}
-                                  className="product-card-img"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <div className="product-card-fallback-art" aria-hidden="true">
-                                  <BrandLogo variant="clean" size={48} />
-                                </div>
-                              )}
-                            </div>
-                          </Link>
-
-                          <div className="product-card-body">
-                            <div className="product-meta-row">
-                              {otherCategoryName ? (
-                                <span className="product-category-name">{otherCategoryName}</span>
-                              ) : (
-                                <span className="product-category-name">Natural Food</span>
-                              )}
-                            </div>
-
-                            <h3 className="product-card-title">
-                              <Link to={`/products/${product.slug}`}>{product.name}</Link>
-                            </h3>
-
-                            <div className="product-card-pricing">
-                              {product.fromPrice !== undefined && (
-                                <span className="price-from-amount">
-                                  {formatDualPrice(product.fromPrice)}
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="product-card-actions">
-                              <button
-                                type="button"
-                                className={`btn-card-add-cart ${addedId === product.id ? 'btn-card-add-cart--added' : ''}`}
-                                disabled={!isPurchasable || addingId === product.id}
-                                onClick={(e) => {
-                                  void handleQuickAdd(product, e);
-                                }}
-                                aria-label={`Add ${product.name} to cart`}
-                              >
-                                {!hasActiveVariant
-                                  ? 'Unavailable'
-                                  : isOutOfStock
-                                    ? 'Sold Out'
-                                    : addedId === product.id
-                                      ? '✓ In Cart'
-                                      : addingId === product.id
-                                        ? 'Adding...'
-                                        : 'Add to Cart'}
-                              </button>
-
-                              <Link
-                                to={`/products/${product.slug}`}
-                                className="btn-card-view-details"
-                                aria-label={`View details for ${product.name}`}
-                              >
-                                View
-                              </Link>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })}
+                    {otherProducts.map((product) => renderProductCard(product, 'other-'))}
                   </div>
                 </div>
               )}
@@ -1320,6 +1359,104 @@ export default function CatalogPage(): React.ReactElement {
 
         .search-clear-btn:hover {
           color: var(--color-text);
+        }
+
+        /* ── Search Discovery & Recommendation Sections (Flipkart & Amazon style) ── */
+        .search-results-banner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+          padding: 0.85rem 1.15rem;
+          margin-bottom: 1.35rem;
+          background: #FDF9F0;
+          border-left: 4px solid #C48B28;
+          border-radius: var(--radius-md);
+          border-top: 1px solid #F0E8DC;
+          border-right: 1px solid #F0E8DC;
+          border-bottom: 1px solid #F0E8DC;
+        }
+
+        .search-results-text {
+          font-size: 0.95rem;
+          color: #1B2A20;
+          font-weight: 500;
+        }
+
+        .search-results-highlight {
+          color: #073327;
+          font-weight: 700;
+        }
+
+        .search-results-count {
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #7D5508;
+          background: #F5EFE6;
+          border: 1px solid #E8DFD1;
+          padding: 0.2rem 0.65rem;
+          border-radius: 9999px;
+        }
+
+        .search-discovery-section {
+          margin-top: 3.5rem;
+          padding-top: 2rem;
+          border-top: 1.5px solid #E8DFD1;
+        }
+
+        .search-discovery-section--related {
+          border-top-color: #E2D7C3;
+        }
+
+        .search-discovery-section--trending {
+          border-top-color: #E2D7C3;
+        }
+
+        .search-discovery-section--fallback {
+          margin-top: 2rem;
+          padding-top: 1.5rem;
+          border-top: 1.5px dashed #E8DFD1;
+        }
+
+        .discovery-header {
+          margin-bottom: 1.25rem;
+        }
+
+        .discovery-header-badge {
+          display: inline-block;
+          font-size: 0.72rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #7D5508;
+          background: #FDF7E7;
+          border: 1px solid #F0DAA4;
+          padding: 0.15rem 0.6rem;
+          border-radius: 9999px;
+          margin-bottom: 0.4rem;
+        }
+
+        .discovery-header-badge--trending {
+          color: #B45309;
+          background: #FFFBEB;
+          border-color: #FDE68A;
+        }
+
+        .discovery-title {
+          font-family: var(--font-family-display);
+          font-size: 1.35rem;
+          font-weight: 800;
+          color: #073327;
+          margin: 0 0 0.25rem 0;
+          letter-spacing: -0.01em;
+        }
+
+        .discovery-subtitle {
+          font-size: 0.88rem;
+          color: #6B7260;
+          margin: 0;
+          line-height: 1.4;
         }
 
         .catalog-toolbar-actions {
@@ -2336,15 +2473,58 @@ export default function CatalogPage(): React.ReactElement {
           }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
+          #main-content,
+          .catalog-main-content {
+            padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)) !important;
+          }
+
+          .catalog-header-container {
+            padding: 0.85rem 1rem 0.35rem !important;
+          }
+
+          .catalog-content-container {
+            padding: 0 0.75rem !important;
+          }
+
+          .catalog-header-section {
+            margin-bottom: 0.75rem !important;
+          }
+
+          .catalog-intro-banner {
+            padding: 0.25rem 0 0.4rem !important;
+          }
+
+          .catalog-title {
+            font-size: 1.5rem !important;
+            margin-bottom: 0.25rem !important;
+          }
+
+          .catalog-subtitle {
+            font-size: 0.85rem !important;
+            line-height: 1.4 !important;
+          }
+
+          .catalog-toolbar {
+            margin-bottom: 0.75rem !important;
+            padding: 0.65rem 0.85rem !important;
+          }
+
+          .catalog-quick-chips-bar {
+            margin-bottom: 0.75rem !important;
+            padding: 0.15rem 0.15rem 0.5rem !important;
+          }
+        }
+
+        @media (max-width: 640px) {
           .catalog-cards-grid {
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
-            gap: 0.85rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
           }
 
           .card-image-wrapper {
-            height: 185px !important;
-            padding: 0.5rem 0.4rem !important;
+            height: 142px !important;
+            padding: 0.4rem !important;
           }
 
           .card-top-overlay {
@@ -2376,12 +2556,12 @@ export default function CatalogPage(): React.ReactElement {
           }
 
           .product-card-body {
-            padding: 0.75rem 0.65rem 0.85rem !important;
-            gap: 0.35rem !important;
+            padding: 0.65rem 0.55rem 0.75rem !important;
+            gap: 0.3rem !important;
           }
 
           .product-card-title {
-            font-size: 0.9rem !important;
+            font-size: 0.88rem !important;
             line-height: 1.25 !important;
           }
 
@@ -2392,22 +2572,22 @@ export default function CatalogPage(): React.ReactElement {
           }
 
           .btn-card-add-cart {
-            padding: 0.45rem 0.35rem !important;
-            font-size: 0.76rem !important;
-            min-height: 36px !important;
+            padding: 0.42rem 0.3rem !important;
+            font-size: 0.74rem !important;
+            min-height: 34px !important;
             white-space: nowrap !important;
           }
 
           .btn-card-view-details {
-            padding: 0.45rem 0.45rem !important;
-            font-size: 0.76rem !important;
-            min-height: 36px !important;
+            padding: 0.42rem 0.4rem !important;
+            font-size: 0.74rem !important;
+            min-height: 34px !important;
             white-space: nowrap !important;
             text-align: center !important;
           }
 
           .catalog-toolbar {
-            padding: 0.85rem;
+            padding: 0.75rem;
           }
 
           .catalog-search-wrapper {
@@ -2423,12 +2603,12 @@ export default function CatalogPage(): React.ReactElement {
         @media (max-width: 480px) {
           .catalog-cards-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.65rem !important;
+            gap: 0.55rem !important;
           }
 
           .card-image-wrapper {
-            height: 175px !important;
-            padding: 0.4rem !important;
+            height: 136px !important;
+            padding: 0.35rem !important;
           }
 
           .product-card-img {
@@ -2437,26 +2617,28 @@ export default function CatalogPage(): React.ReactElement {
           }
 
           .product-card-body {
-            padding: 0.65rem 0.5rem 0.75rem !important;
+            padding: 0.55rem 0.45rem 0.65rem !important;
           }
 
           .product-card-title {
-            font-size: 0.86rem !important;
-            line-height: 1.22 !important;
+            font-size: 0.82rem !important;
+            line-height: 1.2 !important;
           }
 
           .current-price {
-            font-size: 0.98rem !important;
+            font-size: 0.92rem !important;
           }
 
           .btn-card-add-cart {
-            font-size: 0.72rem !important;
-            padding: 0.42rem 0.25rem !important;
+            font-size: 0.7rem !important;
+            padding: 0.38rem 0.2rem !important;
+            min-height: 32px !important;
           }
 
           .btn-card-view-details {
-            font-size: 0.72rem !important;
-            padding: 0.42rem 0.3rem !important;
+            font-size: 0.7rem !important;
+            padding: 0.38rem 0.25rem !important;
+            min-height: 32px !important;
           }
 
           .catalog-toolbar-actions {
@@ -2479,7 +2661,331 @@ export default function CatalogPage(): React.ReactElement {
             grid-template-columns: 1fr !important;
           }
         }
+
+        /* ── Complete Dark Mode Overrides for Product Catalog ── */
+        [data-theme='dark'] .catalog-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] .catalog-header-section {
+          background: radial-gradient(ellipse at 50% 0%, rgba(196, 139, 40, 0.15) 0%, #07150E 70%) !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .catalog-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .catalog-subtitle {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .catalog-toolbar {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        [data-theme='dark'] .catalog-search-input {
+          background-color: #0A1C14 !important;
+          border-color: #204735 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .catalog-search-input:focus {
+          border-color: #C48B28 !important;
+          box-shadow: 0 0 0 3px rgba(196, 139, 40, 0.3) !important;
+        }
+
+        [data-theme='dark'] .search-icon {
+          color: #8E9F95 !important;
+        }
+
+        [data-theme='dark'] .search-clear-btn {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .btn-mobile-filter-trigger {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-mobile-filter-trigger:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] .filter-count-badge {
+          background: #C48B28 !important;
+          color: #07150E !important;
+        }
+
+        [data-theme='dark'] .sort-label {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .catalog-sort-select {
+          background-color: #0A1C14 !important;
+          border-color: #204735 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .quick-chip-btn {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+        }
+
+        [data-theme='dark'] .quick-chip-btn:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .quick-chip-btn--active {
+          background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%) !important;
+          border-color: #C48B28 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .active-filters-label {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .filter-chip {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .chip-remove-btn {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .chip-remove-btn:hover {
+          color: #F87171 !important;
+        }
+
+        [data-theme='dark'] .results-count-text {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .catalog-desktop-sidebar {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        [data-theme='dark'] .sidebar-header-row {
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .sidebar-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .category-quick-btn {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .category-quick-btn:hover {
+          background: #143525 !important;
+        }
+
+        [data-theme='dark'] .category-quick-btn--active {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .category-node--child {
+          border-left-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .category-name-text {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .category-name-text--selected {
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] .category-expand-btn {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .catalog-product-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .catalog-product-card:hover {
+          border-color: #C48B28 !important;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        [data-theme='dark'] .card-image-wrapper {
+          background: #07150E !important;
+        }
+
+        [data-theme='dark'] .btn-wishlist-toggle {
+          background: rgba(255, 255, 255, 0.12) !important;
+          border-color: rgba(255, 255, 255, 0.28) !important;
+          color: #FAF6ED !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+        }
+        [data-theme='dark'] .btn-wishlist-toggle svg {
+          stroke: #FFFDF9 !important;
+        }
+        [data-theme='dark'] .btn-wishlist-toggle--active {
+          background: rgba(225, 29, 72, 0.28) !important;
+          border-color: #f43f5e !important;
+        }
+        [data-theme='dark'] .btn-wishlist-toggle--active svg {
+          fill: #f43f5e !important;
+          stroke: #f43f5e !important;
+        }
+
+        [data-theme='dark'] .title-link {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .title-link:hover {
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] .rating-num {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .current-price {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .product-card-actions {
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .btn-card-view-details {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-card-view-details:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] .catalog-empty-state {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .empty-state-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .drawer-dialog {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .drawer-header,
+        [data-theme='dark'] .drawer-footer {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .drawer-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .drawer-body {
+          background: #0D2218 !important;
+        }
+
+        [data-theme='dark'] .drawer-quick-btn {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .drawer-quick-btn--active {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-drawer-clear {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        /* Dark Mode Search Discovery Overrides */
+        [data-theme='dark'] .search-results-banner {
+          background: #0D2218 !important;
+          border-left-color: #F3C55C !important;
+          border-top-color: #1B3C2D !important;
+          border-right-color: #1B3C2D !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .search-results-text {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .search-results-highlight {
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] .search-results-count {
+          background: #132D21 !important;
+          border-color: #1B3C2D !important;
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] .search-discovery-section {
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .search-discovery-section--related {
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .search-discovery-section--trending {
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .search-discovery-section--fallback {
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .discovery-header-badge {
+          background: #2E2008 !important;
+          border-color: #634311 !important;
+          color: #FDE68A !important;
+        }
+
+        [data-theme='dark'] .discovery-header-badge--trending {
+          background: #3B1D04 !important;
+          border-color: #78350F !important;
+          color: #FCD34D !important;
+        }
+
+        [data-theme='dark'] .discovery-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .discovery-subtitle {
+          color: #CAD6CF !important;
+        }
       `}</style>
     </div>
   );
 }
+

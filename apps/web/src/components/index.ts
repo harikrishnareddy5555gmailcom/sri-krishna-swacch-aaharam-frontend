@@ -20,3 +20,4 @@ export * from './MobileBottomNav.js';
 export * from './ArtisanalIcons.js';
 
 
+export * from './SmartProductImage.js';

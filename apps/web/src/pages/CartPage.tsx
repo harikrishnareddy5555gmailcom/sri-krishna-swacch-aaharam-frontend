@@ -283,26 +283,50 @@ export default function CartPage(): React.ReactElement {
                 {itemCount} {itemCount === 1 ? 'item' : 'items'}
               </span>
             </div>
-            <Link
-              to="/products"
-              id="cart-continue-shopping-link"
-              style={{
-                color: 'var(--color-primary-700, #073327)',
-                fontSize: '0.875rem',
-                fontWeight: 600,
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                padding: '0.4rem 0.75rem',
-                borderRadius: 'var(--radius-md, 6px)',
-                border: '1px solid var(--color-border, #e5e7eb)',
-                backgroundColor: '#ffffff',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              ← Continue Shopping
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/products')}
+                className="cart-back-btn"
+                style={{
+                  color: '#073327',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.4rem 0.85rem',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #E8DFD1',
+                  backgroundColor: '#ffffff',
+                  cursor: 'pointer',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                ← Back
+              </button>
+              <Link
+                to="/products"
+                id="cart-continue-shopping-link"
+                style={{
+                  color: 'var(--color-primary-700, #073327)',
+                  fontSize: '0.875rem',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.4rem 0.85rem',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--color-border, #e5e7eb)',
+                  backgroundColor: '#ffffff',
+                  transition: 'all 0.15s ease',
+                }}
+              >
+                Continue Shopping
+              </Link>
+            </div>
           </div>
 
           {actionError && (
@@ -1341,6 +1365,120 @@ export default function CartPage(): React.ReactElement {
           0% { opacity: 0.6; }
           50% { opacity: 1; }
           100% { opacity: 0.6; }
+        }
+
+        /* ── Dark Mode Overrides for Cart Page ── */
+        [data-theme='dark'] .cart-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] .cart-delivery-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .cart-delivery-text {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .cart-item-row {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .item-thumbnail {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .item-name {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .item-variant-info,
+        [data-theme='dark'] .item-unit-price {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .item-line-total {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .quantity-stepper {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .quantity-stepper .qty-btn {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .quantity-stepper .qty-btn:hover {
+          background: #143525 !important;
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] .quantity-stepper .qty-input {
+          background: #0A1C14 !important;
+          border-left-color: #1B3C2D !important;
+          border-right-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .summary-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        [data-theme='dark'] .summary-title {
+          color: #FAF6ED !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .summary-line {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .summary-note {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .checkout-perks {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .perk-row {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] .cart-mobile-sticky-bar {
+          background: rgba(13, 34, 24, 0.96) !important;
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .mobile-bar-label {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .mobile-bar-total {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .cart-empty-state {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .cart-empty-state h2 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .cart-empty-state p {
+          color: #A3B899 !important;
         }
       `}</style>
 

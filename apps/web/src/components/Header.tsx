@@ -191,7 +191,9 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
           padding: '0 1rem',
           gap: 'clamp(0.5rem, 1.2vw, 1.25rem)',
           width: '100%',
+          maxWidth: '100vw',
           boxSizing: 'border-box',
+          position: 'relative',
         }}
       >
         {/* Brand Logo & Name */}
@@ -203,8 +205,9 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
             display: 'flex',
             alignItems: 'center',
             textDecoration: 'none',
-            flexShrink: 0,
-            minWidth: 'max-content',
+            flexShrink: 1,
+            minWidth: 0,
+            maxWidth: 'calc(100vw - 155px)',
           }}
           onClick={() => setMobileMenuOpen(false)}
         >
@@ -302,44 +305,70 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
           )}
         </nav>
 
+        {/* Full Header Search Overlay for Mobile Screens */}
+        {searchOpen && (
+          <div className="mobile-search-overlay-bar">
+            <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+              <input
+                type="search"
+                autoFocus
+                placeholder="Search oils, millets, natural foods..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="mobile-search-overlay-input"
+              />
+            </form>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(false)}
+              aria-label="Close search"
+              className="mobile-search-cancel-btn"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+
         {/* Right Actions: Search, Wishlist, Notifications, Cart, Account */}
         <div className="header-actions-group" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0 }}>
-          {/* Search Trigger */}
-          <div style={{ position: 'relative' }}>
+          {/* Search Trigger (Desktop opens inline, Mobile opens overlay) */}
+          <div style={{ position: 'relative' }} className="header-search-wrap">
             {searchOpen ? (
-              <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center' }}>
-                <input
-                  type="search"
-                  autoFocus
-                  placeholder="Search oils..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    padding: '0.4rem 0.75rem',
-                    borderRadius: 'var(--radius-full)',
-                    border: '1px solid #C48B28',
-                    fontSize: '0.85rem',
-                    width: '180px',
-                    outline: 'none',
-                    backgroundColor: '#FAF8F4',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(false)}
-                  aria-label="Close search"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    marginLeft: '0.25rem',
-                    cursor: 'pointer',
-                    fontSize: '0.9rem',
-                    color: '#073327',
-                  }}
-                >
-                  ✕
-                </button>
-              </form>
+              <div className="search-form-desktop-only">
+                <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center' }}>
+                  <input
+                    type="search"
+                    autoFocus
+                    placeholder="Search oils..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      padding: '0.4rem 0.75rem',
+                      borderRadius: 'var(--radius-full)',
+                      border: '1px solid #C48B28',
+                      fontSize: '0.85rem',
+                      width: '180px',
+                      outline: 'none',
+                      backgroundColor: '#FAF8F4',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen(false)}
+                    aria-label="Close search"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      marginLeft: '0.25rem',
+                      cursor: 'pointer',
+                      fontSize: '0.9rem',
+                      color: '#073327',
+                    }}
+                  >
+                    ✕
+                  </button>
+                </form>
+              </div>
             ) : (
               <button
                 type="button"
@@ -350,13 +379,14 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                   height: '38px',
                   borderRadius: '50%',
                   border: '1px solid var(--color-border)',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: 'var(--surface, #ffffff)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  color: '#073327',
+                  color: 'var(--color-text, #073327)',
                   transition: 'background-color 0.2s ease',
+                  flexShrink: 0,
                 }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -371,7 +401,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
           <button
             type="button"
             id="nav-theme-toggle"
-            className="header-theme-toggle hide-on-mobile-sm"
+            className="header-theme-toggle"
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
             title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
@@ -422,17 +452,17 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               gap: '0.35rem',
               padding: '0.45rem 0.75rem',
               borderRadius: 'var(--radius-full)',
-              backgroundColor: isWishlistActive ? '#fef2f2' : '#ffffff',
-              color: isWishlistActive ? '#b83232' : '#073327',
+              backgroundColor: isWishlistActive ? 'rgba(239, 68, 68, 0.15)' : 'var(--surface, #ffffff)',
+              color: isWishlistActive ? '#ef4444' : 'var(--color-text, #073327)',
               fontSize: '0.875rem',
               fontWeight: 500,
               textDecoration: 'none',
-              border: isWishlistActive ? '1px solid #fecaca' : '1px solid var(--color-border)',
+              border: isWishlistActive ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid var(--color-border)',
               transition: 'all 0.2s ease',
               flexShrink: 0,
             }}
           >
-            <WishlistHeartIcon size={18} filled={wishlistCount > 0} color="#073327" />
+            <WishlistHeartIcon size={18} filled={wishlistCount > 0} color="currentColor" />
             <span className="wishlist-label hide-on-mobile">Wishlist</span>
             {wishlistCount > 0 && (
               <span
@@ -522,8 +552,8 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                     padding: '0.45rem 0.85rem',
                     borderRadius: 'var(--radius-full)',
                     border: '1px solid var(--color-border)',
-                    backgroundColor: '#ffffff',
-                    color: '#073327',
+                    backgroundColor: 'var(--surface, #ffffff)',
+                    color: 'var(--color-text, #073327)',
                     fontSize: '0.875rem',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -544,10 +574,10 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                       right: 0,
                       top: 'calc(100% + 8px)',
                       width: '210px',
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--surface, #ffffff)',
                       borderRadius: 'var(--radius-lg)',
                       border: '1px solid var(--color-border)',
-                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
+                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.25)',
                       padding: '0.5rem 0',
                       zIndex: 100,
                       display: 'flex',
@@ -565,7 +595,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                       style={{
                         padding: '0.6rem 1rem',
                         fontSize: '0.85rem',
-                        color: isDashboardActive ? '#073327' : 'var(--color-text)',
+                        color: isDashboardActive ? 'var(--brand-forest, #073327)' : 'var(--color-text)',
                         fontWeight: isDashboardActive ? 700 : 500,
                         textDecoration: 'none',
                       }}
@@ -606,7 +636,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                         style={{
                           padding: '0.6rem 1rem',
                           fontSize: '0.85rem',
-                          color: '#073327',
+                          color: 'var(--brand-forest, #073327)',
                           fontWeight: 700,
                           textDecoration: 'none',
                           borderTop: '1px solid var(--color-border)',
@@ -645,11 +675,11 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                     padding: '0.45rem 0.95rem',
                     fontSize: '0.85rem',
                     fontWeight: 600,
-                    color: '#073327',
+                    color: 'var(--color-text, #073327)',
                     textDecoration: 'none',
                     borderRadius: 'var(--radius-md)',
-                    border: '1px solid rgba(7, 51, 39, 0.2)',
-                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--surface, #ffffff)',
                   }}
                 >
                   Login
@@ -722,14 +752,14 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               borderRadius: '10px',
               fontSize: '0.95rem',
               fontWeight: isHomeActive ? 700 : 500,
-              color: isHomeActive ? '#073327' : '#1F2923',
-              backgroundColor: isHomeActive ? 'rgba(7, 51, 39, 0.08)' : 'transparent',
+              color: isHomeActive ? 'var(--brand-forest, #073327)' : 'var(--color-text, #1F2923)',
+              backgroundColor: isHomeActive ? 'rgba(7, 51, 39, 0.15)' : 'transparent',
               borderLeft: isHomeActive ? '3px solid #C48B28' : '3px solid transparent',
               textDecoration: 'none',
               transition: 'all 0.15s ease',
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill={isHomeActive ? '#073327' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill={isHomeActive ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 10.5L12 3l9 7.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20.5v-10z" />
               <path d="M9 22V12h6v10" />
             </svg>
@@ -748,8 +778,8 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               borderRadius: '10px',
               fontSize: '0.95rem',
               fontWeight: isProductsActive ? 700 : 500,
-              color: isProductsActive ? '#073327' : '#1F2923',
-              backgroundColor: isProductsActive ? 'rgba(7, 51, 39, 0.08)' : 'transparent',
+              color: isProductsActive ? 'var(--brand-forest, #073327)' : 'var(--color-text, #1F2923)',
+              backgroundColor: isProductsActive ? 'rgba(7, 51, 39, 0.15)' : 'transparent',
               borderLeft: isProductsActive ? '3px solid #C48B28' : '3px solid transparent',
               textDecoration: 'none',
               transition: 'all 0.15s ease',
@@ -775,7 +805,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               borderRadius: '10px',
               fontSize: '0.95rem',
               fontWeight: 500,
-              color: '#1F2923',
+              color: 'var(--color-text, #1F2923)',
               textDecoration: 'none',
               transition: 'all 0.15s ease',
             }}
@@ -787,7 +817,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
             <span>Our Story</span>
           </a>
 
-          <div style={{ height: '1px', backgroundColor: '#EBE2D5', margin: '0.4rem 0' }} />
+          <div style={{ height: '1px', backgroundColor: 'var(--color-border, #EBE2D5)', margin: '0.4rem 0' }} />
 
           {/* Section: Saved & Orders */}
           <span style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#8F5E15', padding: '0.25rem 0.5rem 0.15rem' }}>
@@ -805,13 +835,13 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               borderRadius: '10px',
               fontSize: '0.95rem',
               fontWeight: isWishlistActive ? 700 : 500,
-              color: isWishlistActive ? '#b83232' : '#1F2923',
+              color: isWishlistActive ? '#b83232' : 'var(--color-text, #1F2923)',
               textDecoration: 'none',
               transition: 'all 0.15s ease',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <WishlistHeartIcon size={18} filled={wishlistCount > 0} color="#073327" />
+              <WishlistHeartIcon size={18} filled={wishlistCount > 0} color="currentColor" />
               <span>My Wishlist</span>
             </div>
             {wishlistCount > 0 && (
@@ -843,8 +873,8 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                   borderRadius: '10px',
                   fontSize: '0.95rem',
                   fontWeight: isDashboardActive ? 700 : 500,
-                  color: isDashboardActive ? '#073327' : '#1F2923',
-                  backgroundColor: isDashboardActive ? 'rgba(7, 51, 39, 0.08)' : 'transparent',
+                  color: isDashboardActive ? 'var(--brand-forest, #073327)' : 'var(--color-text, #1F2923)',
+                  backgroundColor: isDashboardActive ? 'rgba(7, 51, 39, 0.15)' : 'transparent',
                   textDecoration: 'none',
                 }}
               >
@@ -866,7 +896,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                   borderRadius: '10px',
                   fontSize: '0.95rem',
                   fontWeight: 500,
-                  color: '#1F2923',
+                  color: 'var(--color-text, #1F2923)',
                   textDecoration: 'none',
                 }}
               >
@@ -889,7 +919,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                   borderRadius: '10px',
                   fontSize: '0.95rem',
                   fontWeight: 500,
-                  color: '#1F2923',
+                  color: 'var(--color-text, #1F2923)',
                   textDecoration: 'none',
                 }}
               >
@@ -914,7 +944,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
                 borderRadius: '10px',
                 fontSize: '0.95rem',
                 fontWeight: 700,
-                color: '#073327',
+                color: 'var(--brand-forest, #073327)',
                 backgroundColor: 'rgba(196, 139, 40, 0.12)',
                 border: '1px solid rgba(196, 139, 40, 0.3)',
                 textDecoration: 'none',
@@ -925,7 +955,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
             </Link>
           )}
 
-          <div style={{ height: '1px', backgroundColor: '#EBE2D5', margin: '0.4rem 0' }} />
+          <div style={{ height: '1px', backgroundColor: 'var(--color-border, #EBE2D5)', margin: '0.4rem 0' }} />
 
           {/* Mobile Theme Toggle */}
           <button
@@ -939,7 +969,7 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
               width: '100%',
               fontSize: '0.95rem',
               fontWeight: 500,
-              color: '#1F2923',
+              color: 'var(--color-text, #1F2923)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
@@ -1106,17 +1136,59 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
             display: none !important;
           }
         }
+        .mobile-search-overlay-bar {
+          display: none;
+        }
         @media (max-width: 768px) {
           .header-container {
             padding: 0 0.5rem !important;
             height: 58px !important;
-            gap: 0.35rem !important;
+            gap: 0.25rem !important;
             max-width: 100vw !important;
             box-sizing: border-box !important;
+            overflow-x: hidden !important;
+          }
+          .search-form-desktop-only {
+            display: none !important;
+          }
+          .mobile-search-overlay-bar {
+            display: flex !important;
+            position: absolute !important;
+            inset: 0 !important;
+            background: var(--surface, #FFFFFF) !important;
+            z-index: 100 !important;
+            align-items: center !important;
+            padding: 0 0.75rem !important;
+            gap: 0.5rem !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+          }
+          .mobile-search-overlay-input {
+            width: 100% !important;
+            padding: 0.45rem 0.85rem !important;
+            border-radius: 9999px !important;
+            border: 1.5px solid #C48B28 !important;
+            font-size: 0.85rem !important;
+            outline: none !important;
+            background-color: var(--color-bg, #FAF8F4) !important;
+            color: var(--color-text, #073327) !important;
+            box-sizing: border-box !important;
+          }
+          .mobile-search-cancel-btn {
+            background: none !important;
+            border: none !important;
+            padding: 0.35rem 0.6rem !important;
+            cursor: pointer !important;
+            font-size: 0.825rem !important;
+            font-weight: 700 !important;
+            color: var(--color-text, #073327) !important;
+            white-space: nowrap !important;
           }
           .header-actions-group {
-            gap: 0.35rem !important;
+            gap: 0.3rem !important;
             flex-shrink: 0 !important;
+          }
+          #nav-theme-toggle {
+            display: none !important;
           }
           .mobile-menu-btn {
             width: 36px !important;
@@ -1125,6 +1197,11 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
             min-height: 36px !important;
             font-size: 1.15rem !important;
             flex-shrink: 0 !important;
+            margin-left: 2px !important;
+          }
+          #nav-cart {
+            padding: 0.38rem 0.55rem !important;
+            gap: 0.25rem !important;
           }
         }
       `}</style>

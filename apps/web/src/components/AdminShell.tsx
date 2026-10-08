@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import { usePermissions } from '../permissions/PermissionContext.js';
+import { useTheme } from '../context/ThemeContext.js';
 import { NotificationBell } from '../notifications/NotificationBell.js';
 import { BrandLogo } from './BrandLogo.js';
 import {
@@ -91,6 +92,7 @@ export function AdminShell({
 }: AdminShellProps): React.ReactElement {
   const { user } = useAuth();
   const { can, isFeatureEnabled } = usePermissions();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
@@ -445,7 +447,34 @@ export function AdminShell({
           </button>
 
           {/* Breadcrumb / current section */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            {location.pathname !== '/admin' && (
+              <button
+                type="button"
+                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/admin')}
+                className="admin-header-back-btn"
+                aria-label="Back to previous page"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.3rem',
+                  padding: '0.28rem 0.65rem',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #E8DFD1',
+                  background: '#FFFFFF',
+                  color: '#073327',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                }}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+              </button>
+            )}
             <span style={{ fontSize: '0.8rem', color: '#8A8275', fontWeight: 500 }}>Admin</span>
             {(title || currentSectionLabel) && (
               <>
@@ -457,8 +486,35 @@ export function AdminShell({
             )}
           </div>
 
-          {/* Right Header items: Notifications & Role */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          {/* Right Header items: Notifications, Theme Toggle & Role */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            {/* Dark/Light mode toggle */}
+            <button
+              type="button"
+              id="admin-theme-toggle"
+              data-testid="admin-theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                border: '1.5px solid var(--color-border, #E8DFD1)',
+                backgroundColor: 'var(--color-bg, #FFFFFF)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: '1rem',
+                color: 'var(--brand-forest, #073327)',
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.05)',
+                flexShrink: 0,
+              }}
+            >
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
             <NotificationBell />
             {user && (
               <span
@@ -524,8 +580,8 @@ export function AdminShell({
                 boxShadow: '4px 0 24px rgba(7, 51, 39, 0.25)',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <span style={{ fontWeight: 700, color: '#FFFDF9', fontFamily: 'serif', fontSize: '1.15rem' }}>Admin Center</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', gap: '0.5rem' }}>
+                <BrandLogo size={32} inverted={true} showText={true} subtitle="Admin Center" />
                 <button
                   id="admin-mobile-drawer-close"
                   data-testid="admin-mobile-drawer-close"
@@ -642,6 +698,30 @@ export function AdminShell({
                 >
                   <span>🏪 Storefront Home</span>
                 </Link>
+
+                <button
+                  type="button"
+                  id="mobile-admin-theme-toggle"
+                  onClick={toggleTheme}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    fontSize: '0.825rem',
+                    fontWeight: 600,
+                    color: '#FFFDF9',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    cursor: 'pointer',
+                    padding: '0.45rem 0.75rem',
+                    borderRadius: '10px',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <span>Appearance</span>
+                  <span style={{ color: '#F4D389' }}>{theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}</span>
+                </button>
 
                 {user && (
                   <div

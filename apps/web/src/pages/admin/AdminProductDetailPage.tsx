@@ -2445,6 +2445,49 @@ export default function AdminProductDetailPage(): React.ReactElement {
           }
         }
 
+        @media (max-width: 640px) {
+          .header-main-row {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+          }
+          .header-actions {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr 1.2fr !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+          }
+          .header-actions .btn-secondary-action,
+          .header-actions button {
+            padding: 0.45rem 0.25rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            text-align: center !important;
+            justify-content: center !important;
+            border-radius: 8px !important;
+            min-height: 38px !important;
+          }
+          .editor-title {
+            font-size: 1.35rem !important;
+          }
+          .editor-subtitle {
+            font-size: 0.8rem !important;
+          }
+          .editor-body {
+            padding: 1rem 0.5rem !important;
+          }
+          .editor-card {
+            padding: 1rem 0.75rem !important;
+            border-radius: 12px !important;
+          }
+          .gallery-preview-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.5rem !important;
+          }
+        }
+
         .editor-main-col {
           display: flex;
           flex-direction: column;

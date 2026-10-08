@@ -165,10 +165,198 @@ html[data-theme="dark"] [style*="background: #FFF"],
 html[data-theme="dark"] [style*="background-color: #fff"],
 html[data-theme="dark"] [style*="background-color: #FFF"],
 html[data-theme="dark"] [style*="backgroundColor: '#ffffff'"],
-html[data-theme="dark"] [style*="backgroundColor: '#FAF8F4'"] {
+html[data-theme="dark"] [style*="backgroundColor: '#FAF8F4'"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #FFFFFF"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, rgb(255, 255, 255)"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #FAF7F0"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #FAF8F4"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #FDFBF7"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #FFFDF9"],
+html[data-theme="dark"] [style*="linear-gradient(135deg, #FFFFFF"],
+html[data-theme="dark"] [style*="linear-gradient(135deg, #FAF6EE"],
+html[data-theme="dark"] [style*="linear-gradient(180deg, #fdfbf7"],
+html[data-theme="dark"] [style*="background: #FAF7F0"],
+html[data-theme="dark"] [style*="background-color: #FAF7F0"],
+html[data-theme="dark"] [style*="backgroundColor: '#FAF7F0'"],
+html[data-theme="dark"] [style*="background: #FAF8F4"],
+html[data-theme="dark"] [style*="background-color: #FAF8F4"],
+html[data-theme="dark"] [style*="background: #FAF6EE"],
+html[data-theme="dark"] [style*="background-color: #FAF6EE"],
+html[data-theme="dark"] [style*="backgroundColor: '#FAF6EE'"],
+html[data-theme="dark"] [style*="background: #FAF5EC"],
+html[data-theme="dark"] [style*="backgroundColor: '#FAF5EC'"],
+html[data-theme="dark"] [style*="background: #F5EFE6"],
+html[data-theme="dark"] [style*="background-color: #F5EFE6"],
+html[data-theme="dark"] [style*="backgroundColor: '#F5EFE6'"],
+html[data-theme="dark"] [style*="background: #F5EDE0"],
+html[data-theme="dark"] [style*="background-color: #F5EDE0"],
+html[data-theme="dark"] [style*="background: #F8F6F0"],
+html[data-theme="dark"] [style*="background-color: #F8F6F0"],
+html[data-theme="dark"] [style*="background: #FDFBF7"],
+html[data-theme="dark"] [style*="background-color: #FDFBF7"],
+html[data-theme="dark"] [style*="background: #FFFDF9"],
+html[data-theme="dark"] [style*="background-color: #FFFDF9"],
+html[data-theme="dark"] [style*="background: #FFFFFF"],
+html[data-theme="dark"] [style*="background: #ffffff"],
+html[data-theme="dark"] [style*="background-color: #FFFFFF"],
+html[data-theme="dark"] [style*="background-color: #ffffff"] {
+  background: #0D2218 !important;
+  background-image: none !important;
   background-color: #0D2218 !important;
   border-color: #1B3C2D !important;
   color: #FAF6ED !important;
+}
+
+/* ── Comprehensive Text and Word Visibility Overrides for Dark Mode ── */
+/* 1. Deep Green text -> High-contrast Warm Ivory */
+html[data-theme="dark"] [style*="color: #073327"],
+html[data-theme="dark"] [style*="color: rgb(7, 51, 39)"],
+html[data-theme="dark"] [style*="color: '#073327'"],
+html[data-theme="dark"] [style*="color: #182B21"],
+html[data-theme="dark"] [style*="color: rgb(24, 43, 33)"],
+html[data-theme="dark"] [style*="color: '#182B21'"],
+html[data-theme="dark"] [style*="color: #283B32"],
+html[data-theme="dark"] [style*="color: rgb(40, 59, 50)"],
+html[data-theme="dark"] [style*="color: '#283B32'"] {
+  color: #FAF6ED !important;
+}
+
+/* 2. Charcoal / Dark Forest text -> High-contrast Warm Ivory */
+html[data-theme="dark"] [style*="color: #1B2A20"],
+html[data-theme="dark"] [style*="color: rgb(27, 42, 32)"],
+html[data-theme="dark"] [style*="color: '#1B2A20'"],
+html[data-theme="dark"] [style*="color: #2C352E"],
+html[data-theme="dark"] [style*="color: rgb(44, 53, 46)"],
+html[data-theme="dark"] [style*="color: '#2C352E'"],
+html[data-theme="dark"] [style*="color: #111827"],
+html[data-theme="dark"] [style*="color: #1F2937"],
+html[data-theme="dark"] [style*="color: #374151"] {
+  color: #FAF6ED !important;
+}
+
+/* 3. Muted Grays & Brown Secondary text -> High-contrast soft sage */
+html[data-theme="dark"] [style*="color: #425B4C"],
+html[data-theme="dark"] [style*="color: rgb(66, 91, 76)"],
+html[data-theme="dark"] [style*="color: '#425B4C'"],
+html[data-theme="dark"] [style*="color: #344c3d"],
+html[data-theme="dark"] [style*="color: rgb(52, 76, 61)"],
+html[data-theme="dark"] [style*="color: '#344c3d'"],
+html[data-theme="dark"] [style*="color: #5C6E64"],
+html[data-theme="dark"] [style*="color: rgb(92, 110, 100)"],
+html[data-theme="dark"] [style*="color: '#5C6E64'"],
+html[data-theme="dark"] [style*="color: #4A5B52"],
+html[data-theme="dark"] [style*="color: rgb(74, 91, 82)"],
+html[data-theme="dark"] [style*="color: '#4A5B52'"],
+html[data-theme="dark"] [style*="color: #3B3835"],
+html[data-theme="dark"] [style*="color: rgb(59, 56, 53)"],
+html[data-theme="dark"] [style*="color: '#3B3835'"],
+html[data-theme="dark"] [style*="color: #4A453E"],
+html[data-theme="dark"] [style*="color: rgb(74, 69, 62)"],
+html[data-theme="dark"] [style*="color: '#4A453E'"],
+html[data-theme="dark"] [style*="color: #78716c"],
+html[data-theme="dark"] [style*="color: #6B7260"],
+html[data-theme="dark"] [style*="color: rgb(107, 114, 96)"],
+html[data-theme="dark"] [style*="color: '#6B7260'"],
+html[data-theme="dark"] [style*="color: #5C5549"],
+html[data-theme="dark"] [style*="color: rgb(92, 85, 73)"],
+html[data-theme="dark"] [style*="color: '#5C5549'"],
+html[data-theme="dark"] [style*="color: #8A8275"],
+html[data-theme="dark"] [style*="color: rgb(138, 130, 117)"],
+html[data-theme="dark"] [style*="color: '#8A8275'"],
+html[data-theme="dark"] [style*="color: #4E584E"],
+html[data-theme="dark"] [style*="color: rgb(78, 88, 78)"],
+html[data-theme="dark"] [style*="color: '#4E584E'"],
+html[data-theme="dark"] [style*="color: #4b5563"],
+html[data-theme="dark"] [style*="color: #6b7280"] {
+  color: #CAD6CF !important;
+}
+
+/* 4. Dark Amber / Brown text -> Bright Antique Gold */
+html[data-theme="dark"] [style*="color: #9B6B10"],
+html[data-theme="dark"] [style*="color: rgb(155, 107, 16)"],
+html[data-theme="dark"] [style*="color: '#9B6B10'"],
+html[data-theme="dark"] [style*="color: #8C5E09"],
+html[data-theme="dark"] [style*="color: rgb(140, 94, 9)"],
+html[data-theme="dark"] [style*="color: '#8C5E09'"],
+html[data-theme="dark"] [style*="color: #7D5508"],
+html[data-theme="dark"] [style*="color: rgb(125, 85, 8)"],
+html[data-theme="dark"] [style*="color: '#7D5508'"] {
+  color: #F3C55C !important;
+}
+
+/* 5. Dark Red / Crimson text -> Soft Coral Red */
+html[data-theme="dark"] [style*="color: #9E2A2B"],
+html[data-theme="dark"] [style*="color: rgb(158, 42, 43)"],
+html[data-theme="dark"] [style*="color: '#9E2A2B'"],
+html[data-theme="dark"] [style*="color: #8A2525"],
+html[data-theme="dark"] [style*="color: rgb(138, 37, 37)"],
+html[data-theme="dark"] [style*="color: '#8A2525'"],
+html[data-theme="dark"] [style*="color: #991b1b"],
+html[data-theme="dark"] [style*="color: #b91c1c"],
+html[data-theme="dark"] [style*="color: #dc2626"] {
+  color: #F87171 !important;
+}
+
+/* 6. Dark Green Positive Text -> Mint Emerald */
+html[data-theme="dark"] [style*="color: #0F5132"],
+html[data-theme="dark"] [style*="color: rgb(15, 81, 50)"],
+html[data-theme="dark"] [style*="color: '#0F5132'"],
+html[data-theme="dark"] [style*="color: #059669"],
+html[data-theme="dark"] [style*="color: #065f46"] {
+  color: #34D399 !important;
+}
+
+/* 7. Badges and Status Pills in Dark Mode */
+html[data-theme="dark"] [style*="background: #EBF5EE"],
+html[data-theme="dark"] [style*="background-color: #EBF5EE"],
+html[data-theme="dark"] [style*="backgroundColor: '#EBF5EE'"],
+html[data-theme="dark"] [style*="backgroundColor: '#ecfdf5'"],
+html[data-theme="dark"] [style*="background-color: #ecfdf5"] {
+  background-color: rgba(46, 184, 117, 0.16) !important;
+  border-color: #1B5E3B !important;
+  color: #44DB93 !important;
+}
+
+html[data-theme="dark"] [style*="background: #FBECEB"],
+html[data-theme="dark"] [style*="background-color: #FBECEB"],
+html[data-theme="dark"] [style*="backgroundColor: '#FBECEB'"],
+html[data-theme="dark"] [style*="backgroundColor: '#fee2e2'"],
+html[data-theme="dark"] [style*="background-color: #fee2e2"],
+html[data-theme="dark"] [style*="backgroundColor: '#fef2f2'"],
+html[data-theme="dark"] [style*="background-color: #fef2f2"] {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border-color: #7F1D1D !important;
+  color: #F87171 !important;
+}
+
+html[data-theme="dark"] [style*="background: #FBF5E8"],
+html[data-theme="dark"] [style*="background-color: #FBF5E8"],
+html[data-theme="dark"] [style*="background: #FDF7E7"],
+html[data-theme="dark"] [style*="background-color: #FDF7E7"],
+html[data-theme="dark"] [style*="background-color: #fef3c7"] {
+  background-color: rgba(229, 172, 53, 0.16) !important;
+  border-color: #6B4E1B !important;
+  color: #F3C55C !important;
+}
+
+/* 8. Table Headers & Borders in Dark Mode */
+html[data-theme="dark"] [style*="borderBottom: '1px solid #E8DFD1'"],
+html[data-theme="dark"] [style*="border-bottom: 1px solid #E8DFD1"],
+html[data-theme="dark"] [style*="border-bottom: 1px solid #F0E8DC"],
+html[data-theme="dark"] [style*="borderBottom: '1px solid #F0E8DC'"],
+html[data-theme="dark"] [style*="border: '1px solid #E8DFD1'"],
+html[data-theme="dark"] [style*="border: 1px solid #E8DFD1"],
+html[data-theme="dark"] [style*="border: '1.5px solid #E8DFD1'"],
+html[data-theme="dark"] [style*="border: 1.5px solid #E8DFD1"],
+html[data-theme="dark"] [style*="border: '1px solid #D8CFC4'"],
+html[data-theme="dark"] [style*="border: 1px solid #D8CFC4"],
+html[data-theme="dark"] [style*="border: '1px solid #e5e7eb'"],
+html[data-theme="dark"] [style*="border: 1px solid #e5e7eb"],
+html[data-theme="dark"] [style*="border: '1px solid #e2e8f0'"],
+html[data-theme="dark"] [style*="border: 1px solid #e2e8f0"],
+html[data-theme="dark"] [style*="border: '1px solid #d1d5db'"],
+html[data-theme="dark"] [style*="border: 1px solid #d1d5db"] {
+  border-color: #1B3C2D !important;
 }
 
 /* Tables & Data Grid Contrast in Dark Mode */
@@ -213,6 +401,94 @@ html[data-theme="dark"] button:not([class*="primary"]):not([class*="admin-mobile
   color: #FAF6ED !important;
 }
 
+/* Guarantee dark background for secondary/pill/white buttons in dark mode so white-on-white text is physically impossible */
+html[data-theme="dark"] button.btn-secondary,
+html[data-theme="dark"] button.quick-chip-btn,
+html[data-theme="dark"] button.btn-mobile-filter-trigger,
+html[data-theme="dark"] button.btn-revalidate,
+html[data-theme="dark"] button.btn-retry,
+html[data-theme="dark"] button.btn-reinit,
+html[data-theme="dark"] button.btn-drawer-clear,
+html[data-theme="dark"] button.drawer-quick-btn,
+html[data-theme="dark"] button.btn-wishlist-view,
+html[data-theme="dark"] button:not([class*="primary"]):not([class*="admin-mobile"]):not(.btn-primary):not([style*="background: linear-gradient"]):not([style*="background-image"]):not([style*="background: transparent"]):not([style*="background:none"]):not([style*="background: none"]) {
+  background-color: #0D2218 !important;
+  color: #FAF6ED !important;
+}
+
+/* Catch Chromium rgb(...) inline styles that bypass hex attribute selectors */
+html[data-theme="dark"] [style*="255, 255, 255"],
+html[data-theme="dark"] [style*="250, 248, 244"],
+html[data-theme="dark"] [style*="250, 247, 240"],
+html[data-theme="dark"] [style*="250, 246, 238"],
+html[data-theme="dark"] [style*="255, 253, 249"],
+html[data-theme="dark"] [style*="248, 246, 240"] {
+  background-color: #0D2218 !important;
+  background-image: none !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+
+/* Product Catalog, Cart, Checkout, Profile, and Orders Dark Mode master rules */
+html[data-theme="dark"] .catalog-page,
+html[data-theme="dark"] .cart-page,
+html[data-theme="dark"] .checkout-page,
+html[data-theme="dark"] #profile-page,
+html[data-theme="dark"] #orders-page,
+html[data-theme="dark"] #notification-center-page,
+html[data-theme="dark"] #help-center-page,
+html[data-theme="dark"] #health-page {
+  background-color: var(--color-bg, #07150E) !important;
+}
+
+html[data-theme="dark"] .catalog-header-section {
+  background: #07150E !important;
+  border-bottom-color: #1B3C2D !important;
+}
+
+html[data-theme="dark"] .catalog-title {
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] .catalog-subtitle {
+  color: #A3B899 !important;
+}
+
+html[data-theme="dark"] .catalog-toolbar,
+html[data-theme="dark"] .catalog-desktop-sidebar,
+html[data-theme="dark"] .catalog-product-card,
+html[data-theme="dark"] .cart-item-row,
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .checkout-items-section,
+html[data-theme="dark"] .wishlist-card {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] .card-image-wrapper,
+html[data-theme="dark"] .item-thumbnail,
+html[data-theme="dark"] .wishlist-image-wrap,
+html[data-theme="dark"] .pdp-related-img-wrap {
+  background: #07150E !important;
+  border-color: #1B3C2D !important;
+}
+
+html[data-theme="dark"] .btn-mobile-filter-trigger,
+html[data-theme="dark"] .quick-chip-btn,
+html[data-theme="dark"] .btn-card-view-details,
+html[data-theme="dark"] .btn-wishlist-view {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+
+html[data-theme="dark"] .quick-chip-btn--active {
+  background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%) !important;
+  border-color: #C48B28 !important;
+  color: #FAF6ED !important;
+}
+
 /* Modal Windows in Dark Mode */
 html[data-theme="dark"] .modal-content,
 html[data-theme="dark"] [role="dialog"] {
@@ -220,6 +496,343 @@ html[data-theme="dark"] [role="dialog"] {
   border-color: #275640 !important;
   color: #FAF6ED !important;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75) !important;
+}
+
+/* ── 6b-2. Storefront and Home Page Components in Dark Mode ── */
+/* Header Action Buttons & Menus */
+html[data-theme="dark"] header:not(.announcement-bar) {
+  background: rgba(7, 21, 14, 0.96) !important;
+  border-bottom-color: #1B3C2D !important;
+}
+html[data-theme="dark"] #nav-wishlist,
+html[data-theme="dark"] .header-wishlist-link {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] #nav-account-btn,
+html[data-theme="dark"] #notification-bell,
+html[data-theme="dark"] #header-nav-login {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .header-actions-group button:not(#nav-theme-toggle) {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] #nav-account-btn + div {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Natural Foods Collection Section */
+html[data-theme="dark"] .additional-col-section,
+html[data-theme="dark"] #natural-foods-collection {
+  background: #07150E !important;
+  border-bottom-color: #1B3C2D !important;
+}
+html[data-theme="dark"] #natural-foods-heading {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .additional-col-group-card {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .additional-col-group-title {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .additional-col-group-desc {
+  color: #CAD6CF !important;
+}
+
+/* Hero Banner Scrim & Overlays */
+html[data-theme="dark"] .hero-section {
+  background: #07150E !important;
+  border-bottom-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .hero-rounded-card {
+  background-color: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme="dark"] .hero-gradient-scrim {
+  background: linear-gradient(to right, 
+    rgba(7, 21, 14, 0.97) 0%, 
+    rgba(7, 21, 14, 0.93) 42%, 
+    rgba(7, 21, 14, 0.6) 70%, 
+    rgba(7, 21, 14, 0.15) 100%
+  ) !important;
+}
+@media (max-width: 768px) {
+  html[data-theme="dark"] .hero-gradient-scrim {
+    background: linear-gradient(180deg, 
+      rgba(7, 21, 14, 0) 0%, 
+      rgba(7, 21, 14, 0) 110px, 
+      rgba(7, 21, 14, 0.6) 160px, 
+      rgba(7, 21, 14, 0.95) 205px, 
+      rgba(7, 21, 14, 1) 245px, 
+      rgba(7, 21, 14, 1) 100%
+    ) !important;
+  }
+}
+html[data-theme="dark"] .hero-badge {
+  background: rgba(19, 45, 33, 0.9) !important;
+  color: #FAF6ED !important;
+  border-color: rgba(229, 172, 53, 0.4) !important;
+}
+html[data-theme="dark"] .hero-cta-secondary {
+  background-color: #132D21 !important;
+  color: #FAF6ED !important;
+  border-color: #275640 !important;
+}
+html[data-theme="dark"] .hero-trust-strip div {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .hero-desktop-floating-badge,
+html[data-theme="dark"] .hero-mobile-image-tag {
+  background-color: rgba(13, 34, 24, 0.95) !important;
+  border-color: rgba(229, 172, 53, 0.35) !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .hero-desktop-floating-badge div:first-child > div:first-child {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .hero-desktop-floating-badge div:first-child > div:last-child {
+  color: #CAD6CF !important;
+}
+
+/* Category Stories & Showcase */
+html[data-theme="dark"] section[aria-label="Quick Category Stories"] {
+  background: #091A12 !important;
+  border-bottom-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .story-cat-link > div {
+  background: #132D21 !important;
+  border-color: rgba(229, 172, 53, 0.35) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+html[data-theme="dark"] .story-cat-link span {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .category-showcase-section {
+  background: #07150E !important;
+  border-bottom-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .category-card-icon-wrap,
+html[data-theme="dark"] .why-pillar-icon-box,
+html[data-theme="dark"] .process-step-badge {
+  background: #132D21 !important;
+  border-color: rgba(229, 172, 53, 0.35) !important;
+  color: #F3C55C !important;
+}
+html[data-theme="dark"] .category-card-img-wrap {
+  background-color: #11281E !important;
+}
+html[data-theme="dark"] .category-card-link,
+html[data-theme="dark"] .category-card-title a,
+html[data-theme="dark"] #home-btn-all-categories {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] #home-btn-all-categories {
+  background-color: #132D21 !important;
+  border-color: #1B3C2D !important;
+}
+
+/* Featured Products Carousel & Catalog Cards */
+html[data-theme="dark"] .featured-carousel-section {
+  background-color: #07150E !important;
+}
+html[data-theme="dark"] .featured-product-card,
+html[data-theme="dark"] .catalog-product-card {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .featured-card-img-wrap,
+html[data-theme="dark"] .card-image-wrapper {
+  background: radial-gradient(circle, #163628 0%, #0D2218 100%) !important;
+}
+html[data-theme="dark"] .featured-card-price,
+html[data-theme="dark"] .current-price,
+html[data-theme="dark"] .title-link,
+html[data-theme="dark"] .rating-num {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .featured-card-unit,
+html[data-theme="dark"] .product-size-pill {
+  background-color: #132D21 !important;
+  color: #CAD6CF !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .featured-card-badge-wood,
+html[data-theme="dark"] .badge-wood-pressed {
+  background: rgba(13, 34, 24, 0.95) !important;
+  color: #FAF6ED !important;
+  border-color: rgba(229, 172, 53, 0.35) !important;
+}
+html[data-theme="dark"] .btn-wishlist-toggle {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #FAF6ED !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+html[data-theme="dark"] .btn-wishlist-toggle svg {
+  stroke: #FFFDF9 !important;
+}
+html[data-theme="dark"] .btn-wishlist-toggle--active {
+  background: rgba(225, 29, 72, 0.28) !important;
+  border-color: #f43f5e !important;
+}
+html[data-theme="dark"] .btn-wishlist-toggle--active svg {
+  fill: #f43f5e !important;
+  stroke: #f43f5e !important;
+}
+html[data-theme="dark"] .featured-carousel-header button,
+html[data-theme="dark"] #home-btn-all-products,
+html[data-theme="dark"] #btn-explore-natural-foods {
+  background-color: #132D21 !important;
+  color: #FAF6ED !important;
+  border-color: #1B3C2D !important;
+}
+
+/* Why Choose Us & Production Process */
+html[data-theme="dark"] .why-pillar-card,
+html[data-theme="dark"] .process-step-card,
+html[data-theme="dark"] .why-stats-strip {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .why-pillar-title,
+html[data-theme="dark"] .process-step-title,
+html[data-theme="dark"] .why-stat-label {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .why-pillar-body,
+html[data-theme="dark"] .process-step-desc {
+  color: #CAD6CF !important;
+}
+
+/* FAQ, Contact Strip & Final CTA */
+html[data-theme="dark"] .faq-card {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .faq-btn,
+html[data-theme="dark"] .faq-trust-title {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .faq-answer,
+html[data-theme="dark"] .faq-trust-sub {
+  color: #CAD6CF !important;
+}
+html[data-theme="dark"] #contact-footer {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] #home-final-cta {
+  background: #07150E !important;
+  border-top-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .final-cta-card {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .final-cta-eyebrow {
+  background: rgba(229, 172, 53, 0.12) !important;
+  color: #F3C55C !important;
+  border-color: rgba(229, 172, 53, 0.35) !important;
+}
+html[data-theme="dark"] .final-cta-btn-secondary {
+  background: #132D21 !important;
+  color: #FAF6ED !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .final-cta-checks div {
+  color: #FAF6ED !important;
+}
+
+/* Cart & Checkout Pages */
+html[data-theme="dark"] .cart-mobile-sticky-bar {
+  background: rgba(13, 34, 24, 0.96) !important;
+  border-top-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .mobile-bar-total {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .mobile-bar-label {
+  color: #CAD6CF !important;
+}
+html[data-theme="dark"] .checkout-perks {
+  background: rgba(19, 45, 33, 0.5) !important;
+  border-color: #275640 !important;
+}
+html[data-theme="dark"] .perk-row {
+  color: #CAD6CF !important;
+}
+html[data-theme="dark"] .summary-card,
+html[data-theme="dark"] .checkout-items-section,
+html[data-theme="dark"] .cart-empty-state {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .summary-title,
+html[data-theme="dark"] .section-title,
+html[data-theme="dark"] .item-name,
+html[data-theme="dark"] .item-total,
+html[data-theme="dark"] .summary-line {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .summary-notice {
+  background: #132D21 !important;
+  border-color: #1B3C2D !important;
+  color: #CAD6CF !important;
+}
+html[data-theme="dark"] .item-thumbnail {
+  background: #132D21 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .drawer-header,
+html[data-theme="dark"] .drawer-footer {
+  background: #0D2218 !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .drawer-title {
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .drawer-quick-btn,
+html[data-theme="dark"] .btn-drawer-clear {
+  background: #132D21 !important;
+  color: #FAF6ED !important;
+  border-color: #1B3C2D !important;
+}
+html[data-theme="dark"] .drawer-quick-btn--active {
+  background: rgba(229, 172, 53, 0.18) !important;
+  border-color: #E5AC35 !important;
+  color: #F3C55C !important;
+}
+html[data-theme="dark"] .category-name-text {
+  color: #CAD6CF !important;
+}
+html[data-theme="dark"] .category-name-text--selected {
+  color: #FAF6ED !important;
+  font-weight: 700;
+}
+html[data-theme="dark"] .quantity-stepper {
+  border-color: #204735 !important;
+  background-color: #0A1C14 !important;
+}
+html[data-theme="dark"] .qty-btn {
+  background-color: #132D21 !important;
+  color: #FAF6ED !important;
+}
+html[data-theme="dark"] .qty-input {
+  background-color: #0A1C14 !important;
+  color: #FAF6ED !important;
 }
 
 /* ── 6c. Responsive Screen & Mobile Auto-Adjustment ── */

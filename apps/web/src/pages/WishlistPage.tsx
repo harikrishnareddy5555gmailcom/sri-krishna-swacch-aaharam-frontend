@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useWishlist } from '../wishlist/WishlistContext.js';
 import { useCart } from '../cart/CartContext.js';
 import { VishkaraaBrandMark, WishlistHeartIcon } from '../components/BotanicalIcons.js';
+import { SmartProductImage } from '../components/SmartProductImage.js';
 
 export function WishlistPage(): React.ReactElement {
   const { items, loading, error, removeFromWishlist } = useWishlist();
@@ -95,27 +96,52 @@ export function WishlistPage(): React.ReactElement {
           </div>
         </div>
 
-        <Link
-          to="/products"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            padding: '0.55rem 1.25rem',
-            borderRadius: '9999px',
-            border: '1.5px solid #E8DFD1',
-            color: '#073327',
-            textDecoration: 'none',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            background: '#FFFFFF',
-            boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
-            minHeight: '44px',
-            transition: 'all 0.2s ease',
-          }}
-        >
-          ← Continue Browsing
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/products')}
+            className="wishlist-back-btn"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              padding: '0.55rem 1.15rem',
+              borderRadius: '9999px',
+              border: '1.5px solid #E8DFD1',
+              color: '#073327',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              background: '#FFFFFF',
+              boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
+              minHeight: '44px',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            ← Back
+          </button>
+          <Link
+            to="/products"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.55rem 1.25rem',
+              borderRadius: '9999px',
+              border: '1.5px solid #E8DFD1',
+              color: '#073327',
+              textDecoration: 'none',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              background: '#FFFFFF',
+              boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
+              minHeight: '44px',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            Continue Browsing
+          </Link>
+        </div>
       </div>
 
       {/* Alerts */}
@@ -283,37 +309,14 @@ export function WishlistPage(): React.ReactElement {
               >
                 {/* Image header with remove button */}
                 <div className="wishlist-card-img-wrap" style={{ position: 'relative', width: '100%', paddingTop: '100%', backgroundColor: '#FAF8F4' }}>
-                  {imageUrl ? (
-                    <img
+                  <div style={{ position: 'absolute', inset: 0, padding: '0.5rem' }}>
+                    <SmartProductImage
                       src={imageUrl}
                       alt={productTitle}
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                        padding: '0.75rem',
-                      }}
-                      loading="lazy"
+                      category="Heritage Oil"
+                      objectFit="contain"
                     />
-                  ) : (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <VishkaraaBrandMark size={48} color="#073327" accentColor="#c48b28" />
-                    </div>
-                  )}
+                  </div>
 
                   {/* Remove Button */}
                   <button
@@ -521,6 +524,62 @@ export function WishlistPage(): React.ReactElement {
             padding: 0.35rem 0.25rem !important;
             min-height: 36px !important;
             font-size: 0.72rem !important;
+          }
+        }
+
+        /* ── Dark Mode Overrides for Wishlist Page ── */
+        [data-theme='dark'] .wishlist-page h1 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .wishlist-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] .wishlist-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .wishlist-image-wrap {
+          background: #07150E !important;
+        }
+
+        [data-theme='dark'] .wishlist-product-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .wishlist-item-price {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .wishlist-remove-btn {
+          background-color: rgba(13, 34, 24, 0.95) !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-wishlist-view {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        @media (max-width: 640px) {
+          .wishlist-cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
+          }
+          .wishlist-card {
+            border-radius: 14px !important;
+          }
+          .wishlist-product-title {
+            font-size: 0.85rem !important;
+          }
+          .btn-wishlist-view {
+            padding: 0.35rem 0.5rem !important;
+            font-size: 0.75rem !important;
           }
         }
       `}</style>

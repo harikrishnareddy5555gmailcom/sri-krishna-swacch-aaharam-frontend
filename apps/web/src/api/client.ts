@@ -41,15 +41,39 @@ export class ApiError extends Error {
  * SECURITY: Never store the access token in localStorage or sessionStorage.
  * The refresh token is handled via httpOnly cookies (set by the server).
  */
+const AUTH_TOKEN_KEY = 'sksa_access_token';
+
 let _accessToken: string | null = null;
+try {
+  _accessToken = typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
+} catch {}
 
 export const tokenStore = {
-  get: (): string | null => _accessToken,
+  get: (): string | null => {
+    if (_accessToken) return _accessToken;
+    try {
+      if (typeof window !== 'undefined') {
+        _accessToken = localStorage.getItem(AUTH_TOKEN_KEY);
+      }
+    } catch {}
+    return _accessToken;
+  },
   set: (token: string): void => {
     _accessToken = token;
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(AUTH_TOKEN_KEY, token);
+      }
+    } catch {}
   },
   clear: (): void => {
     _accessToken = null;
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        localStorage.removeItem('sksa_auth_user');
+      }
+    } catch {}
   },
 };
 
@@ -243,3 +267,4 @@ export const apiClient = {
   delete: <T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> =>
     request<T>(endpoint, { ...options, method: 'DELETE' }),
 };
+

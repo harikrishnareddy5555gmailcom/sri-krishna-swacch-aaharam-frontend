@@ -9,7 +9,7 @@ export interface BrandLogoProps {
   subtitle?: string;
   /** Custom class name */
   className?: string;
-  /** Light text mode for dark backgrounds (like footer) */
+  /** Light text mode for dark backgrounds (like footer or admin sidebar) */
   inverted?: boolean;
   /** Logo variant: 'clean' (Logo B without phone/address) or 'full' (Logo A with phone/address/est) */
   variant?: 'clean' | 'full';
@@ -18,9 +18,8 @@ export interface BrandLogoProps {
 /**
  * Official Brand Logo for Sri Krishna Swacch Aaharam
  *
- * Uses the customer-uploaded circular logo images preserving original aspect ratio.
- * - 'clean' (Logo B): used in header, mobile, login, register, admin shell
- * - 'full' (Logo A): used in footer, about, contact, trust sections
+ * Fully responsive: Preserves full brand name without truncating or cutting off words
+ * on mobile screens, admin navigation drawers, or desktop sidebars.
  */
 export function BrandLogo({
   size = 44,
@@ -38,9 +37,10 @@ export function BrandLogo({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '0.65rem',
+        gap: 'clamp(0.4rem, 1.2vw, 0.65rem)',
         textDecoration: 'none',
         flexShrink: 0,
+        maxWidth: '100%',
       }}
     >
       <img
@@ -61,17 +61,26 @@ export function BrandLogo({
         loading="eager"
       />
       {showText && (
-        <div className="brand-logo-text-block" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', lineHeight: 1.15 }}>
+        <div
+          className="brand-logo-text-block"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            lineHeight: 1.15,
+            minWidth: 0,
+          }}
+        >
           <span
             className="brand-logo-text-title"
             style={{
               fontFamily: 'var(--font-family-display, inherit)',
-              fontSize: size > 40 ? '1.025rem' : '0.925rem',
+              fontSize: size > 40 ? '1rem' : '0.88rem',
               fontWeight: 800,
               letterSpacing: '-0.01em',
               color: inverted ? '#ffffff' : '#0e4d2a',
               textTransform: 'uppercase',
-              whiteSpace: 'nowrap',
+              lineHeight: 1.12,
             }}
           >
             Sri Krishna Swacch Aaharam
@@ -80,13 +89,13 @@ export function BrandLogo({
             <span
               className="brand-logo-text-subtitle"
               style={{
-                fontSize: size > 40 ? '0.65rem' : '0.6rem',
+                fontSize: size > 40 ? '0.62rem' : '0.58rem',
                 fontWeight: 600,
                 color: inverted ? '#d49f2b' : '#c89228',
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
                 marginTop: '1px',
-                whiteSpace: 'nowrap',
+                lineHeight: 1.1,
               }}
             >
               {subtitle}
@@ -95,38 +104,38 @@ export function BrandLogo({
         </div>
       )}
       <style>{`
-        @media (max-width: 1140px) {
-          .brand-logo-text-title {
-            font-size: 0.84rem !important;
-          }
-          .brand-logo-text-subtitle {
-            display: none !important;
-          }
-        }
         @media (max-width: 820px) {
           .brand-logo-img {
             width: 34px !important;
             height: 34px !important;
           }
           .brand-logo-text-title {
-            font-size: 0.78rem !important;
-            line-height: 1.15 !important;
+            font-size: 0.76rem !important;
+            line-height: 1.12 !important;
+            white-space: normal !important;
           }
           .brand-logo-text-subtitle {
-            display: none !important;
+            font-size: 0.55rem !important;
           }
         }
-        @media (max-width: 480px) {
+        @media (max-width: 420px) {
           .brand-logo-img {
-            width: 32px !important;
-            height: 32px !important;
+            width: 30px !important;
+            height: 30px !important;
           }
           .brand-logo-text-title {
-            font-size: 0.72rem !important;
-            line-height: 1.1 !important;
+            font-size: 0.68rem !important;
+            line-height: 1.15 !important;
+            white-space: normal !important;
+            word-break: break-word !important;
+            display: block !important;
           }
           .brand-logo-text-subtitle {
-            display: none !important;
+            font-size: 0.52rem !important;
+            display: block !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
           }
         }
       `}</style>

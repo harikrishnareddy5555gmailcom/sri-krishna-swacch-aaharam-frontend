@@ -71,7 +71,7 @@ function AdminNavCard({
         </div>
 
         {/* Card Icon */}
-        <div style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center' }}>
+        <div className="admin-card-icon-wrap" style={{ marginBottom: '0.85rem', display: 'flex', alignItems: 'center' }}>
           {artisanalIcon ? (
             artisanalIcon
           ) : (
@@ -242,12 +242,12 @@ export default function AdminDashboardPage(): React.ReactElement {
               Common administrative workflows
             </span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', position: 'relative', zIndex: 1 }}>
+          <div className="admin-quick-actions-container">
             {isProductsEnabled && canCreateProduct && (
               <Link
                 to="/admin/catalog/products/new"
                 id="shortcut-add-product"
-                className="btn-primary"
+                className="admin-quick-action-btn admin-quick-action-btn--primary"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -271,7 +271,7 @@ export default function AdminDashboardPage(): React.ReactElement {
             {isProductsEnabled && canViewProducts && (
               <Link
                 to="/admin/catalog"
-                id="shortcut-manage-products"
+                id="shortcut-manage-products" className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -295,7 +295,7 @@ export default function AdminDashboardPage(): React.ReactElement {
             {isCategoriesEnabled && canViewCategories && (
               <Link
                 to="/admin/catalog?tab=categories"
-                id="shortcut-manage-categories"
+                id="shortcut-manage-categories" className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -319,7 +319,7 @@ export default function AdminDashboardPage(): React.ReactElement {
             {isOrdersEnabled && canViewOrders && (
               <Link
                 to="/admin/orders"
-                id="shortcut-view-orders"
+                id="shortcut-view-orders" className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -343,7 +343,7 @@ export default function AdminDashboardPage(): React.ReactElement {
             {canViewContent && (
               <Link
                 to="/admin/content"
-                id="shortcut-storefront-content"
+                id="shortcut-storefront-content" className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -369,10 +369,7 @@ export default function AdminDashboardPage(): React.ReactElement {
       )}
 
           {/* ── Navigation Cards ── */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          <div className="admin-dashboard-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
               gap: '1.25rem',
               marginBottom: '2.5rem',
             }}
@@ -482,6 +479,77 @@ export default function AdminDashboardPage(): React.ReactElement {
               />
             )}
           </div>
+    
+      <style>{`
+        .admin-quick-actions-container {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+          position: relative;
+          z-index: 1;
+        }
+        @media (max-width: 640px) {
+          .admin-quick-actions-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.45rem !important;
+          }
+          .admin-quick-action-btn {
+            padding: 0.42rem 0.55rem !important;
+            min-height: 38px !important;
+            font-size: 0.74rem !important;
+            border-radius: 12px !important;
+            justify-content: flex-start !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            gap: 0.35rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+          .admin-quick-action-btn--primary {
+            background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%) !important;
+            color: #FFFDF9 !important;
+            border: 1px solid rgba(196, 139, 40, 0.4) !important;
+            box-shadow: 0 3px 10px rgba(7, 51, 39, 0.18) !important;
+          }
+          .admin-card-icon-wrap svg {
+            width: 26px !important;
+            height: 26px !important;
+          }
+          .admin-card-icon-wrap span {
+            font-size: 1.35rem !important;
+          }
+          .admin-dashboard-cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.55rem !important;
+          }
+          .admin-artisanal-card {
+            padding: 0.85rem 0.65rem !important;
+            border-radius: 14px !important;
+          }
+          .admin-artisanal-card h2 {
+            font-size: 0.9rem !important;
+            margin-bottom: 0.2rem !important;
+          }
+          .admin-artisanal-card p {
+            font-size: 0.72rem !important;
+            line-height: 1.3 !important;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+        }
+        @media (max-width: 360px) {
+          .admin-quick-actions-container {
+            grid-template-columns: 1fr !important;
+          }
+          .admin-dashboard-cards-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

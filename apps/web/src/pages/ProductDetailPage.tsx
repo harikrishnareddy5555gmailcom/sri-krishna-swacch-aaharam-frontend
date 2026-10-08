@@ -16,6 +16,7 @@ import { buildBuyNowQuery } from '../api/checkout.js';
 import DeliveryEstimatorWidget from '../components/DeliveryEstimatorWidget.js';
 import { ColdPressedAdvisoryWidget } from '../components/ColdPressedAdvisoryWidget.js';
 import { useCurrency } from '../context/CurrencyContext.js';
+import { SmartProductImage } from '../components/SmartProductImage.js';
 import { ProductVariantStatus } from '@vishkaraa/types';
 import type { PublicProductDetailDto, PublicVariantDto, PublicProductListItem } from '@vishkaraa/types';
 
@@ -279,8 +280,34 @@ export default function ProductDetailPage(): React.ReactElement {
       <main id="main-content" style={{ flex: 1, paddingBottom: '5rem' }}>
         <div className="container" style={{ paddingTop: '1.5rem' }}>
           {/* Breadcrumb & Cart Badge Bar */}
-          <div className="breadcrumb-cart-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <nav className="breadcrumb" aria-label="Breadcrumb">
+          <div className="breadcrumb-cart-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/products')}
+                className="btn-pdp-back"
+                aria-label="Back to products"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.35rem 0.75rem',
+                  borderRadius: '9999px',
+                  border: '1.5px solid #E8DFD1',
+                  background: '#FAF7F0',
+                  color: '#073327',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
+              </button>
+              <nav className="breadcrumb" aria-label="Breadcrumb">
               <ol style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', listStyle: 'none', padding: 0, margin: 0, fontSize: 'var(--font-size-xs)', color: 'var(--color-text-subtle)' }}>
                 <li><Link to="/" id="bc-home" style={{ color: 'var(--color-primary-700)', textDecoration: 'none' }}>Home</Link></li>
                 <li aria-hidden="true">›</li>
@@ -288,7 +315,7 @@ export default function ProductDetailPage(): React.ReactElement {
                 <li aria-hidden="true">›</li>
                 <li aria-current="page" style={{ fontWeight: 600, color: 'var(--color-text)' }}>{product.name}</li>
               </ol>
-            </nav>
+            </nav></div>
 
             <Link
               to="/cart"
@@ -452,10 +479,11 @@ export default function ProductDetailPage(): React.ReactElement {
                         transition: 'all 0.2s ease',
                       }}
                     >
-                      <img
+                      <SmartProductImage
                         src={media.url}
                         alt={media.altText ?? `${product.name} thumbnail ${index + 1}`}
-                        style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                        objectFit="cover"
+                        style={{ width: '100%', height: '100%' }}
                       />
                     </button>
                   ))}
@@ -1294,7 +1322,7 @@ export default function ProductDetailPage(): React.ReactElement {
             height: clamp(260px, 68vw, 380px) !important;
           }
           .sticky-pdp-bar {
-            bottom: 56px !important;
+            bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
             padding: 0.65rem 0.85rem !important;
           }
         }
@@ -1351,7 +1379,75 @@ export default function ProductDetailPage(): React.ReactElement {
             grid-template-columns: 1fr !important;
           }
         }
+
+        /* ── Dark Mode Overrides for Product Detail Page ── */
+        [data-theme='dark'] .detail-name {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .pdp-main-image-wrap {
+          background-color: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .gallery-thumb {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .gallery-thumb--active {
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] button[id^="variant-"] {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] button[id^="variant-"] span {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .pdp-qty-stepper-wrap {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .pdp-qty-stepper-wrap button,
+        [data-theme='dark'] #pdp-qty-value {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #pdp-btn-wishlist {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .sticky-pdp-bar {
+          background: rgba(13, 34, 24, 0.96) !important;
+          border-top-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .sticky-pdp-bar div {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .pdp-related-grid > div {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .pdp-related-img-wrap {
+          background-color: #07150E !important;
+        }
+
+        [data-theme='dark'] .pdp-related-grid h3 {
+          color: #FAF6ED !important;
+        }
       `}</style>
     </div>
   );
 }
+

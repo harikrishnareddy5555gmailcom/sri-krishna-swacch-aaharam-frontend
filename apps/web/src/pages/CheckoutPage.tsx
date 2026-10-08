@@ -731,9 +731,32 @@ export default function CheckoutPage(): React.ReactElement {
       {/* ── Header ── */}
       <header className="checkout-header">
         <div className="header-container">
-          <Link to="/" className="brand-logo" aria-label="Sri Krishna Swacch Aaharam Home" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-            <BrandLogo size={36} showText={true} />
-          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <button
+              type="button"
+              onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/cart')}
+              className="checkout-back-btn"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.35rem 0.75rem',
+                borderRadius: '9999px',
+                border: '1.5px solid #E8DFD1',
+                backgroundColor: '#FFFFFF',
+                color: '#073327',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+              }}
+            >
+              ← Back
+            </button>
+            <Link to="/" className="brand-logo" aria-label="Sri Krishna Swacch Aaharam Home" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+              <BrandLogo size={36} showText={true} />
+            </Link>
+          </div>
 
           <nav className="checkout-steps-nav" aria-label="Checkout progress">
             <ol className="steps-list">
@@ -2747,6 +2770,78 @@ export default function CheckoutPage(): React.ReactElement {
             text-align: center !important;
             box-sizing: border-box !important;
           }
+        }
+
+        /* ── Dark Mode Overrides for Checkout Page ── */
+        [data-theme='dark'] .checkout-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] .checkout-items-section {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .section-header {
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .section-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .items-table th {
+          background-color: #132D21 !important;
+          color: #F3C55C !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .items-table td {
+          border-bottom-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .items-table tr.item-row {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .item-thumbnail {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .item-name {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .item-total {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .summary-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        [data-theme='dark'] .summary-title {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-secondary,
+        [data-theme='dark'] .btn-revalidate,
+        [data-theme='dark'] .btn-retry,
+        [data-theme='dark'] .btn-reinit {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-secondary:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
         }
       `}</style>
 

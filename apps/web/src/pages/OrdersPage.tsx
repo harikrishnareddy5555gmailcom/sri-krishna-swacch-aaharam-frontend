@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { orderApi } from '../api/orders.js';
 import { PageShell, Alert, StatusBadge, Skeleton, EmptyState, Button } from '../components/index.js';
 import { VishkaraaBrandMark } from '../components/BotanicalIcons.js';
+import { SmartProductImage } from '../components/SmartProductImage.js';
 import {
   ArtisanalBottlesIcon,
   ArtisanalTruckIcon,
@@ -127,36 +128,14 @@ function OrderCard({ order }: { order: OrderDto }): React.ReactElement {
               fontSize: 'var(--font-size-sm)',
             }}
           >
-            {item.primaryImageUrl ? (
-              <img
+            <div style={{ width: '42px', height: '42px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+              <SmartProductImage
                 src={item.primaryImageUrl}
                 alt={item.productName}
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: 'var(--radius-md)',
-                  objectFit: 'cover',
-                  backgroundColor: 'var(--color-neutral-100)',
-                  flexShrink: 0,
-                }}
+                category="Cold-Pressed"
+                objectFit="contain"
               />
-            ) : (
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--color-primary-50)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1rem',
-                  flexShrink: 0,
-                }}
-              >
-                <VishkaraaBrandMark size={22} color="#073327" accentColor="#c48b28" />
-              </div>
-            )}
+            </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <span
                 style={{
@@ -387,7 +366,29 @@ export default function OrdersPage(): React.ReactElement {
                 Track and view your pure wood-pressed natural food orders
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/dashboard')}
+                className="orders-back-btn"
+                style={{
+                  fontSize: '0.85rem',
+                  color: '#073327',
+                  backgroundColor: '#FFFFFF',
+                  border: '1.5px solid #E8DFD1',
+                  borderRadius: '9999px',
+                  padding: '0.45rem 1.1rem',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
+                  transition: 'all 0.15s ease',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                }}
+              >
+                ← Back
+              </button>
               <Link
                 to="/dashboard"
                 style={{
@@ -403,7 +404,7 @@ export default function OrdersPage(): React.ReactElement {
                   transition: 'all 0.15s ease',
                 }}
               >
-                ← Dashboard
+                Dashboard
               </Link>
             </div>
           </div>
@@ -607,6 +608,58 @@ export default function OrdersPage(): React.ReactElement {
 
         </div>
       </div>
+
+      <style>{`
+        [data-theme='dark'] #orders-page,
+        [data-theme='dark'] #orders-page > div {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #orders-page h1 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #orders-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #orders-page a[href="/dashboard"] {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] [role="tablist"] {
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] [role="tab"]:not([aria-selected="true"]) {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] [role="tab"]:not([aria-selected="true"]):hover {
+          background-color: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] [role="tab"][aria-selected="true"] {
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] #orders-page > div > div > div > div[style*="linear-gradient"] {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] #orders-page button:not([role="tab"]) {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+      `}</style>
     </PageShell>
   );
 }
