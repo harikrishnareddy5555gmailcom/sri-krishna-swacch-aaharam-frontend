@@ -347,26 +347,50 @@ export default function AdminOrdersPage(): React.ReactElement {
                           {order.status}
                         </span>
                       </td>
-                      <td style={{ padding: '0.85rem 1.15rem', textAlign: 'right' }}>
-                        <Link
-                          to={`/admin/orders/${order.id}`}
-                          className="btn-order-manage"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            padding: '0.4rem 0.85rem',
-                            fontSize: '0.8rem',
-                            fontWeight: 700,
-                            color: '#073327',
-                            backgroundColor: '#F4F8F5',
-                            border: '1px solid #D1E5DA',
-                            borderRadius: '9999px',
-                            textDecoration: 'none',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          Manage →
-                        </Link>
+                      <td style={{ padding: '0.85rem 1.15rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                          {order.status === 'CANCELLED' && (
+                            <Link
+                              to={`/admin/orders/${order.id}#admin-refund-section`}
+                              className="btn-order-refund"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.25rem',
+                                padding: '0.4rem 0.75rem',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                color: '#991B1B',
+                                backgroundColor: '#FEE2E2',
+                                border: '1px solid #FCA5A5',
+                                borderRadius: '9999px',
+                                textDecoration: 'none',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              💸 Refund
+                            </Link>
+                          )}
+                          <Link
+                            to={`/admin/orders/${order.id}`}
+                            className="btn-order-manage"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              padding: '0.4rem 0.85rem',
+                              fontSize: '0.8rem',
+                              fontWeight: 700,
+                              color: '#073327',
+                              backgroundColor: '#F4F8F5',
+                              border: '1px solid #D1E5DA',
+                              borderRadius: '9999px',
+                              textDecoration: 'none',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            Manage →
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   );

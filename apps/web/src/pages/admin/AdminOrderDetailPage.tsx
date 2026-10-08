@@ -239,6 +239,19 @@ export default function AdminOrderDetailPage(): React.ReactElement {
       });
   }, [order?.id, canViewShipping]);
 
+  // Auto-scroll to refund section if hash target present
+  useEffect(() => {
+    if (window.location.hash === '#admin-refund-section' && order) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById('admin-refund-section');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [order]);
+
   const handleStatusTransition = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!order || !selectedTargetStatus) return;

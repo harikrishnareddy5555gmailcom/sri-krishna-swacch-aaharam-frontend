@@ -88,20 +88,7 @@ function renderFriendlyAccountCell(code: string, name: string) {
       <span style={{ fontSize: '1.25rem', flexShrink: 0 }} aria-hidden="true">{info.icon}</span>
       <div style={{ minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-          <span style={{ fontWeight: 700, color: '#073327', fontSize: '0.9rem' }}>{name}</span>
-          <span
-            style={{
-              fontSize: '0.7rem',
-              color: '#8A7050',
-              backgroundColor: '#F5EFE6',
-              padding: '0.1rem 0.4rem',
-              borderRadius: '4px',
-              fontWeight: 600,
-              letterSpacing: '0.02em',
-            }}
-          >
-            Ledger #{code}
-          </span>
+          <span style={{ fontWeight: 700, color: '#073327', fontSize: '0.9rem' }}>{info.title || name}</span>
         </div>
         <div style={{ fontSize: '0.75rem', color: '#6B7260', marginTop: '0.15rem' }}>
           {info.subtitle}
@@ -1009,7 +996,7 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                   Account Balances (ఖాతాల నిల్వలు)
                 </div>
                 <div style={{ fontSize: '0.785rem', color: '#5C5549' }}>
-                  💡 Click <strong>"View Details (Drill Down)"</strong> to see the exact customer orders and payment transactions for each account.
+                  💡 Click <strong>"View Details"</strong> to see all orders and transactions for each account.
                 </div>
               </div>
 
@@ -1061,8 +1048,8 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
                           <button
                             type="button"
-                            aria-label="Drill Down - View Details"
-                            title="Click to view customer orders and ledger entries for this account"
+                            aria-label="View Account Details"
+                            title="Click to view customer orders and transactions for this account"
                             onClick={() => handleOpenDrillDown(item.account.id)}
                             style={{
                               padding: '0.35rem 0.75rem',
@@ -1080,7 +1067,6 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                           >
                             <span aria-hidden="true">🔍</span>
                             <span>View Details / వివరాలు</span>
-                            <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>(Drill Down)</span>
                           </button>
                         </td>
                       </tr>
@@ -2773,11 +2759,11 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327' }}>
-                  Account Drill-Down
+                  Account Transactions / ఖాతా లావాదేవీలు
                 </h3>
                 {drillDownData && (
                   <p style={{ margin: '0.35rem 0 0 0', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
-                    <strong style={{ color: isDark ? '#F3C55C' : '#073327' }}>{drillDownData.account.code}</strong> — {drillDownData.account.name} ({drillDownData.account.type})
+                    <strong style={{ color: isDark ? '#F3C55C' : '#073327' }}>{drillDownData.account.name}</strong> ({drillDownData.account.type})
                   </p>
                 )}
               </div>
