@@ -164,6 +164,32 @@ export default function HealthPage(): React.ReactElement {
           </Link>
         </div>
       </div>
+
+      <style>{`
+        [data-theme='dark'] #health-page {
+          background: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #health-status {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        [data-theme='dark'] #health-page h1,
+        [data-theme='dark'] #health-page h2 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #health-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #health-details-card {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+      `}</style>
     </main>
   );
 }

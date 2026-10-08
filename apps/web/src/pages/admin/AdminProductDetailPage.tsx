@@ -869,7 +869,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
           color: 'var(--color-text-subtle)',
         }}
       >
-        <VishkaraaBrandMark size={48} color="#073327" accentColor="#c48b28" />
+        <VishkaraaBrandMark size={48} />
         <p>Loading product information...</p>
       </div>
     );
@@ -2145,7 +2145,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                     {images[0] ? (
                       <img src={images[0].url} alt={name} />
                     ) : (
-                      <div className="mock-placeholder"><VishkaraaBrandMark size={32} color="#073327" accentColor="#c48b28" /></div>
+                      <div className="mock-placeholder"><VishkaraaBrandMark size={32} /></div>
                     )}
                     {numMrp > numSellingPrice && (
                       <span className="mock-discount-badge">{discountPct}% OFF</span>

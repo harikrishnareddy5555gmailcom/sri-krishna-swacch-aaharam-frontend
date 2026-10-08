@@ -154,13 +154,13 @@ export default function AdminInvoicesPage(): React.ReactElement {
     <div
       id="admin-invoices-page"
       style={{
-        padding: '2.5rem 1.5rem',
+        padding: 'clamp(1rem, 3vw, 2.5rem) 0',
         backgroundColor: '#FAF8F4',
         minHeight: '85vh',
         fontFamily: 'var(--font-family-sans, system-ui, sans-serif)',
       }}
     >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(0.75rem, 3vw, 1.5rem)' }}>
         {/* Header */}
         <div
           style={{
@@ -247,7 +247,7 @@ export default function AdminInvoicesPage(): React.ReactElement {
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', gap: '0.75rem', flex: 1, minWidth: '280px' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', flex: 1, minWidth: 'min(280px, 100%)' }}>
             <input
               type="text"
               id="invoice-search-input"

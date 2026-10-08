@@ -454,7 +454,7 @@ export default function NotificationsPage(): React.ReactElement {
                 fontSize: '2rem',
               }}
             >
-              {filterUnreadOnly ? '🎉' : <VishkaraaBrandMark size={38} color="#073327" accentColor="#c48b28" />}
+              {filterUnreadOnly ? '🎉' : <VishkaraaBrandMark size={42} />}
             </div>
             <h2 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#073327', margin: 0, fontFamily: 'serif' }}>
               {filterUnreadOnly ? "You're all caught up!" : 'No notifications yet'}
@@ -799,6 +799,57 @@ export default function NotificationsPage(): React.ReactElement {
           </div>
         )}
       </div>
+
+      <style>{`
+        [data-theme='dark'] #notification-center-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #notification-center-page h1 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #notification-center-page button[role="tab"] {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page button[role="tab"][style*="linear-gradient"] {
+          background: linear-gradient(135deg, #073327 0%, #0F4D3A 100%) !important;
+          border-color: #C48B28 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page div[style*="background: #FFFFFF"],
+        [data-theme='dark'] #notification-center-page div[style*="backgroundColor: '#FFFFFF'"],
+        [data-theme='dark'] #notification-center-page div[style*="linear-gradient(180deg"] {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page h3,
+        [data-theme='dark'] #notification-center-page h4 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page a[href="/dashboard"] {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #notification-center-page button:not([role="tab"]) {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+      `}</style>
     </div>
   );
 }

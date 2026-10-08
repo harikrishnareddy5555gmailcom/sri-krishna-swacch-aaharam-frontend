@@ -511,6 +511,60 @@ export default function HelpCenterPage(): React.ReactElement {
         </div>
       </main>
 
+      <style>{`
+        [data-theme='dark'] #help-center-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #help-center-page section:first-of-type {
+          background: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] #help-center-page h1,
+        [data-theme='dark'] #help-center-page h2,
+        [data-theme='dark'] #help-center-page h3 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #help-center-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #help-center-page input {
+          background-color: #0A1C14 !important;
+          border-color: #204735 !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #help-center-page nav,
+        [data-theme='dark'] #help-center-page article {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] #help-center-page nav a {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #help-center-page nav a:hover {
+          background-color: #143525 !important;
+        }
+
+        [data-theme='dark'] #help-center-page div[style*="color: '#332E27'"],
+        [data-theme='dark'] #help-center-page div[style*="color: #332E27"] {
+          color: #CAD6CF !important;
+        }
+
+        [data-theme='dark'] #help-center-page div[style*="background: '#F4F8F5'"],
+        [data-theme='dark'] #help-center-page div[style*="background: #F4F8F5"] {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #A3B899 !important;
+        }
+      `}</style>
+
       <Footer />
     </div>
   );

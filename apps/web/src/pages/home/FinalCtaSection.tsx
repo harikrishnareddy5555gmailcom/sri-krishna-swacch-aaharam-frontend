@@ -20,8 +20,8 @@ export function FinalCtaSection({ finalCtaConfig }: FinalCtaSectionProps): React
     <section
       id="home-final-cta"
       aria-labelledby="cta-heading"
+      className="final-cta-section"
       style={{
-        background: 'linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%)',
         padding: 'clamp(3.5rem, 6vw, 5.5rem) 1rem',
         textAlign: 'center',
         position: 'relative',
@@ -29,7 +29,6 @@ export function FinalCtaSection({ finalCtaConfig }: FinalCtaSectionProps): React
         width: '100%',
         maxWidth: '100vw',
         boxSizing: 'border-box',
-        borderTop: '1.5px solid #E8DFD1',
       }}
     >
       {/* Decorative ambient aura */}
@@ -219,6 +218,49 @@ export function FinalCtaSection({ finalCtaConfig }: FinalCtaSectionProps): React
       </div>
 
       <style>{`
+        .final-cta-section {
+          background: linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%);
+          border-top: 1.5px solid #E8DFD1;
+        }
+        [data-theme='dark'] .final-cta-section,
+        html[data-theme='dark'] .final-cta-section {
+          background: #07150E !important;
+          border-top-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .final-cta-card,
+        html[data-theme='dark'] .final-cta-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5) !important;
+        }
+        [data-theme='dark'] .final-cta-eyebrow,
+        html[data-theme='dark'] .final-cta-eyebrow {
+          color: #F3C55C !important;
+          background: rgba(196, 139, 40, 0.15) !important;
+          border-color: rgba(196, 139, 40, 0.4) !important;
+        }
+        [data-theme='dark'] #cta-heading,
+        html[data-theme='dark'] #cta-heading {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .final-cta-desc,
+        html[data-theme='dark'] .final-cta-desc {
+          color: #CAD6CF !important;
+        }
+        [data-theme='dark'] .final-cta-btn-secondary,
+        html[data-theme='dark'] .final-cta-btn-secondary {
+          background: #132D21 !important;
+          color: #FAF6ED !important;
+          border-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .final-cta-checks {
+          border-top-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .final-cta-checks div,
+        html[data-theme='dark'] .final-cta-checks div {
+          color: #FAF6ED !important;
+        }
+
         @media (max-width: 640px) {
           #home-final-cta {
             padding: 2.25rem 0.85rem !important;

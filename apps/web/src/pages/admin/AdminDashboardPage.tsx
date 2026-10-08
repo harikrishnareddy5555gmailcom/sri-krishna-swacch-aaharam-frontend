@@ -369,7 +369,7 @@ export default function AdminDashboardPage(): React.ReactElement {
       )}
 
           {/* ── Navigation Cards ── */}
-          <div className="admin-dashboard-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          <div className="admin-dashboard-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(160px, 45%), 1fr))",
               gap: '1.25rem',
               marginBottom: '2.5rem',
             }}

@@ -114,14 +114,15 @@ export default function AdminOrdersPage(): React.ReactElement {
   return (
     <div
       id="admin-orders-page"
+      className="admin-orders-page-root"
       style={{
         padding: '1rem 0',
-        backgroundColor: '#FAF8F4',
+        backgroundColor: 'var(--color-bg, #FAF8F4)',
         minHeight: '85vh',
         fontFamily: 'var(--font-family-sans, system-ui, sans-serif)',
       }}
     >
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(0.75rem, 3vw, 1.5rem)' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
@@ -171,7 +172,7 @@ export default function AdminOrdersPage(): React.ReactElement {
             justifyContent: 'space-between',
           }}
         >
-          <div style={{ display: 'flex', gap: '0.75rem', flex: 1, minWidth: '280px' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', flex: 1, minWidth: 'min(280px, 100%)' }}>
             <input
               type="text"
               placeholder="Search by order #, customer email, phone, or name..."
@@ -349,6 +350,7 @@ export default function AdminOrdersPage(): React.ReactElement {
                       <td style={{ padding: '0.85rem 1.15rem', textAlign: 'right' }}>
                         <Link
                           to={`/admin/orders/${order.id}`}
+                          className="btn-order-manage"
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -431,6 +433,65 @@ export default function AdminOrdersPage(): React.ReactElement {
           </div>
         )}
       </div>
+
+      <style>{`
+        [data-theme='dark'] .admin-orders-page-root {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root h1 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #orders-back-to-dashboard {
+          background-color: #0D2218 !important;
+          border: 1px solid #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .btn-order-manage {
+          background-color: rgba(196, 139, 40, 0.18) !important;
+          border-color: #C48B28 !important;
+          color: #F3C55C !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        [data-theme='dark'] .btn-order-manage:hover {
+          background-color: #C48B28 !important;
+          color: #07150E !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root table {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root th {
+          background-color: #132D21 !important;
+          color: #F3C55C !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root td {
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root div[style*="linear-gradient"] {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] .admin-orders-page-root button:not([class*="primary"]) {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+      `}</style>
     </div>
   );
 }

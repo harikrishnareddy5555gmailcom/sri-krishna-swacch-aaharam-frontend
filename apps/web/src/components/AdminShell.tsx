@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, Outlet } from 'react-router-dom';
+import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import { usePermissions } from '../permissions/PermissionContext.js';
 import { useTheme } from '../context/ThemeContext.js';
@@ -90,12 +90,23 @@ export function AdminShell({
   mainId = 'admin-main-content',
   className = '',
 }: AdminShellProps): React.ReactElement {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { can, isFeatureEnabled } = usePermissions();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
+
+  const handleLogout = async (): Promise<void> => {
+    try {
+      await logout();
+    } catch (err) {
+      console.error('Logout failed:', err);
+    } finally {
+      navigate('/login');
+    }
+  };
 
   // Close mobile drawer on Escape key and return focus
   useEffect(() => {
@@ -232,9 +243,13 @@ export function AdminShell({
       style={{
         display: 'flex',
         minHeight: '100vh',
+        width: '100%',
+        maxWidth: '100vw',
+        overflowX: 'hidden',
         backgroundColor: '#FAF8F4',
         fontFamily: 'var(--font-family-sans)',
         color: 'var(--color-text)',
+        position: 'relative',
       }}
     >
       {/* Skip link for screen reader and keyboard accessibility */}
@@ -384,6 +399,32 @@ export function AdminShell({
               {user.email}
             </div>
           )}
+          <button
+            type="button"
+            id="admin-sidebar-logout-btn"
+            data-testid="admin-sidebar-logout-btn"
+            onClick={handleLogout}
+            style={{
+              marginTop: '0.65rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.45rem',
+              width: '100%',
+              padding: '0.45rem 0.75rem',
+              borderRadius: '10px',
+              backgroundColor: 'rgba(239, 68, 68, 0.16)',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              color: '#FCA5A5',
+              fontSize: '0.8rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <span aria-hidden="true">🚪</span>
+            <span>Sign Out / లాగౌట్</span>
+          </button>
         </div>
       </aside>
 
@@ -397,6 +438,8 @@ export function AdminShell({
           minWidth: 0,
           marginLeft: '260px',
           width: 'calc(100% - 260px)',
+          maxWidth: 'calc(100% - 260px)',
+          overflowX: 'hidden',
           boxSizing: 'border-box',
         }}
       >
@@ -417,77 +460,58 @@ export function AdminShell({
             zIndex: 20,
           }}
         >
-          {/* Mobile hamburger toggle */}
-          <button
-            ref={toggleBtnRef}
-            id="admin-mobile-toggle"
-            data-testid="admin-mobile-toggle"
-            type="button"
-            className="admin-mobile-toggle"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close admin navigation menu' : 'Open admin navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="admin-mobile-drawer"
-            style={{
-              display: 'none',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minWidth: '44px',
-              minHeight: '44px',
-              borderRadius: '9999px',
-              border: '1.5px solid #E8DFD1',
-              backgroundColor: '#FFFFFF',
-              color: '#073327',
-              fontSize: '1.2rem',
-              cursor: 'pointer',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
-            }}
-          >
-            {mobileMenuOpen ? '✕' : '☰'}
-          </button>
+          {/* Left section: Hamburger toggle + Section Title */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+            {/* Mobile hamburger toggle */}
+            <button
+              ref={toggleBtnRef}
+              id="admin-mobile-toggle"
+              data-testid="admin-mobile-toggle"
+              type="button"
+              className="admin-mobile-toggle"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Close admin navigation menu' : 'Open admin navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="admin-mobile-drawer"
+              style={{
+                display: 'none',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: '40px',
+                minHeight: '40px',
+                width: '40px',
+                height: '40px',
+                borderRadius: '9999px',
+                border: '1.5px solid var(--color-border, #E8DFD1)',
+                backgroundColor: 'var(--color-bg, #FFFFFF)',
+                color: 'var(--brand-forest, #073327)',
+                fontSize: '1.15rem',
+                cursor: 'pointer',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
+                flexShrink: 0,
+              }}
+            >
+              {mobileMenuOpen ? '✕' : '☰'}
+            </button>
 
-          {/* Breadcrumb / current section */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            {location.pathname !== '/admin' && (
-              <button
-                type="button"
-                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/admin')}
-                className="admin-header-back-btn"
-                aria-label="Back to previous page"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  padding: '0.28rem 0.65rem',
-                  borderRadius: '9999px',
-                  border: '1.5px solid #E8DFD1',
-                  background: '#FFFFFF',
-                  color: '#073327',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                }}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Back</span>
-              </button>
-            )}
-            <span style={{ fontSize: '0.8rem', color: '#8A8275', fontWeight: 500 }}>Admin</span>
-            {(title || currentSectionLabel) && (
-              <>
-                <span style={{ fontSize: '0.8rem', color: '#C48B28' }}>/</span>
-                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#073327' }}>
-                  {title || currentSectionLabel}
-                </span>
-              </>
-            )}
+            {/* Current section title */}
+            <span
+              style={{
+                fontSize: '1rem',
+                fontWeight: 700,
+                color: theme === 'dark' ? '#FAF6ED' : '#073327',
+                letterSpacing: '-0.01em',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {title || currentSectionLabel || 'Admin Center'}
+            </span>
           </div>
 
           {/* Right Header items: Notifications, Theme Toggle & Role */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
             {/* Dark/Light mode toggle */}
             <button
               type="button"
@@ -534,6 +558,32 @@ export function AdminShell({
                 {user.role}
               </span>
             )}
+            <button
+              type="button"
+              id="admin-logout-btn"
+              data-testid="admin-logout-btn"
+              onClick={handleLogout}
+              aria-label="Log out of Admin Panel"
+              title="Log out of Admin Panel"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                padding: '0.35rem 0.75rem',
+                borderRadius: '9999px',
+                border: '1.5px solid #FCA5A5',
+                backgroundColor: '#FEF2F2',
+                color: '#991B1B',
+                fontSize: '0.775rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+                boxShadow: '0 2px 6px rgba(153, 27, 27, 0.08)',
+              }}
+            >
+              <span aria-hidden="true">🚪</span>
+              <span>Logout</span>
+            </button>
           </div>
         </header>
 
@@ -737,6 +787,35 @@ export function AdminShell({
                     {user.email}
                   </div>
                 )}
+
+                <button
+                  type="button"
+                  id="mobile-admin-logout-btn"
+                  data-testid="mobile-admin-logout-btn"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    width: '100%',
+                    padding: '0.5rem 0.75rem',
+                    borderRadius: '10px',
+                    backgroundColor: 'rgba(239, 68, 68, 0.22)',
+                    border: '1px solid rgba(239, 68, 68, 0.45)',
+                    color: '#FCA5A5',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    marginTop: '0.35rem',
+                  }}
+                >
+                  <span aria-hidden="true">🚪</span>
+                  <span>Log Out / సైన్ అవుట్</span>
+                </button>
               </div>
             </div>
           </div>
@@ -748,10 +827,12 @@ export function AdminShell({
           tabIndex={-1}
           style={{
             flex: 1,
-            padding: '2rem 1.5rem',
+            padding: 'clamp(0.75rem, 2.5vw, 1.75rem) clamp(0.75rem, 3vw, 1.5rem)',
             background: 'var(--color-bg, #FAF8F4)',
             color: 'var(--color-text, #182B21)',
             outline: 'none',
+            minHeight: 'calc(100vh - 64px)',
+            boxSizing: 'border-box',
           }}
         >
           {title && (
@@ -761,15 +842,15 @@ export function AdminShell({
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
                 flexWrap: 'wrap',
-                gap: '1rem',
-                marginBottom: '1.75rem',
+                gap: '0.75rem',
+                marginBottom: '1.25rem',
               }}
             >
               <div>
                 <h1
                   style={{
                     fontFamily: 'serif',
-                    fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
+                    fontSize: 'clamp(1.25rem, 2vw, 1.75rem)',
                     fontWeight: 700,
                     color: 'var(--brand-forest, #073327)',
                     margin: 0,
@@ -817,13 +898,18 @@ export function AdminShell({
         .admin-sidebar-nav::-webkit-scrollbar-thumb:hover {
           background: rgba(196, 139, 40, 0.65);
         }
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
           .admin-sidebar {
             display: none !important;
           }
           .admin-main-wrapper {
             margin-left: 0 !important;
             width: 100% !important;
+            max-width: 100% !important;
+          }
+          .admin-topbar {
+            padding: 0 1rem !important;
+            height: 58px !important;
           }
           .admin-mobile-toggle {
             display: flex !important;

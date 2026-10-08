@@ -347,6 +347,45 @@ export function ProductionStory({
         </div>
 
         <style>{`
+          [data-theme='dark'] .philosophy-banner-card {
+            background-color: #0D2218 !important;
+            border-color: #1B3C2D !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+          }
+          [data-theme='dark'] .philosophy-scrim {
+            background: linear-gradient(to right, 
+              rgba(13, 34, 24, 0.97) 0%, 
+              rgba(13, 34, 24, 0.92) 50%, 
+              rgba(13, 34, 24, 0.72) 75%, 
+              rgba(13, 34, 24, 0.35) 100%
+            ) !important;
+          }
+          [data-theme='dark'] .philosophy-origin-seal {
+            background-color: rgba(19, 45, 33, 0.9) !important;
+            border-color: rgba(229, 172, 53, 0.4) !important;
+            color: #FAF6ED !important;
+          }
+          [data-theme='dark'] .process-step-card {
+            background: linear-gradient(180deg, #0D2218 0%, #07150E 100%) !important;
+            border-color: #1B3C2D !important;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+          }
+          [data-theme='dark'] .process-step-card:hover {
+            border-color: #C48B28 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+          }
+          [data-theme='dark'] .process-step-badge {
+            background: linear-gradient(135deg, #143525 0%, #0A1C14 100%) !important;
+            border-color: rgba(196, 139, 40, 0.4) !important;
+            color: #F3C55C !important;
+          }
+          [data-theme='dark'] .process-step-title {
+            color: #FAF6ED !important;
+          }
+          [data-theme='dark'] .process-step-desc {
+            color: #CAD6CF !important;
+          }
+
           @media (max-width: 640px) {
             #story-brand-section {
               padding: 1.25rem 0.75rem 1.5rem !important;
@@ -377,12 +416,12 @@ export function ProductionStory({
             }
             [data-theme='dark'] .philosophy-scrim {
               background: linear-gradient(180deg, 
-                rgba(17, 24, 20, 0) 0%, 
-                rgba(17, 24, 20, 0) 90px, 
-                rgba(17, 24, 20, 0.65) 140px, 
-                rgba(17, 24, 20, 0.96) 180px, 
-                rgba(17, 24, 20, 1) 215px, 
-                rgba(17, 24, 20, 1) 100%
+                rgba(13, 34, 24, 0) 0%, 
+                rgba(13, 34, 24, 0) 90px, 
+                rgba(13, 34, 24, 0.65) 140px, 
+                rgba(13, 34, 24, 0.96) 180px, 
+                rgba(13, 34, 24, 1) 215px, 
+                rgba(13, 34, 24, 1) 100%
               ) !important;
             }
             .philosophy-content {

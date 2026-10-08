@@ -47,13 +47,36 @@ export function AdditionalCollection(): React.ReactElement {
       aria-labelledby="natural-foods-heading"
       className="additional-col-section"
       style={{
-        background: 'linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%)',
-        borderBottom: '1.5px solid #E8DFD1',
+        width: '100%',
+        boxSizing: 'border-box',
       }}
     >
       <style>{`
         .additional-col-section {
           padding: 4.5rem 1rem;
+          background: linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%);
+          border-bottom: 1.5px solid #E8DFD1;
+        }
+        [data-theme='dark'] .additional-col-section,
+        html[data-theme='dark'] .additional-col-section {
+          background: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .additional-col-group-card,
+        html[data-theme='dark'] .additional-col-group-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+        [data-theme='dark'] #btn-explore-natural-foods {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] #btn-explore-natural-foods:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #F3C55C !important;
         }
         .additional-col-header {
           display: flex;

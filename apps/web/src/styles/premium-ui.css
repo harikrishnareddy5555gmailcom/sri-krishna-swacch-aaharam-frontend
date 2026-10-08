@@ -544,6 +544,64 @@ html[data-theme="dark"] .tag--gold { background: rgba(196,139,40,0.15); color: #
   border-color: #E5B246 !important;
 }
 
+/* 27C. UNIVERSAL INTERACTIVE MICRO-INTERACTIONS & HOVER LIFT */
+button:not(:disabled):not(.no-hover),
+.btn-primary,
+.btn-secondary,
+.btn-luxury,
+.hero-cta-primary,
+.hero-cta-secondary,
+.admin-quick-action-btn,
+.finance-tab-btn,
+.admin-tab-btn {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.2s ease,
+              border-color 0.2s ease !important;
+}
+
+button:not(:disabled):not(.no-hover):hover,
+.btn-primary:hover,
+.btn-secondary:hover,
+.btn-luxury:hover,
+.hero-cta-primary:hover,
+.admin-quick-action-btn:hover,
+.finance-tab-btn:hover,
+.admin-tab-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(7, 51, 39, 0.14) !important;
+}
+
+button:not(:disabled):not(.no-hover):active,
+.btn-primary:active,
+.hero-cta-primary:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+.product-card,
+.card-luxury,
+.summary-stat-card {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s ease !important;
+}
+
+.product-card:hover,
+.card-luxury:hover,
+.summary-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px -6px rgba(7, 51, 39, 0.16), 0 4px 12px rgba(196, 139, 40, 0.12) !important;
+}
+
+/* Focus and hover highlight for inputs across pages */
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #C48B28 !important;
+  box-shadow: 0 0 0 3px rgba(196, 139, 40, 0.2) !important;
+}
+
 /* 28. REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
   .product-card, .category-card, .stat-card, .hero-image-glow, .modal-panel, .notification-dropdown {

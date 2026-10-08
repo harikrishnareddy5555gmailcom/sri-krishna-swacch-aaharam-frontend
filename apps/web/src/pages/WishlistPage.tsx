@@ -4,6 +4,7 @@ import { useWishlist } from '../wishlist/WishlistContext.js';
 import { useCart } from '../cart/CartContext.js';
 import { VishkaraaBrandMark, WishlistHeartIcon } from '../components/BotanicalIcons.js';
 import { SmartProductImage } from '../components/SmartProductImage.js';
+import { formatPrice } from '../api/catalog.js';
 
 export function WishlistPage(): React.ReactElement {
   const { items, loading, error, removeFromWishlist } = useWishlist();
@@ -81,7 +82,7 @@ export function WishlistPage(): React.ReactElement {
               flexShrink: 0,
             }}
           >
-            <VishkaraaBrandMark size={34} color="#073327" accentColor="#c48b28" />
+            <VishkaraaBrandMark size={38} />
           </div>
           <div>
             <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#C48B28' }}>
@@ -238,7 +239,7 @@ export function WishlistPage(): React.ReactElement {
               boxShadow: '0 4px 12px rgba(7, 51, 39, 0.06)',
             }}
           >
-            <VishkaraaBrandMark size={40} color="#073327" accentColor="#c48b28" />
+            <VishkaraaBrandMark size={46} />
           </div>
           <h2 style={{ fontFamily: 'serif', fontSize: '1.6rem', margin: 0, color: '#073327', fontWeight: 700 }}>
             Your Wishlist is Empty
@@ -287,6 +288,7 @@ export function WishlistPage(): React.ReactElement {
             const variant = item.variant || (product?.variants?.find((v: any) => v.id === itemVariantId));
             const price = variant?.sellingPrice ?? variant?.price ?? product?.price ?? product?.fromPrice ?? 0;
             const mrp = variant?.mrp ?? variant?.compareAtPrice ?? product?.compareAtPrice ?? product?.fromCompareAtPrice ?? null;
+            const currency = variant?.currency || product?.currency || 'INR';
             const hasDiscount = mrp && mrp > price;
             const discountPercent = hasDiscount ? Math.round(((mrp - price) / mrp) * 100) : 0;
             const imageUrl = product?.primaryImage?.url || product?.primaryImage || product?.media?.[0]?.url;
@@ -413,11 +415,11 @@ export function WishlistPage(): React.ReactElement {
                   {/* Price */}
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: 'auto', marginBottom: '1rem', flexWrap: 'wrap' }}>
                     <span className="wishlist-item-price" style={{ fontSize: '1.2rem', fontWeight: 800, color: '#073327' }}>
-                      ₹{price.toFixed(2)}
+                      {formatPrice(price, currency)}
                     </span>
                     {hasDiscount && (
                       <span style={{ fontSize: '0.85rem', color: '#8A9A90', textDecoration: 'line-through' }}>
-                        ₹{mrp.toFixed(2)}
+                        {formatPrice(mrp, currency)}
                       </span>
                     )}
                   </div>

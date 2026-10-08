@@ -140,8 +140,8 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
       aria-labelledby="categories-heading"
       className="category-showcase-section"
       style={{
-        background: 'linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%)',
-        borderBottom: '1.5px solid #E8DFD1',
+        width: '100%',
+        boxSizing: 'border-box',
       }}
     >
       <div className="container" style={{ maxWidth: '1240px', margin: '0 auto' }}>
@@ -217,6 +217,61 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
         <style>{`
           .category-showcase-section {
             padding: 4.5rem 1rem;
+            background: linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%);
+            border-bottom: 1.5px solid #E8DFD1;
+          }
+          [data-theme='dark'] .category-showcase-section,
+          html[data-theme='dark'] .category-showcase-section {
+            background: #07150E !important;
+            border-bottom-color: #1B3C2D !important;
+          }
+          [data-theme='dark'] #categories-heading,
+          html[data-theme='dark'] #categories-heading {
+            color: #FAF6ED !important;
+          }
+          [data-theme='dark'] #home-btn-all-categories,
+          html[data-theme='dark'] #home-btn-all-categories {
+            background-color: #0D2218 !important;
+            border-color: #1B3C2D !important;
+            color: #FAF6ED !important;
+          }
+          [data-theme='dark'] #home-btn-all-categories:hover,
+          html[data-theme='dark'] #home-btn-all-categories:hover {
+            background-color: #143525 !important;
+            border-color: #C48B28 !important;
+            color: #F3C55C !important;
+          }
+          [data-theme='dark'] .category-showcase-grid > div.card-hover,
+          html[data-theme='dark'] .category-showcase-grid > div.card-hover {
+            background: linear-gradient(180deg, #0D2218 0%, #07150E 100%) !important;
+            border-color: #1B3C2D !important;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+          }
+          [data-theme='dark'] .category-showcase-grid > div.card-hover:hover,
+          html[data-theme='dark'] .category-showcase-grid > div.card-hover:hover {
+            border-color: #C48B28 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+          }
+          [data-theme='dark'] .category-card-icon-wrap,
+          html[data-theme='dark'] .category-card-icon-wrap {
+            background: linear-gradient(135deg, #143525 0%, #0A1C14 100%) !important;
+            border-color: rgba(196, 139, 40, 0.4) !important;
+          }
+          [data-theme='dark'] .category-card-title a,
+          html[data-theme='dark'] .category-card-title a {
+            color: #FAF6ED !important;
+          }
+          [data-theme='dark'] .category-card-title a:hover,
+          html[data-theme='dark'] .category-card-title a:hover {
+            color: #F3C55C !important;
+          }
+          [data-theme='dark'] .category-card-desc,
+          html[data-theme='dark'] .category-card-desc {
+            color: #CAD6CF !important;
+          }
+          [data-theme='dark'] .category-card-link,
+          html[data-theme='dark'] .category-card-link {
+            color: #F3C55C !important;
           }
           .category-showcase-grid {
             display: grid;

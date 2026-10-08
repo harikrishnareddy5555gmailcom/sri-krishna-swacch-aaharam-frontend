@@ -262,9 +262,13 @@ export default function RegisterPage(): React.ReactElement {
     >
       {/* ── Left: Brand panel ──────────────────────────────────────────── */}
       <div
+        id="register-brand-panel"
         aria-hidden="true"
         style={{
-          position: 'relative',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          maxHeight: '100vh',
           overflow: 'hidden',
           background: 'linear-gradient(180deg, #073327 0%, #0F4D3A 100%)',
           display: 'flex',
@@ -298,7 +302,7 @@ export default function RegisterPage(): React.ReactElement {
             flexDirection: 'column',
             justifyContent: 'space-between',
             height: '100%',
-            padding: '3rem',
+            padding: '2.5rem 3rem',
             boxSizing: 'border-box',
           }}
         >
@@ -310,12 +314,13 @@ export default function RegisterPage(): React.ReactElement {
               alignItems: 'center',
               textDecoration: 'none',
               alignSelf: 'flex-start',
+              flexShrink: 0,
             }}
           >
-            <BrandLogo size={48} inverted={true} showText={true} />
+            <BrandLogo size={46} inverted={true} showText={true} />
           </Link>
 
-          <div style={{ marginTop: 'auto', marginBottom: '2.5rem' }}>
+          <div style={{ margin: 'auto 0', flexShrink: 0, maxWidth: '420px' }}>
             {/* Heritage Artisanal Badges Preview */}
             <div
               style={{
@@ -807,6 +812,48 @@ export default function RegisterPage(): React.ReactElement {
           #register-page > div:last-child > div form > div:first-of-type {
             grid-template-columns: 1fr !important;
           }
+        }
+
+        /* ── Dark Mode Overrides for Register Page ── */
+        [data-theme='dark'] #register-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #register-page > div:last-child {
+          background: #07150E !important;
+        }
+
+        [data-theme='dark'] #register-page > div:last-child > div {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        [data-theme='dark'] #register-heading {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #register-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #register-google-btn {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #register-google-btn:hover {
+          background-color: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] #register-login-link {
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] #register-back-home {
+          color: #CAD6CF !important;
         }
       `}</style>
     </div>

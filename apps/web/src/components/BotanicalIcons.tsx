@@ -396,63 +396,46 @@ export function ClothFiltrationIcon({
 }
 
 /**
- * Sri Krishna Swacch Aaharam Master Brandmark
- * Traditional circular medallion featuring the natural ghani / urn emblem,
- * cold-pressed drop, and forest green + gold palette.
+ * Official Brand Mark for Sri Krishna Swacch Aaharam
+ * Uses the authentic customer clean plain logo (/logo-clean.jpg without mobile number).
  */
 export function SriKrishnaBrandMark({
   size = 36,
   className = '',
-  color = '#0E4D2A',
-  accentColor = '#D49F2B',
+  alt = 'Sri Krishna Swacch Aaharam',
+  style,
   ...props
-}: IconProps): React.ReactElement {
+}: {
+  size?: number;
+  className?: string;
+  alt?: string;
+  color?: string;
+  accentColor?: string;
+  style?: React.CSSProperties;
+  [key: string]: any;
+}): React.ReactElement {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { color: _c, accentColor: _ac, ...restProps } = props;
   return (
-    <svg
+    <img
+      src="/logo-clean.jpg"
+      alt={alt}
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      {/* Outer rim */}
-      <circle cx="24" cy="24" r="22.5" stroke={color} strokeWidth="2" fill="#FAF6ED" />
-      <circle cx="24" cy="24" r="19.5" stroke={accentColor} strokeWidth="1" strokeDasharray="2 1.5" />
-
-      {/* Traditional Ghani / Urn Silhouette */}
-      <path d="M17 35 L31 35 L29 32 L19 32 Z" fill={accentColor} />
-      <path
-        d="M19 32 C17 27 16 23 19 18 C21 15 27 15 29 18 C32 23 31 27 29 32 Z"
-        fill={color}
-        stroke={accentColor}
-        strokeWidth="0.8"
-      />
-      <ellipse cx="24" cy="17" rx="5" ry="1.5" fill={accentColor} />
-
-      {/* Cold Pressed Golden Oil Nectar Drop */}
-      <path
-        d="M24 9 C24 9 20.5 13.5 20.5 15.5 C20.5 17.4 22 19 24 19 C26 19 27.5 17.4 27.5 15.5 C27.5 13.5 24 9 24 9 Z"
-        fill={accentColor}
-      />
-
-      {/* Brand Monogram Arc "SKSA" */}
-      <text
-        x="24"
-        y="41"
-        fontFamily="system-ui, sans-serif"
-        fontSize="5"
-        fontWeight="800"
-        fill={color}
-        textAnchor="middle"
-        letterSpacing="0.8"
-      >
-        SKSA
-      </text>
-    </svg>
+      className={`brand-plain-logo-mark ${className}`}
+      style={{
+        width: `${size}px`,
+        height: `${size}px`,
+        objectFit: 'contain',
+        borderRadius: '50%',
+        display: 'inline-block',
+        verticalAlign: 'middle',
+        flexShrink: 0,
+        ...style,
+      }}
+      loading="eager"
+      {...restProps}
+    />
   );
 }
 

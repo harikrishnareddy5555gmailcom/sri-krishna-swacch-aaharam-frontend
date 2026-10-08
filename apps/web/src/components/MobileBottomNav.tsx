@@ -14,8 +14,12 @@ export function MobileBottomNav(): React.ReactElement {
   const isWishlist = location.pathname === '/wishlist';
   const isCart = location.pathname === '/cart';
 
-  // Do not show bottom nav inside checkout to avoid checkout distractions
-  if (location.pathname.startsWith('/checkout') || location.pathname.startsWith('/admin')) {
+  // Do not show bottom nav inside checkout or admin governance routes
+  if (
+    location.pathname.startsWith('/checkout') ||
+    location.pathname.startsWith('/admin') ||
+    location.pathname === '/permissions'
+  ) {
     return <></>;
   }
 
@@ -143,8 +147,17 @@ export function MobileBottomNav(): React.ReactElement {
           }
 
           html[data-theme="dark"] .mobile-bottom-nav {
-            background: rgba(14, 25, 20, 0.94);
-            border-top-color: rgba(255, 255, 255, 0.08);
+            background: rgba(7, 21, 14, 0.96);
+            border-top: 1px solid rgba(196, 139, 40, 0.25);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+          }
+
+          html[data-theme="dark"] .mobile-nav-tab {
+            color: #8E9F95;
+          }
+
+          html[data-theme="dark"] .mobile-nav-tab:hover {
+            color: #CAD6CF;
           }
 
           .mobile-bottom-nav-inner {
@@ -182,7 +195,7 @@ export function MobileBottomNav(): React.ReactElement {
           }
 
           html[data-theme="dark"] .mobile-nav-tab--active {
-            color: #34d399 !important;
+            color: #F3C55C !important;
           }
 
           .mobile-nav-active-dot {
@@ -191,6 +204,11 @@ export function MobileBottomNav(): React.ReactElement {
             border-radius: 50%;
             background-color: var(--brand-gold, #C48B28);
             margin-top: 2px;
+          }
+
+          html[data-theme="dark"] .mobile-nav-active-dot {
+            background-color: #F3C55C !important;
+            box-shadow: 0 0 6px rgba(243, 197, 92, 0.6);
           }
 
           .mobile-nav-icon {
@@ -235,7 +253,7 @@ export function MobileBottomNav(): React.ReactElement {
 
           /* Ensure pages don't get covered by the bottom bar */
           body {
-            padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
           }
         }
       `}</style>

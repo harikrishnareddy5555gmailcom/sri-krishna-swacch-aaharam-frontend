@@ -29,7 +29,8 @@ export function BrandLogo({
   inverted = false,
   variant = 'clean',
 }: BrandLogoProps): React.ReactElement {
-  const logoSrc = variant === 'full' ? '/logo-full.jpg' : '/logo-clean.jpg';
+  // Plain customer logo without phone number / address
+  const logoSrc = '/logo-clean.jpg';
 
   return (
     <div

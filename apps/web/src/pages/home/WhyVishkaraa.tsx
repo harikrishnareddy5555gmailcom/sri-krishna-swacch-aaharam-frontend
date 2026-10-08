@@ -217,6 +217,40 @@ export function WhyVishkaraa(): React.ReactElement {
       </div>
 
       <style>{`
+        [data-theme='dark'] #why-choose-us {
+          background-color: #07150E !important;
+        }
+        [data-theme='dark'] .why-pillar-card {
+          background: linear-gradient(180deg, #0D2218 0%, #07150E 100%) !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+        [data-theme='dark'] .why-pillar-card:hover {
+          border-color: #C48B28 !important;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+        }
+        [data-theme='dark'] .why-pillar-icon-box {
+          background: linear-gradient(135deg, #143525 0%, #0A1C14 100%) !important;
+          border-color: rgba(196, 139, 40, 0.4) !important;
+        }
+        [data-theme='dark'] .why-pillar-title {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .why-pillar-body {
+          color: #CAD6CF !important;
+        }
+        [data-theme='dark'] .why-stats-strip {
+          background: linear-gradient(180deg, #0D2218 0%, #07150E 100%) !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+        }
+        [data-theme='dark'] .why-stat-value {
+          color: #F3C55C !important;
+        }
+        [data-theme='dark'] .why-stat-label {
+          color: #CAD6CF !important;
+        }
+
         @media (max-width: 640px) {
           #why-choose-us {
             padding: 2.75rem 1rem !important;

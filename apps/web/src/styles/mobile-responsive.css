@@ -1,0 +1,261 @@
+/* =================================================================
+   Sri Krishna Swacch Aaharam — Mobile-First Responsive Stylesheet
+   Target: All pages, all screen sizes down to 320px
+   Strategy: CSS class overrides + compact spacing + 2-col grids
+   ================================================================= */
+
+/* ── 0. PREVENT IOS FONT ZOOM on inputs ─────────────────────────── */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="tel"], input[type="search"],
+input[type="date"], input[type="url"], select, textarea {
+  font-size: max(16px, 1rem);
+}
+
+/* ── 1. SECTION COMPACT ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .section { padding: 2rem 0.75rem !important; }
+  .section--sm { padding: 1.25rem 0.75rem !important; }
+  .section--lg { padding: 2.5rem 0.75rem !important; }
+  .section-header { margin-bottom: 1.25rem !important; }
+  .section-title { font-size: clamp(1.2rem, 4.5vw, 1.6rem) !important; }
+  .section-subtitle { font-size: 0.8rem !important; }
+}
+
+/* ── 2. HERO SECTION COMPACT ─────────────────────────────────────── */
+@media (max-width: 639px) {
+  .hero-section { padding: 1.25rem 0.75rem 2rem !important; }
+  .hero-grid { gap: 1rem !important; }
+  .hero-badge { font-size: 0.6rem !important; padding: 0.2rem 0.6rem !important; margin-bottom: 0.5rem !important; }
+}
+
+/* ── 3. ADMIN DASHBOARD CARDS — 2 column on mobile ──────────────── */
+@media (max-width: 639px) {
+  /* Override the inline minmax(220px,1fr) */
+  .admin-dashboard-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.625rem !important;
+  }
+  /* Compact admin nav card */
+  .admin-artisanal-card {
+    padding: 0.875rem 0.75rem !important;
+    border-radius: 14px !important;
+  }
+  .admin-artisanal-card h2 {
+    font-size: 0.85rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+  .admin-artisanal-card p {
+    font-size: 0.72rem !important;
+    line-height: 1.4 !important;
+  }
+  .admin-card-icon-wrap {
+    margin-bottom: 0.5rem !important;
+  }
+  /* Quick-actions bar wraps on mobile */
+  .admin-quick-actions-container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.4rem !important;
+  }
+  .admin-quick-action-btn {
+    font-size: 0.775rem !important;
+    padding: 0.4rem 0.8rem !important;
+    min-height: 38px !important;
+  }
+}
+
+/* ── 4. ADMIN PAGE SHELL PADDING ─────────────────────────────────── */
+@media (max-width: 768px) {
+  .admin-page { padding: 0.875rem 0.75rem 3rem !important; }
+}
+
+/* ── 5. PRODUCT / CATALOG GRID — 2 column ────────────────────────── */
+@media (max-width: 639px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.625rem !important;
+  }
+  /* Compact luxury cards */
+  .card-luxury {
+    border-radius: 10px !important;
+    overflow: hidden;
+  }
+  .card-luxury:hover {
+    transform: none !important;
+  }
+  /* Remove 3D hover on mobile */
+  .depth-card-3d:hover, .card-hover:hover {
+    transform: none !important;
+    box-shadow: inherit !important;
+  }
+  /* Category circles */
+  .category-circle-icon { width: 42px !important; height: 42px !important; font-size: 1.1rem !important; }
+  .category-circle-label { font-size: 0.58rem !important; }
+  /* Product card badges */
+  .badge-bestseller, .badge-discount-tag { font-size: 0.575rem !important; padding: 0.08rem 0.3rem !important; }
+  /* Add to cart button */
+  .btn-add-quick { font-size: 0.68rem !important; padding: 0.3rem 0.55rem !important; gap: 0.15rem !important; }
+}
+
+/* ── 6. ANNOUNCEMENT BAR COMPACT ────────────────────────────────── */
+@media (max-width: 639px) {
+  .announcement-bar {
+    font-size: 0.6rem !important;
+    padding: 0.3rem 0.5rem !important;
+    letter-spacing: 0.01em !important;
+  }
+}
+
+/* ── 7. TABLE HORIZONTAL SCROLL ─────────────────────────────────── */
+@media (max-width: 900px) {
+  .table-responsive { -webkit-overflow-scrolling: touch; }
+  /* Force table cells to not overflow */
+  .table-responsive table { min-width: 600px; }
+}
+
+/* ── 8. STICKY PDP BAR COMPACT ───────────────────────────────────── */
+@media (max-width: 639px) {
+  .sticky-pdp-bar { padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
+  .sticky-pdp-bar button, .sticky-pdp-bar a { font-size: 0.8rem !important; padding: 0.5rem 0.875rem !important; flex: 1 1 auto !important; text-align: center !important; justify-content: center !important; }
+}
+
+/* ── 9. FOOTER COMPACT ───────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .footer-premium { padding: 2rem 0.75rem 1.25rem !important; }
+  .footer-grid { gap: 1.5rem !important; }
+  .footer-bottom { font-size: 0.7rem !important; gap: 0.5rem !important; }
+  .footer-links { gap: 0.75rem !important; }
+}
+
+/* ── 10. SKELETON COMPACT ────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .empty-state { padding: 2.5rem 1rem !important; }
+  .empty-state__icon { width: 56px !important; height: 56px !important; font-size: 1.5rem !important; }
+  .empty-state__title { font-size: 1rem !important; }
+  .empty-state__desc { font-size: 0.8rem !important; }
+}
+
+/* ── 11. ALERT / MODAL PANEL bottom-sheet on mobile ─────────────── */
+@media (max-width: 479px) {
+  .modal-panel {
+    max-width: 100% !important;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0 !important;
+    align-self: flex-end !important;
+  }
+  .modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+}
+
+/* ── 12. NO HOVER ON TOUCH DEVICES ──────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  .admin-artisanal-card:hover, .card-luxury:hover, .card-hover:hover,
+  .depth-card-3d:hover, .btn-add-quick:hover, .category-circle:hover,
+  .artisanal-tile-icon:hover {
+    transform: none !important;
+    box-shadow: inherit !important;
+    border-color: inherit !important;
+  }
+}
+
+/* ── 13. BODY SCROLL FREEDOM ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  body { -webkit-overflow-scrolling: touch; }
+  html { -webkit-text-size-adjust: 100%; }
+}
+
+/* ── 14. VERY SMALL SCREENS (≤360px) ────────────────────────────── */
+@media (max-width: 360px) {
+  .container { padding-inline: 0.5rem !important; }
+  .products-grid { gap: 0.5rem !important; }
+  .admin-dashboard-cards-grid { gap: 0.5rem !important; }
+  .admin-artisanal-card { padding: 0.7rem !important; }
+  .admin-artisanal-card h2 { font-size: 0.8rem !important; }
+  .admin-artisanal-card p { font-size: 0.68rem !important; }
+  .btn-add-quick { font-size: 0.62rem !important; padding: 0.25rem 0.45rem !important; }
+}
+
+/* ── 15. STATS GRID 2-COLUMN ON MOBILE ──────────────────────────── */
+@media (max-width: 639px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 0.625rem !important; }
+}
+
+/* ── 16. FINANCE PAGE - tab bar scrollable ───────────────────────── */
+@media (max-width: 768px) {
+  /* Finance / admin tabs — horizontal scroll strip */
+  .finance-tabs-row, .admin-tab-row {
+    display: flex !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 0.375rem !important;
+    padding-bottom: 2px !important;
+  }
+  .finance-tabs-row::-webkit-scrollbar,
+  .admin-tab-row::-webkit-scrollbar { display: none !important; }
+
+  .finance-tab-btn, .admin-tab-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    padding: 0.35rem 0.7rem !important;
+  }
+
+  /* Metric cards grid: 2 columns */
+  .finance-metrics-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.625rem !important;
+  }
+}
+
+/* ── 17. ADMIN RETURN / BACK BREADCRUMB LINK ─────────────────────── */
+.admin-back-link,
+.admin-return-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  color: var(--brand-forest, #073327) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  padding: 0.25rem 0.5rem !important;
+  margin-left: -0.5rem !important;
+  border-radius: 6px !important;
+  transition: all 0.15s ease !important;
+}
+.admin-back-link:hover,
+.admin-return-link:hover {
+  background-color: rgba(196, 139, 40, 0.08) !important;
+  color: #C48B28 !important;
+}
+
+/* ── 18. CA EXECUTIVE & FINANCE VISUALS RESPONSIVE ───────────────── */
+.ca-visuals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 100%;
+}
+.ca-waterfall-wrapper {
+  grid-column: span 2;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 1024px) {
+  .ca-waterfall-wrapper {
+    grid-column: span 1 !important;
+  }
+  .ca-visuals-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+}
+@media (max-width: 640px) {
+  .waterfall-desc-text {
+    display: none !important;
+  }
+}

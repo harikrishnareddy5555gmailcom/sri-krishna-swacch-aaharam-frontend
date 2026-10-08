@@ -191,7 +191,6 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
           padding: '0 1rem',
           gap: 'clamp(0.5rem, 1.2vw, 1.25rem)',
           width: '100%',
-          maxWidth: '100vw',
           boxSizing: 'border-box',
           position: 'relative',
         }}

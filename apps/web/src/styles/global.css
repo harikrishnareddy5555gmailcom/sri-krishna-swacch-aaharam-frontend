@@ -16,6 +16,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 @import './theme.css';
 @import './premium-ui.css';
+@import './mobile-responsive.css';
 
 /* ─── 2. Design Tokens ───────────────────────────────────────────────────── */
 :root {
@@ -193,7 +194,40 @@ html {
   color-scheme: light;
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* ─── Premium Adaptive Scrollbar (Small & subtle by default, viewable when scrolling/hovering) ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(7, 51, 39, 0.25);
+  border-radius: 9999px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+::-webkit-scrollbar-thumb:hover,
+*:hover::-webkit-scrollbar-thumb {
+  background: rgba(196, 139, 40, 0.75);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(7, 51, 39, 0.25) transparent;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+html[data-theme="dark"] *:hover::-webkit-scrollbar-thumb {
+  background: rgba(229, 172, 53, 0.8);
+}
+html[data-theme="dark"] * {
+  scrollbar-color: rgba(229, 172, 53, 0.35) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -221,6 +255,7 @@ body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
 }
 
@@ -230,7 +265,6 @@ body {
   flex-direction: column;
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
 }
 
 main, section, article, header, footer {

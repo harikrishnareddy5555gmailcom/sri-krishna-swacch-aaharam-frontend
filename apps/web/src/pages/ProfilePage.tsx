@@ -1007,6 +1007,47 @@ export default function ProfilePage(): React.ReactElement {
         </Modal>
       </div>
     </main>
+
+    <style>{`
+      [data-theme='dark'] #profile-page,
+      [data-theme='dark'] #profile-page-wrapper {
+        background-color: var(--color-bg, #07150E) !important;
+      }
+
+      [data-theme='dark'] #profile-page h1,
+      [data-theme='dark'] #profile-page h2,
+      [data-theme='dark'] #profile-page h3 {
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #profile-page p {
+        color: #A3B899 !important;
+      }
+
+      [data-theme='dark'] #profile-page > div > div,
+      [data-theme='dark'] #profile-page section {
+        background: #0D2218 !important;
+        border-color: #1B3C2D !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+      }
+
+      [data-theme='dark'] #profile-page label {
+        color: #CAD6CF !important;
+      }
+
+      [data-theme='dark'] #profile-page input {
+        background-color: #0A1C14 !important;
+        border-color: #204735 !important;
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #profile-page button:not([type="submit"]):not([style*="linear-gradient"]):not([style*="#dc2626"]) {
+        background-color: #0A1C14 !important;
+        border-color: #1B3C2D !important;
+        color: #FAF6ED !important;
+      }
+    `}</style>
+
     <Footer />
   </div>
   );

@@ -20,8 +20,6 @@ export function HeroBanner({ hero }: HeroBannerProps): React.ReactElement {
         overflow: 'hidden',
         width: '100%',
         boxSizing: 'border-box',
-        background: 'linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%)',
-        borderBottom: '1.5px solid #E8DFD1',
       }}
     >
       <div
@@ -352,15 +350,21 @@ export function HeroBanner({ hero }: HeroBannerProps): React.ReactElement {
       </div>
 
       <style>{`
-        /* Dark Theme Support */
-        [data-theme='dark'] .hero-section {
-          background: #0E1411 !important;
-          border-bottom-color: #24302A !important;
+        .hero-section {
+          background: linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%);
+          border-bottom: 1.5px solid #E8DFD1;
         }
-        [data-theme='dark'] .hero-rounded-card {
-          background-color: #151D18 !important;
-          border-color: #2D3D34 !important;
-          box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4) !important;
+        /* Dark Theme Support */
+        [data-theme='dark'] .hero-section,
+        html[data-theme='dark'] .hero-section {
+          background: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .hero-rounded-card,
+        html[data-theme='dark'] .hero-rounded-card {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55) !important;
         }
         [data-theme='dark'] .hero-gradient-scrim {
           background: linear-gradient(to right, 

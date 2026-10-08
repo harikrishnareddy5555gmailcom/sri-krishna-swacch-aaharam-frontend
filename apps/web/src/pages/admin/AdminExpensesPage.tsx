@@ -10,6 +10,7 @@ import {
   type ExpenseDto,
 } from '@vishkaraa/types';
 import { ArtisanalFoliageCorner } from '../../components/ArtisanalIcons.js';
+import { useTheme } from '../../context/ThemeContext.js';
 import {
   CaMetricCard,
   CaExpenseCategoryDistribution,
@@ -94,7 +95,38 @@ const CATEGORY_OPTIONS = [
   'OTHER',
 ];
 
+export function getFriendlyCategoryName(cat: string): string {
+  switch (cat) {
+    case 'RAW_MATERIALS':
+      return '🌰 Seeds & Nuts (Groundnut, Sesame, Coconut)';
+    case 'PACKAGING':
+      return '📦 Bottles, Tins & Packaging';
+    case 'UTILITIES':
+      return '⚡ Power, Water & Fuel Bills';
+    case 'LOGISTICS':
+      return '🚚 Delivery, Courier & Transport';
+    case 'MAINTENANCE':
+      return '🛠️ Wooden Chekku & Mill Repairs';
+    case 'OFFICE_SUPPLIES':
+      return '📝 Bills, Registers & Supplies';
+    case 'MARKETING':
+      return '📢 Pamphlets, Boards & Ads';
+    case 'SOFTWARE':
+      return '💻 Computers & Tech';
+    case 'PROFESSIONAL_SERVICES':
+      return '⚖️ CA, Audit & Legal Fees';
+    case 'TRAVEL':
+      return '🛵 Travel & Local Transport';
+    case 'OTHER':
+      return '🏷️ Other / Miscellaneous Kharchu';
+    default:
+      return cat ? cat.replace(/_/g, ' ') : 'General Expense';
+  }
+}
+
 export default function AdminExpensesPage(): React.ReactElement {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const { can, isFeatureEnabled } = usePermissions();
   const hasViewPermission = can(Permissions.EXPENSES_VIEW);
   const hasCreatePermission = can(Permissions.EXPENSES_CREATE);
@@ -468,7 +500,7 @@ export default function AdminExpensesPage(): React.ReactElement {
   }
 
   return (
-    <div style={{ padding: '2rem 1.5rem', maxWidth: '1280px', margin: '0 auto', fontFamily: 'inherit', color: '#1B2A20' }}>
+    <div style={{ padding: '2rem 1.5rem', maxWidth: '1280px', margin: '0 auto', fontFamily: 'inherit', color: isDark ? '#FAF6ED' : '#1B2A20' }}>
       {/* Top Navigation Back link */}
       <div style={{ marginBottom: '1rem' }}>
         <Link
@@ -479,7 +511,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.4rem',
-            color: '#073327',
+            color: isDark ? '#44DB93' : '#073327',
             textDecoration: 'none',
             fontWeight: 600,
             fontSize: '0.875rem',
@@ -494,12 +526,12 @@ export default function AdminExpensesPage(): React.ReactElement {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#073327', margin: 0, letterSpacing: '-0.01em' }}>Expense Operations</h1>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, padding: '0.2rem 0.6rem', borderRadius: '9999px', background: '#F5EFE6', color: '#7D5508', border: '1px solid #E8DFD1' }}>
+            <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327', margin: 0, letterSpacing: '-0.01em' }}>Expense Operations</h1>
+            <span style={{ fontSize: '0.75rem', fontWeight: 600, padding: '0.2rem 0.6rem', borderRadius: '9999px', background: isDark ? '#132D21' : '#F5EFE6', color: isDark ? '#F3C55C' : '#7D5508', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
               Financial Ledger
             </span>
           </div>
-          <p style={{ color: '#6B7260', margin: '0.35rem 0 0 0', fontSize: '0.9rem' }}>
+          <p style={{ color: isDark ? '#CAD6CF' : '#6B7260', margin: '0.35rem 0 0 0', fontSize: '0.9rem' }}>
             Lifecycle management, multi-stage approvals, receipt attachments, and double-entry ledger posting.
           </p>
         </div>
@@ -583,23 +615,23 @@ export default function AdminExpensesPage(): React.ReactElement {
               }}
             >
               <CaMetricCard
-                title="Total Recorded"
+                title="Total Shop Expenses"
                 amountPaise={totalAmountPaise}
                 variant="neutral"
                 iconType="ledger"
                 badgeText={`${expenses.length} Records`}
-                formula="Current filtered voucher volume"
-                subtitle="Total operational expenditures in current query"
+                formula="All bills recorded"
+                subtitle="Combined total of all shop bills & outgoings"
               />
 
               <CaMetricCard
-                title="Needs Approval"
+                title="Waiting for Approval"
                 amountPaise={submittedPaise}
                 variant="amber"
                 iconType="pouch"
                 badgeText={`${submittedExpenses.length} Pending`}
-                formula="Stage: SUBMITTED"
-                subtitle="Click to view vouchers awaiting sign-off"
+                formula="Bills awaiting sign-off"
+                subtitle="Click to view bills waiting for owner/manager OK"
                 onClick={() => {
                   setStatusFilter(ExpenseStatus.SUBMITTED);
                   setPage(1);
@@ -607,13 +639,13 @@ export default function AdminExpensesPage(): React.ReactElement {
               />
 
               <CaMetricCard
-                title="Approved (Ready to Post)"
+                title="Approved by Manager"
                 amountPaise={approvedPaise}
                 variant="gold"
                 iconType="finance"
                 badgeText={`${approvedExpenses.length} Ready`}
-                formula="Stage: APPROVED"
-                subtitle="Click to post directly to General Ledger"
+                formula="Approved bills"
+                subtitle="Click to confirm & post to shop ledger"
                 onClick={() => {
                   setStatusFilter(ExpenseStatus.APPROVED);
                   setPage(1);
@@ -621,13 +653,13 @@ export default function AdminExpensesPage(): React.ReactElement {
               />
 
               <CaMetricCard
-                title="Posted to Ledger"
+                title="Confirmed in Accounts"
                 amountPaise={postedPaise}
                 variant="green"
                 iconType="shield"
-                badgeText={`${postedExpenses.length} Posted`}
-                formula="Stage: POSTED"
-                subtitle="Double-entry journal posted & balanced"
+                badgeText={`${postedExpenses.length} Saved`}
+                formula="Completed & saved"
+                subtitle="Safely recorded into permanent store accounts"
                 onClick={() => {
                   setStatusFilter(ExpenseStatus.POSTED);
                   setPage(1);
@@ -636,13 +668,13 @@ export default function AdminExpensesPage(): React.ReactElement {
 
               {rejectedPaise > 0 && (
                 <CaMetricCard
-                  title="Rejected / Cancelled"
+                  title="Cancelled / Rejected"
                   amountPaise={rejectedPaise}
                   variant="coral"
                   iconType="truck"
-                  badgeText={`${rejectedExpenses.length} Disallowed`}
-                  formula="Rejected by approver or cancelled"
-                  subtitle="Excluded from general ledger liabilities"
+                  badgeText={`${rejectedExpenses.length} Cancelled`}
+                  formula="Declined or voided"
+                  subtitle="Excluded from shop expenses"
                 />
               )}
             </div>
@@ -656,16 +688,16 @@ export default function AdminExpensesPage(): React.ReactElement {
 
       {/* Filter Toolbar */}
       <div style={{
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-        border: '1px solid #E8DFD1',
+        background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+        border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
         borderRadius: '1rem',
         padding: '1.25rem',
         marginBottom: '1.75rem',
-        boxShadow: '0 4px 20px -2px rgba(7, 51, 39, 0.04)',
+        boxShadow: isDark ? '0 4px 20px -2px rgba(0, 0, 0, 0.45)' : '0 4px 20px -2px rgba(7, 51, 39, 0.04)',
       }}>
         {/* Quick Filter Workflow Pills */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem', paddingBottom: '0.85rem', borderBottom: '1px solid #E8DFD1' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5C5549', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem', paddingBottom: '0.85rem', borderBottom: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
+          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: isDark ? '#CAD6CF' : '#5C5549', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Quick Filters:
           </span>
 
@@ -678,9 +710,9 @@ export default function AdminExpensesPage(): React.ReactElement {
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
-              border: '1px solid #E8DFD1',
-              backgroundColor: statusFilter === '' ? '#073327' : '#FFFFFF',
-              color: statusFilter === '' ? '#FFFFFF' : '#1B2A20',
+              border: isDark ? (statusFilter === '' ? '1.5px solid #E5AC35' : '1px solid #1B3C2D') : '1px solid #E8DFD1',
+              backgroundColor: statusFilter === '' ? (isDark ? '#12492D' : '#073327') : (isDark ? '#0A1C14' : '#FFFFFF'),
+              color: statusFilter === '' ? '#FFFFFF' : (isDark ? '#CAD6CF' : '#1B2A20'),
             }}
           >
             All Statuses
@@ -695,9 +727,9 @@ export default function AdminExpensesPage(): React.ReactElement {
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
-              border: '1px solid #F0DAA4',
-              backgroundColor: statusFilter === ExpenseStatus.SUBMITTED ? '#7D5508' : '#FDF7E7',
-              color: statusFilter === ExpenseStatus.SUBMITTED ? '#FFFFFF' : '#7D5508',
+              border: isDark ? '1px solid #634311' : '1px solid #F0DAA4',
+              backgroundColor: statusFilter === ExpenseStatus.SUBMITTED ? (isDark ? '#9B6B10' : '#7D5508') : (isDark ? '#2E2008' : '#FDF7E7'),
+              color: statusFilter === ExpenseStatus.SUBMITTED ? '#FFFFFF' : (isDark ? '#FDE68A' : '#7D5508'),
             }}
           >
             ⏳ Needs Approval
@@ -712,9 +744,9 @@ export default function AdminExpensesPage(): React.ReactElement {
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
-              border: '1px solid #BFD9EA',
-              backgroundColor: statusFilter === ExpenseStatus.APPROVED ? '#1A4B6E' : '#EDF4F8',
-              color: statusFilter === ExpenseStatus.APPROVED ? '#FFFFFF' : '#1A4B6E',
+              border: isDark ? '1px solid #1E40AF' : '1px solid #BFD9EA',
+              backgroundColor: statusFilter === ExpenseStatus.APPROVED ? (isDark ? '#1E3A8A' : '#1A4B6E') : (isDark ? '#0F172A' : '#EDF4F8'),
+              color: statusFilter === ExpenseStatus.APPROVED ? '#FFFFFF' : (isDark ? '#93C5FD' : '#1A4B6E'),
             }}
           >
             ✓ Approved (Ready to Post)
@@ -729,9 +761,9 @@ export default function AdminExpensesPage(): React.ReactElement {
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
-              border: '1px solid #B8DEC8',
-              backgroundColor: statusFilter === ExpenseStatus.POSTED ? '#0F5132' : '#EBF5EE',
-              color: statusFilter === ExpenseStatus.POSTED ? '#FFFFFF' : '#0F5132',
+              border: isDark ? '1px solid #047857' : '1px solid #B8DEC8',
+              backgroundColor: statusFilter === ExpenseStatus.POSTED ? (isDark ? '#065F46' : '#0F5132') : (isDark ? '#064E3B' : '#EBF5EE'),
+              color: statusFilter === ExpenseStatus.POSTED ? '#FFFFFF' : (isDark ? '#6EE7B7' : '#0F5132'),
             }}
           >
             🏛️ Posted to Ledger
@@ -746,9 +778,9 @@ export default function AdminExpensesPage(): React.ReactElement {
               fontSize: '0.75rem',
               fontWeight: 600,
               cursor: 'pointer',
-              border: '1px solid #E5C378',
-              backgroundColor: minRupeesFilter === '5000' ? '#9B6B10' : '#FBF5E8',
-              color: minRupeesFilter === '5000' ? '#FFFFFF' : '#9B6B10',
+              border: isDark ? '1px solid #78350F' : '1px solid #E5C378',
+              backgroundColor: minRupeesFilter === '5000' ? (isDark ? '#B45309' : '#9B6B10') : (isDark ? '#2A1F0D' : '#FBF5E8'),
+              color: minRupeesFilter === '5000' ? '#FFFFFF' : (isDark ? '#FCD34D' : '#9B6B10'),
             }}
           >
             💰 High Value (≥ ₹5,000)
@@ -764,9 +796,9 @@ export default function AdminExpensesPage(): React.ReactElement {
                 fontSize: '0.75rem',
                 fontWeight: 600,
                 cursor: 'pointer',
-                border: '1px solid #E8DFD1',
-                backgroundColor: '#FAF7F0',
-                color: '#8A2525',
+                border: isDark ? '1px solid #6E2222' : '1px solid #E8DFD1',
+                backgroundColor: isDark ? '#241414' : '#FAF7F0',
+                color: isDark ? '#F87171' : '#8A2525',
                 marginLeft: 'auto',
               }}
             >
@@ -784,10 +816,10 @@ export default function AdminExpensesPage(): React.ReactElement {
             onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
             style={{
               padding: '0.55rem 0.85rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              backgroundColor: '#FFFFFF',
-              color: '#1B2A20',
+              backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
+              color: isDark ? '#FAF6ED' : '#1B2A20',
               flex: '1 1 240px',
               minWidth: '220px',
               fontSize: '0.875rem',
@@ -800,10 +832,10 @@ export default function AdminExpensesPage(): React.ReactElement {
             onChange={(e) => { setStatusFilter(e.target.value as ExpenseStatus | ''); setPage(1); }}
             style={{
               padding: '0.55rem 0.85rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              backgroundColor: '#FFFFFF',
-              color: '#1B2A20',
+              backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
+              color: isDark ? '#FAF6ED' : '#1B2A20',
               fontSize: '0.875rem',
               outline: 'none',
             }}
@@ -823,17 +855,17 @@ export default function AdminExpensesPage(): React.ReactElement {
             onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
             style={{
               padding: '0.55rem 0.85rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              backgroundColor: '#FFFFFF',
-              color: '#1B2A20',
+              backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
+              color: isDark ? '#FAF6ED' : '#1B2A20',
               fontSize: '0.875rem',
               outline: 'none',
             }}
           >
             <option value="">All Categories</option>
             {CATEGORY_OPTIONS.map((c) => (
-              <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
+              <option key={c} value={c}>{getFriendlyCategoryName(c)}</option>
             ))}
           </select>
 
@@ -842,10 +874,10 @@ export default function AdminExpensesPage(): React.ReactElement {
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             style={{
               padding: '0.55rem 0.85rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              backgroundColor: showAdvancedFilters ? '#F5EFE6' : '#FFFFFF',
-              color: '#073327',
+              backgroundColor: showAdvancedFilters ? (isDark ? '#132D21' : '#F5EFE6') : (isDark ? '#0A1C14' : '#FFFFFF'),
+              color: isDark ? '#FAF6ED' : '#073327',
               cursor: 'pointer',
               fontSize: '0.875rem',
               fontWeight: 500,
@@ -876,57 +908,57 @@ export default function AdminExpensesPage(): React.ReactElement {
 
         {/* Extended Date & Range Filters */}
         {showAdvancedFilters && (
-          <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #E8DFD1', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#6B7260', fontWeight: 600 }}>Vendor Contains</label>
+              <label style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600 }}>Vendor Contains</label>
               <input
                 type="text"
                 placeholder="e.g. BlueDart"
                 value={vendorFilter}
                 onChange={(e) => { setVendorFilter(e.target.value); setPage(1); }}
-                style={{ padding: '0.45rem 0.7rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                style={{ padding: '0.45rem 0.7rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#6B7260', fontWeight: 600 }}>Incurred From</label>
+              <label style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600 }}>Incurred From</label>
               <input
                 type="date"
                 data-testid="filter-start-date"
                 value={startDateFilter}
                 onChange={(e) => { setStartDateFilter(e.target.value); setPage(1); }}
-                style={{ padding: '0.45rem 0.7rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                style={{ padding: '0.45rem 0.7rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#6B7260', fontWeight: 600 }}>Incurred To</label>
+              <label style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600 }}>Incurred To</label>
               <input
                 type="date"
                 data-testid="filter-end-date"
                 value={endDateFilter}
                 onChange={(e) => { setEndDateFilter(e.target.value); setPage(1); }}
-                style={{ padding: '0.45rem 0.7rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                style={{ padding: '0.45rem 0.7rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.875rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#6B7260', fontWeight: 600 }}>Min ₹</label>
+              <label style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600 }}>Min ₹</label>
               <input
                 type="number"
                 placeholder="0"
                 min="0"
                 value={minRupeesFilter}
                 onChange={(e) => { setMinRupeesFilter(e.target.value); setPage(1); }}
-                style={{ padding: '0.45rem 0.7rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', width: '100px', fontSize: '0.875rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                style={{ padding: '0.45rem 0.7rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', width: '100px', fontSize: '0.875rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
               />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <label style={{ fontSize: '0.75rem', color: '#6B7260', fontWeight: 600 }}>Max ₹</label>
+              <label style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600 }}>Max ₹</label>
               <input
                 type="number"
                 placeholder="50000"
                 min="0"
                 value={maxRupeesFilter}
                 onChange={(e) => { setMaxRupeesFilter(e.target.value); setPage(1); }}
-                style={{ padding: '0.45rem 0.7rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', width: '100px', fontSize: '0.875rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                style={{ padding: '0.45rem 0.7rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', width: '100px', fontSize: '0.875rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
               />
             </div>
           </div>
@@ -935,17 +967,17 @@ export default function AdminExpensesPage(): React.ReactElement {
 
       {/* Expenses Table */}
       <div style={{
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-        border: '1px solid #E8DFD1',
+        background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+        border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
         borderRadius: '1rem',
         overflow: 'hidden',
-        boxShadow: '0 4px 24px -2px rgba(7, 51, 39, 0.05)',
+        boxShadow: isDark ? '0 4px 24px -2px rgba(0, 0, 0, 0.4)' : '0 4px 24px -2px rgba(7, 51, 39, 0.05)',
         position: 'relative',
       }}>
         <ArtisanalFoliageCorner size={28} opacity={0.2} />
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-            <thead style={{ backgroundColor: '#F5EFE6', borderBottom: '1px solid #E8DFD1', color: '#4E584E', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.04em' }}>
+            <thead style={{ backgroundColor: isDark ? '#132D21' : '#F5EFE6', borderBottom: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', color: isDark ? '#CAD6CF' : '#4E584E', textTransform: 'uppercase', fontSize: '0.75rem', letterSpacing: '0.04em' }}>
               <tr>
                 <th style={{ padding: '0.9rem 1rem', fontWeight: 600 }}>Expense #</th>
                 <th style={{ padding: '0.9rem 1rem', fontWeight: 600 }}>Date</th>
@@ -960,13 +992,13 @@ export default function AdminExpensesPage(): React.ReactElement {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: '#6B7260' }}>
+                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: isDark ? '#CAD6CF' : '#6B7260' }}>
                     Loading operational expenses...
                   </td>
                 </tr>
               ) : expenses.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: '#6B7260' }}>
+                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: isDark ? '#CAD6CF' : '#6B7260' }}>
                     No matching expenses found.
                   </td>
                 </tr>
@@ -977,21 +1009,21 @@ export default function AdminExpensesPage(): React.ReactElement {
                     <tr
                       key={exp.id}
                       data-testid={`expense-row-${exp.id}`}
-                      style={{ borderBottom: '1px solid #F0E8DC', cursor: 'pointer', transition: 'background-color 0.15s ease' }}
+                      style={{ borderBottom: isDark ? '1px solid #163628' : '1px solid #F0E8DC', cursor: 'pointer', transition: 'background-color 0.15s ease' }}
                       onClick={() => { void openDetail(exp); }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#FAF7F0'; }}
+                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = isDark ? '#132D21' : '#FAF7F0'; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                     >
-                      <td style={{ padding: '0.9rem 1rem', fontWeight: 600, color: '#073327' }}>
+                      <td style={{ padding: '0.9rem 1rem', fontWeight: 600, color: isDark ? '#FAF6ED' : '#073327' }}>
                         {exp.expenseNumber}
                       </td>
-                      <td style={{ padding: '0.9rem 1rem', color: '#6B7260' }}>{formatDate(exp.expenseDate)}</td>
-                      <td style={{ padding: '0.9rem 1rem', color: '#1B2A20', fontWeight: 500 }}>{exp.vendor}</td>
-                      <td style={{ padding: '0.9rem 1rem', color: '#6B7260' }}>{exp.category}</td>
-                      <td style={{ padding: '0.9rem 1rem', fontWeight: 600, color: '#073327' }}>
+                      <td style={{ padding: '0.9rem 1rem', color: isDark ? '#CAD6CF' : '#6B7260' }}>{formatDate(exp.expenseDate)}</td>
+                      <td style={{ padding: '0.9rem 1rem', color: isDark ? '#FAF6ED' : '#1B2A20', fontWeight: 500 }}>{exp.vendor}</td>
+                      <td style={{ padding: '0.9rem 1rem', color: isDark ? '#CAD6CF' : '#6B7260' }}>{getFriendlyCategoryName(exp.category)}</td>
+                      <td style={{ padding: '0.9rem 1rem', fontWeight: 600, color: isDark ? '#FAF6ED' : '#073327' }}>
                         {formatCurrency(exp.amountPaise, exp.currency)}
                       </td>
-                      <td style={{ padding: '0.9rem 1rem', color: '#6B7260', fontSize: '0.8rem' }}>
+                      <td style={{ padding: '0.9rem 1rem', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.8rem' }}>
                         {exp.isPaid ? 'Cash & Bank' : 'On Credit (A/P)'}
                       </td>
                       <td style={{ padding: '0.9rem 1rem' }}>
@@ -1019,9 +1051,9 @@ export default function AdminExpensesPage(): React.ReactElement {
                           style={{
                             padding: '0.35rem 0.7rem',
                             fontSize: '0.75rem',
-                            backgroundColor: '#FFFFFF',
-                            color: '#073327',
-                            border: '1px solid #D8CFC4',
+                            backgroundColor: isDark ? '#132D21' : '#FFFFFF',
+                            color: isDark ? '#FAF6ED' : '#073327',
+                            border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4',
                             borderRadius: '0.375rem',
                             cursor: 'pointer',
                             marginRight: '0.4rem',
@@ -1130,7 +1162,7 @@ export default function AdminExpensesPage(): React.ReactElement {
       </div>
 
       {/* Pagination Footer */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem', color: '#6B7260', fontSize: '0.875rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
         <span>Showing {expenses.length} of {total} expenses (Page {page} of {Math.ceil(total / limit) || 1})</span>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           <button
@@ -1138,10 +1170,10 @@ export default function AdminExpensesPage(): React.ReactElement {
             onClick={() => setPage((p) => p - 1)}
             style={{
               padding: '0.45rem 0.9rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              background: '#FFFFFF',
-              color: '#073327',
+              background: isDark ? '#132D21' : '#FFFFFF',
+              color: isDark ? '#FAF6ED' : '#073327',
               cursor: page <= 1 ? 'not-allowed' : 'pointer',
               opacity: page <= 1 ? 0.5 : 1,
               fontWeight: 500,
@@ -1154,10 +1186,10 @@ export default function AdminExpensesPage(): React.ReactElement {
             onClick={() => setPage((p) => p + 1)}
             style={{
               padding: '0.45rem 0.9rem',
-              border: '1px solid #D8CFC4',
+              border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4',
               borderRadius: '0.5rem',
-              background: '#FFFFFF',
-              color: '#073327',
+              background: isDark ? '#132D21' : '#FFFFFF',
+              color: isDark ? '#FAF6ED' : '#073327',
               cursor: page * limit >= total ? 'not-allowed' : 'pointer',
               opacity: page * limit >= total ? 0.5 : 1,
               fontWeight: 500,
@@ -1178,7 +1210,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.45)',
+            backgroundColor: isDark ? 'rgba(3, 10, 7, 0.75)' : 'rgba(7, 51, 39, 0.45)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1189,24 +1221,24 @@ export default function AdminExpensesPage(): React.ReactElement {
         >
           <div
             style={{
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-              border: '1px solid #E8DFD1',
+              background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+              border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
               borderRadius: '1.25rem',
               width: '760px',
               maxWidth: '94%',
               maxHeight: '90vh',
               overflowY: 'auto',
               padding: '2rem',
-              boxShadow: '0 24px 48px -8px rgba(7, 51, 39, 0.2)',
+              boxShadow: isDark ? '0 24px 48px -8px rgba(0, 0, 0, 0.7)' : '0 24px 48px -8px rgba(7, 51, 39, 0.2)',
               position: 'relative',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <ArtisanalFoliageCorner size={32} opacity={0.25} />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #E8DFD1', paddingBottom: '1.25rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', paddingBottom: '1.25rem', marginBottom: '1.5rem' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#073327' }}>
+                  <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327' }}>
                     {selectedExpense.expenseNumber}
                   </h2>
                   <span
@@ -1221,13 +1253,13 @@ export default function AdminExpensesPage(): React.ReactElement {
                     {selectedExpense.status}
                   </span>
                 </div>
-                <p style={{ margin: '0.35rem 0 0 0', color: '#6B7260', fontSize: '0.875rem' }}>
-                  Incurred on {formatDate(selectedExpense.expenseDate)} by <strong style={{ color: '#1B2A20' }}>{selectedExpense.vendor}</strong>
+                <p style={{ margin: '0.35rem 0 0 0', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
+                  Incurred on {formatDate(selectedExpense.expenseDate)} by <strong style={{ color: isDark ? '#FAF6ED' : '#1B2A20' }}>{selectedExpense.vendor}</strong>
                 </p>
               </div>
               <button
                 onClick={() => setSelectedExpense(null)}
-                style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: '#6B7260', padding: '0.25rem' }}
+                style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', color: isDark ? '#CAD6CF' : '#6B7260', padding: '0.25rem' }}
               >
                 ×
               </button>
@@ -1235,28 +1267,28 @@ export default function AdminExpensesPage(): React.ReactElement {
 
             {/* Financial Overview Cards */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ backgroundColor: '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #E8DFD1' }}>
-                <span style={{ fontSize: '0.75rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Amount Incurred</span>
-                <div style={{ fontSize: '1.4rem', fontWeight: 700, color: '#073327', marginTop: '0.35rem' }}>
+              <div style={{ backgroundColor: isDark ? '#132D21' : '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
+                <span style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Amount Incurred</span>
+                <div style={{ fontSize: '1.4rem', fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327', marginTop: '0.35rem' }}>
                   {formatCurrency(selectedExpense.amountPaise, selectedExpense.currency)}
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #E8DFD1' }}>
-                <span style={{ fontSize: '0.75rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Payment Method</span>
-                <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#1B2A20', marginTop: '0.35rem' }}>
+              <div style={{ backgroundColor: isDark ? '#132D21' : '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
+                <span style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Payment Method</span>
+                <div style={{ fontSize: '0.95rem', fontWeight: 600, color: isDark ? '#FAF6ED' : '#1B2A20', marginTop: '0.35rem' }}>
                   {selectedExpense.isPaid ? 'Immediate Settlement (Cash & Bank)' : 'Accounts Payable (Credit)'}
                 </div>
                 {selectedExpense.paymentMethod && (
-                  <div style={{ fontSize: '0.8rem', color: '#6B7260', marginTop: '0.25rem' }}>
+                  <div style={{ fontSize: '0.8rem', color: isDark ? '#CAD6CF' : '#6B7260', marginTop: '0.25rem' }}>
                     via {selectedExpense.paymentMethod} {selectedExpense.paymentReference ? `(Ref: ${selectedExpense.paymentReference})` : ''}
                   </div>
                 )}
               </div>
 
-              <div style={{ backgroundColor: '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #E8DFD1' }}>
-                <span style={{ fontSize: '0.75rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Debit Account</span>
-                <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#073327', marginTop: '0.35rem' }}>
+              <div style={{ backgroundColor: isDark ? '#132D21' : '#FAF7F0', padding: '1rem', borderRadius: '0.75rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
+                <span style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Debit Account</span>
+                <div style={{ fontSize: '0.875rem', fontWeight: 600, color: isDark ? '#FAF6ED' : '#073327', marginTop: '0.35rem' }}>
                   {expenseAccounts.find((a) => a.id === selectedExpense.expenseAccountId)?.name ?? '5000 - Operating Expenses'}
                 </div>
               </div>
@@ -1264,14 +1296,14 @@ export default function AdminExpensesPage(): React.ReactElement {
 
             {/* Description & Notes */}
             <div style={{ marginBottom: '1.5rem' }}>
-              <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Description</h4>
-              <p style={{ margin: 0, padding: '0.85rem', backgroundColor: '#FFFFFF', borderRadius: '0.5rem', border: '1px solid #E8DFD1', fontSize: '0.875rem', color: '#1B2A20', lineHeight: 1.5 }}>
+              <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Description</h4>
+              <p style={{ margin: 0, padding: '0.85rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', borderRadius: '0.5rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', fontSize: '0.875rem', color: isDark ? '#FAF6ED' : '#1B2A20', lineHeight: 1.5 }}>
                 {selectedExpense.description}
               </p>
               {selectedExpense.notes && (
                 <div style={{ marginTop: '0.75rem' }}>
-                  <span style={{ fontSize: '0.75rem', color: '#A6701E', fontWeight: 600 }}>INTERNAL NOTES:</span>
-                  <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.85rem', color: '#4E584E', fontStyle: 'italic' }}>
+                  <span style={{ fontSize: '0.75rem', color: isDark ? '#F3C55C' : '#A6701E', fontWeight: 600 }}>INTERNAL NOTES:</span>
+                  <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.85rem', color: isDark ? '#CAD6CF' : '#4E584E', fontStyle: 'italic' }}>
                     {selectedExpense.notes}
                   </p>
                 </div>
@@ -1279,36 +1311,36 @@ export default function AdminExpensesPage(): React.ReactElement {
             </div>
 
             {/* Audit & Lifecycle Timeline */}
-            <div style={{ marginBottom: '1.5rem', backgroundColor: '#FAF7F0', border: '1px solid #E8DFD1', padding: '1rem 1.25rem', borderRadius: '0.75rem' }}>
-              <h4 style={{ margin: '0 0 0.75rem 0', fontSize: '0.8rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Audit & Lifecycle Timeline</h4>
-              <div style={{ fontSize: '0.825rem', color: '#4E584E', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <div>• Created in <strong style={{ color: '#073327' }}>DRAFT</strong> on {formatDateTime(selectedExpense.createdAt)}</div>
+            <div style={{ marginBottom: '1.5rem', backgroundColor: isDark ? '#132D21' : '#FAF7F0', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', padding: '1rem 1.25rem', borderRadius: '0.75rem' }}>
+              <h4 style={{ margin: '0 0 0.75rem 0', fontSize: '0.8rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>Audit & Lifecycle Timeline</h4>
+              <div style={{ fontSize: '0.825rem', color: isDark ? '#CAD6CF' : '#4E584E', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div>• Created in <strong style={{ color: isDark ? '#FAF6ED' : '#073327' }}>DRAFT</strong> on {formatDateTime(selectedExpense.createdAt)}</div>
                 {selectedExpense.submittedAt && (
-                  <div>• <strong style={{ color: '#7D5508' }}>SUBMITTED</strong> for review on {formatDateTime(selectedExpense.submittedAt)} (User: {selectedExpense.submittedById ?? 'N/A'})</div>
+                  <div>• <strong style={{ color: isDark ? '#F3C55C' : '#7D5508' }}>SUBMITTED</strong> for review on {formatDateTime(selectedExpense.submittedAt)} (User: {selectedExpense.submittedById ?? 'N/A'})</div>
                 )}
                 {selectedExpense.approvedAt && (
-                  <div style={{ color: '#0F5132' }}>• <strong>APPROVED</strong> on {formatDateTime(selectedExpense.approvedAt)} (Approver: {selectedExpense.approvedById ?? 'N/A'})</div>
+                  <div style={{ color: isDark ? '#44DB93' : '#0F5132' }}>• <strong>APPROVED</strong> on {formatDateTime(selectedExpense.approvedAt)} (Approver: {selectedExpense.approvedById ?? 'N/A'})</div>
                 )}
                 {selectedExpense.rejectedAt && (
-                  <div style={{ color: '#8A2525' }}>
+                  <div style={{ color: isDark ? '#F87171' : '#8A2525' }}>
                     • <strong>REJECTED</strong> on {formatDateTime(selectedExpense.rejectedAt)} (By: {selectedExpense.rejectedById ?? 'N/A'})
-                    <div style={{ marginLeft: '1rem', marginTop: '0.25rem', color: '#A53030' }}>
+                    <div style={{ marginLeft: '1rem', marginTop: '0.25rem', color: isDark ? '#FCA5A5' : '#A53030' }}>
                       Reason: <em>"{selectedExpense.rejectionReason}"</em>
                     </div>
                   </div>
                 )}
                 {selectedExpense.cancelledAt && (
-                  <div style={{ color: '#8A2525' }}>
+                  <div style={{ color: isDark ? '#F87171' : '#8A2525' }}>
                     • <strong>CANCELLED</strong> on {formatDateTime(selectedExpense.cancelledAt)} (By: {selectedExpense.cancelledById ?? 'N/A'})
-                    <div style={{ marginLeft: '1rem', marginTop: '0.25rem', color: '#A53030' }}>
+                    <div style={{ marginLeft: '1rem', marginTop: '0.25rem', color: isDark ? '#FCA5A5' : '#A53030' }}>
                       Reason: <em>"{selectedExpense.cancellationReason}"</em>
                     </div>
                   </div>
                 )}
                 {selectedExpense.postedAt && (
-                  <div style={{ color: '#073327', fontWeight: 600 }}>
+                  <div style={{ color: isDark ? '#44DB93' : '#073327', fontWeight: 600 }}>
                     • <strong>POSTED TO LEDGER</strong> on {formatDateTime(selectedExpense.postedAt)}
-                    <div style={{ marginLeft: '1rem', fontSize: '0.75rem', fontWeight: 400, color: '#A6701E' }}>
+                    <div style={{ marginLeft: '1rem', fontSize: '0.75rem', fontWeight: 400, color: isDark ? '#F3C55C' : '#A6701E' }}>
                       Financial Transaction ID: <code>{selectedExpense.financeTransactionId}</code> (Immutable)
                     </div>
                   </div>
@@ -1319,13 +1351,13 @@ export default function AdminExpensesPage(): React.ReactElement {
             {/* Receipt Attachments Section */}
             <div style={{ marginBottom: '1.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                <h4 style={{ margin: 0, fontSize: '0.8rem', color: '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>
+                <h4 style={{ margin: 0, fontSize: '0.8rem', color: isDark ? '#CAD6CF' : '#6B7260', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.04em' }}>
                   Receipts & Verification Documents ({selectedExpense.attachments?.length ?? 0})
                 </h4>
               </div>
 
               {(!selectedExpense.attachments || selectedExpense.attachments.length === 0) ? (
-                <div style={{ padding: '0.85rem', backgroundColor: '#FAF7F0', borderRadius: '0.5rem', border: '1px solid #E8DFD1', fontSize: '0.85rem', color: '#6B7260', textAlign: 'center' }}>
+                <div style={{ padding: '0.85rem', backgroundColor: isDark ? '#132D21' : '#FAF7F0', borderRadius: '0.5rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', fontSize: '0.85rem', color: isDark ? '#CAD6CF' : '#6B7260', textAlign: 'center' }}>
                   No files attached to this expense.
                 </div>
               ) : (
@@ -1338,8 +1370,8 @@ export default function AdminExpensesPage(): React.ReactElement {
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         padding: '0.65rem 0.9rem',
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #E8DFD1',
+                        backgroundColor: isDark ? '#132D21' : '#FFFFFF',
+                        border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
                         borderRadius: '0.5rem',
                         fontSize: '0.85rem',
                       }}
@@ -1350,15 +1382,15 @@ export default function AdminExpensesPage(): React.ReactElement {
                           href={att.fileUrl}
                           target="_blank"
                           rel="noreferrer noopener"
-                          style={{ color: '#073327', fontWeight: 600, textDecoration: 'none' }}
+                          style={{ color: isDark ? '#44DB93' : '#073327', fontWeight: 600, textDecoration: 'none' }}
                         >
                           {att.fileName}
                         </a>
                         {att.fileSize && (
-                          <span style={{ fontSize: '0.75rem', color: '#6B7260' }}>({formatBytes(att.fileSize)})</span>
+                          <span style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260' }}>({formatBytes(att.fileSize)})</span>
                         )}
                         {att.mimeType && (
-                          <span style={{ fontSize: '0.7rem', color: '#7D5508', backgroundColor: '#F5EFE6', padding: '0.15rem 0.4rem', borderRadius: '4px' }}>
+                          <span style={{ fontSize: '0.7rem', color: isDark ? '#F3C55C' : '#7D5508', backgroundColor: isDark ? '#1B3C2D' : '#F5EFE6', padding: '0.15rem 0.4rem', borderRadius: '4px' }}>
                             {att.mimeType}
                           </span>
                         )}
@@ -1371,7 +1403,7 @@ export default function AdminExpensesPage(): React.ReactElement {
                           style={{
                             background: 'none',
                             border: 'none',
-                            color: '#8A2525',
+                            color: isDark ? '#F87171' : '#8A2525',
                             cursor: 'pointer',
                             fontSize: '0.75rem',
                             fontWeight: 600,
@@ -1392,8 +1424,8 @@ export default function AdminExpensesPage(): React.ReactElement {
                   style={{
                     marginTop: '0.75rem',
                     padding: '0.85rem',
-                    backgroundColor: '#FAF7F0',
-                    border: '1px solid #E8DFD1',
+                    backgroundColor: isDark ? '#132D21' : '#FAF7F0',
+                    border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
                     borderRadius: '0.5rem',
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -1407,7 +1439,7 @@ export default function AdminExpensesPage(): React.ReactElement {
                     placeholder="File Name (e.g. invoice_receipt.pdf)"
                     value={newAttFileName}
                     onChange={(e) => setNewAttFileName(e.target.value)}
-                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', flex: '1 1 180px', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', flex: '1 1 180px', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                   />
                   <input
                     required
@@ -1415,12 +1447,12 @@ export default function AdminExpensesPage(): React.ReactElement {
                     placeholder="Public File URL (https://...)"
                     value={newAttFileUrl}
                     onChange={(e) => setNewAttFileUrl(e.target.value)}
-                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', flex: '1 1 200px', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', flex: '1 1 200px', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                   />
                   <select
                     value={newAttMimeType}
                     onChange={(e) => setNewAttMimeType(e.target.value)}
-                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                   >
                     <option value="application/pdf">PDF</option>
                     <option value="image/jpeg">JPEG</option>
@@ -1434,7 +1466,7 @@ export default function AdminExpensesPage(): React.ReactElement {
                     max="10240"
                     value={newAttFileSizeKb}
                     onChange={(e) => setNewAttFileSizeKb(e.target.value)}
-                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', width: '90px', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                    style={{ padding: '0.45rem 0.6rem', fontSize: '0.8rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', width: '90px', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                   />
                   <button
                     type="submit"
@@ -1457,7 +1489,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             </div>
 
             {/* Modal Actions Footer */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #E8DFD1', paddingTop: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', paddingTop: '1.25rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div>
                 {(selectedExpense.status === ExpenseStatus.DRAFT ||
                   selectedExpense.status === ExpenseStatus.SUBMITTED ||
@@ -1468,9 +1500,9 @@ export default function AdminExpensesPage(): React.ReactElement {
                     style={{
                       padding: '0.5rem 0.95rem',
                       fontSize: '0.8rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#8A2525',
-                      border: '1px solid #F1BCB9',
+                      backgroundColor: isDark ? '#132D21' : '#FFFFFF',
+                      color: isDark ? '#F87171' : '#8A2525',
+                      border: isDark ? '1px solid rgba(248, 113, 113, 0.3)' : '1px solid #F1BCB9',
                       borderRadius: '0.5rem',
                       cursor: 'pointer',
                       fontWeight: 600,
@@ -1487,10 +1519,10 @@ export default function AdminExpensesPage(): React.ReactElement {
                   onClick={() => setSelectedExpense(null)}
                   style={{
                     padding: '0.5rem 1rem',
-                    border: '1px solid #D8CFC4',
+                    border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4',
                     borderRadius: '0.5rem',
-                    background: '#FFFFFF',
-                    color: '#073327',
+                    background: isDark ? '#132D21' : '#FFFFFF',
+                    color: isDark ? '#FAF6ED' : '#073327',
                     cursor: 'pointer',
                     fontSize: '0.85rem',
                     fontWeight: 500,
@@ -1593,7 +1625,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.45)',
+            backgroundColor: isDark ? 'rgba(3, 10, 7, 0.75)' : 'rgba(7, 51, 39, 0.45)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1602,61 +1634,61 @@ export default function AdminExpensesPage(): React.ReactElement {
           }}
         >
           <div style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-            border: '1px solid #E8DFD1',
+            background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+            border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1',
             borderRadius: '1.25rem',
             padding: '2rem',
             width: '580px',
             maxWidth: '92%',
             maxHeight: '90vh',
             overflowY: 'auto',
-            boxShadow: '0 24px 48px -8px rgba(7, 51, 39, 0.2)',
+            boxShadow: isDark ? '0 24px 48px -8px rgba(0, 0, 0, 0.7)' : '0 24px 48px -8px rgba(7, 51, 39, 0.2)',
             position: 'relative',
           }}>
             <ArtisanalFoliageCorner size={28} opacity={0.25} />
-            <h3 style={{ margin: '0 0 1.25rem 0', fontSize: '1.35rem', fontWeight: 700, color: '#073327' }}>Record New Expense</h3>
+            <h3 style={{ margin: '0 0 1.25rem 0', fontSize: '1.35rem', fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327' }}>Record New Expense</h3>
             <form onSubmit={(e) => { void handleCreate(e); }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Vendor / Payee *</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Vendor / Payee *</label>
                   <input
                     required
                     type="text"
                     placeholder="e.g. AWS Cloud Services"
                     value={newVendor}
                     onChange={(e) => setNewVendor(e.target.value)}
-                    style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                    style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Category *</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Category *</label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                    style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                   >
                     {CATEGORY_OPTIONS.map((c) => (
-                      <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
+                      <option key={c} value={c}>{getFriendlyCategoryName(c)}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Description *</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Description *</label>
                 <input
                   required
                   type="text"
                   placeholder="e.g. Monthly cloud server infrastructure hosting"
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                  style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                 />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Amount (₹ Rupees) *</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Amount (₹ Rupees) *</label>
                   <input
                     required
                     type="number"
@@ -1665,29 +1697,29 @@ export default function AdminExpensesPage(): React.ReactElement {
                     placeholder="e.g. 4500.00"
                     value={newAmountRupees}
                     onChange={(e) => setNewAmountRupees(e.target.value)}
-                    style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                    style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Expense Date *</label>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Expense Date *</label>
                   <input
                     required
                     type="date"
                     value={newExpenseDate}
                     onChange={(e) => setNewExpenseDate(e.target.value)}
-                    style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                    style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                   />
                 </div>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>
                   Target Financial Account (Debit Ledger Account)
                 </label>
                 <select
                   value={newExpenseAccountId}
                   onChange={(e) => setNewExpenseAccountId(e.target.value)}
-                  style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20', fontSize: '0.875rem' }}
+                  style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20', fontSize: '0.875rem' }}
                 >
                   <option value="">Default: 5000 — Operating Expenses</option>
                   {expenseAccounts.map((acc) => (
@@ -1696,13 +1728,13 @@ export default function AdminExpensesPage(): React.ReactElement {
                     </option>
                   ))}
                 </select>
-                <span style={{ fontSize: '0.75rem', color: '#6B7260', marginTop: '0.25rem', display: 'block' }}>
+                <span style={{ fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', marginTop: '0.25rem', display: 'block' }}>
                   Must be an active account of type EXPENSE.
                 </span>
               </div>
 
-              <div style={{ marginBottom: '1rem', padding: '0.85rem', backgroundColor: '#FAF7F0', borderRadius: '0.5rem', border: '1px solid #E8DFD1' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: '#1B2A20', cursor: 'pointer' }}>
+              <div style={{ marginBottom: '1rem', padding: '0.85rem', backgroundColor: isDark ? '#132D21' : '#FAF7F0', borderRadius: '0.5rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', fontWeight: 600, color: isDark ? '#FAF6ED' : '#1B2A20', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={newIsPaid}
@@ -1710,18 +1742,18 @@ export default function AdminExpensesPage(): React.ReactElement {
                   />
                   Immediate Settlement (Credits 1000 - Cash & Bank)
                 </label>
-                <p style={{ margin: '0.25rem 0 0 1.5rem', fontSize: '0.75rem', color: '#6B7260' }}>
+                <p style={{ margin: '0.25rem 0 0 1.5rem', fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260' }}>
                   Uncheck if this expense is purchased on vendor credit (will credit 2000 - Accounts Payable).
                 </p>
 
                 {newIsPaid && (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px dashed #D8CFC4' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: isDark ? '1px dashed #1B3C2D' : '1px dashed #D8CFC4' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#6B7260', fontWeight: 600, marginBottom: '0.2rem' }}>Payment Method</label>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600, marginBottom: '0.2rem' }}>Payment Method</label>
                       <select
                         value={newPaymentMethod}
                         onChange={(e) => setNewPaymentMethod(e.target.value as ExpensePaymentMethod)}
-                        style={{ width: '100%', padding: '0.45rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.85rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                        style={{ width: '100%', padding: '0.45rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.85rem', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                       >
                         <option value={ExpensePaymentMethod.BANK_TRANSFER}>Bank Transfer (NEFT/RTGS/IMPS)</option>
                         <option value={ExpensePaymentMethod.UPI}>UPI</option>
@@ -1733,13 +1765,13 @@ export default function AdminExpensesPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '0.75rem', color: '#6B7260', fontWeight: 600, marginBottom: '0.2rem' }}>Payment Ref / UTR</label>
+                      <label style={{ display: 'block', fontSize: '0.75rem', color: isDark ? '#CAD6CF' : '#6B7260', fontWeight: 600, marginBottom: '0.2rem' }}>Payment Ref / UTR</label>
                       <input
                         type="text"
                         placeholder="UTR or Cheque #"
                         value={newPaymentReference}
                         onChange={(e) => setNewPaymentReference(e.target.value)}
-                        style={{ width: '100%', padding: '0.45rem', border: '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.85rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                        style={{ width: '100%', padding: '0.45rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.375rem', fontSize: '0.85rem', backgroundColor: isDark ? '#0D2218' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                       />
                     </div>
                   </div>
@@ -1747,13 +1779,13 @@ export default function AdminExpensesPage(): React.ReactElement {
               </div>
 
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>Internal Notes</label>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>Internal Notes</label>
                 <textarea
                   rows={2}
                   placeholder="Optional internal justification or cost center tag..."
                   value={newNotes}
                   onChange={(e) => setNewNotes(e.target.value)}
-                  style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', fontSize: '0.85rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                  style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', fontSize: '0.85rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                 />
               </div>
 
@@ -1761,7 +1793,7 @@ export default function AdminExpensesPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  style={{ padding: '0.5rem 1rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', background: '#FFFFFF', color: '#073327', cursor: 'pointer', fontWeight: 500 }}
+                  style={{ padding: '0.5rem 1rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', background: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#073327', cursor: 'pointer', fontWeight: 500 }}
                 >
                   Cancel
                 </button>
@@ -1788,7 +1820,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.45)',
+            backgroundColor: isDark ? 'rgba(3, 10, 7, 0.75)' : 'rgba(7, 51, 39, 0.45)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1796,14 +1828,14 @@ export default function AdminExpensesPage(): React.ReactElement {
             zIndex: 130,
           }}
         >
-          <div style={{ background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '1.75rem', width: '480px', maxWidth: '90%', boxShadow: '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
-            <h3 style={{ margin: '0 0 0.75rem 0', color: '#8A2525', fontSize: '1.25rem', fontWeight: 700 }}>Reject Expense</h3>
-            <p style={{ margin: '0 0 1rem 0', color: '#6B7260', fontSize: '0.875rem' }}>
+          <div style={{ background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '1.75rem', width: '480px', maxWidth: '90%', boxShadow: isDark ? '0 24px 48px -8px rgba(0, 0, 0, 0.7)' : '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
+            <h3 style={{ margin: '0 0 0.75rem 0', color: isDark ? '#F87171' : '#8A2525', fontSize: '1.25rem', fontWeight: 700 }}>Reject Expense</h3>
+            <p style={{ margin: '0 0 1rem 0', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
               Please provide a specific justification for rejecting this expense. This reason will be recorded in the audit log.
             </p>
             <form onSubmit={(e) => { void handleConfirmReject(e); }}>
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>
                   Rejection Reason *
                 </label>
                 <textarea
@@ -1812,14 +1844,14 @@ export default function AdminExpensesPage(): React.ReactElement {
                   placeholder="e.g. Missing valid tax invoice or exceeds departmental limit"
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                  style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
                 <button
                   type="button"
                   onClick={() => setRejectingExpenseId(null)}
-                  style={{ padding: '0.5rem 1rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', background: '#FFFFFF', color: '#073327', cursor: 'pointer', fontWeight: 500 }}
+                  style={{ padding: '0.5rem 1rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', background: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#073327', cursor: 'pointer', fontWeight: 500 }}
                 >
                   Cancel
                 </button>
@@ -1854,7 +1886,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.45)',
+            backgroundColor: isDark ? 'rgba(3, 10, 7, 0.75)' : 'rgba(7, 51, 39, 0.45)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1862,14 +1894,14 @@ export default function AdminExpensesPage(): React.ReactElement {
             zIndex: 130,
           }}
         >
-          <div style={{ background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '1.75rem', width: '480px', maxWidth: '90%', boxShadow: '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
-            <h3 style={{ margin: '0 0 0.75rem 0', color: '#8A2525', fontSize: '1.25rem', fontWeight: 700 }}>Cancel Expense</h3>
-            <p style={{ margin: '0 0 1rem 0', color: '#6B7260', fontSize: '0.875rem' }}>
+          <div style={{ background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '1.75rem', width: '480px', maxWidth: '90%', boxShadow: isDark ? '0 24px 48px -8px rgba(0, 0, 0, 0.7)' : '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
+            <h3 style={{ margin: '0 0 0.75rem 0', color: isDark ? '#F87171' : '#8A2525', fontSize: '1.25rem', fontWeight: 700 }}>Cancel Expense</h3>
+            <p style={{ margin: '0 0 1rem 0', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
               Are you sure you want to cancel this expense? A cancellation reason is mandatory.
             </p>
             <form onSubmit={(e) => { void handleConfirmCancel(e); }}>
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#1B2A20', marginBottom: '0.35rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#1B2A20', marginBottom: '0.35rem' }}>
                   Cancellation Reason *
                 </label>
                 <textarea
@@ -1878,14 +1910,14 @@ export default function AdminExpensesPage(): React.ReactElement {
                   placeholder="e.g. Duplicate entry or vendor cancelled invoice"
                   value={cancellationReason}
                   onChange={(e) => setCancellationReason(e.target.value)}
-                  style={{ width: '100%', padding: '0.55rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: '#FFFFFF', color: '#1B2A20' }}
+                  style={{ width: '100%', padding: '0.55rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', backgroundColor: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#1B2A20' }}
                 />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
                 <button
                   type="button"
                   onClick={() => setCancellingExpenseId(null)}
-                  style={{ padding: '0.5rem 1rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', background: '#FFFFFF', color: '#073327', cursor: 'pointer', fontWeight: 500 }}
+                  style={{ padding: '0.5rem 1rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', background: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#073327', cursor: 'pointer', fontWeight: 500 }}
                 >
                   Close
                 </button>
@@ -1920,7 +1952,7 @@ export default function AdminExpensesPage(): React.ReactElement {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.45)',
+            backgroundColor: isDark ? 'rgba(3, 10, 7, 0.75)' : 'rgba(7, 51, 39, 0.45)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1928,30 +1960,30 @@ export default function AdminExpensesPage(): React.ReactElement {
             zIndex: 140,
           }}
         >
-          <div style={{ background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '2rem', width: '520px', maxWidth: '92%', boxShadow: '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
-            <h3 style={{ margin: '0 0 0.5rem 0', color: '#073327', fontSize: '1.35rem', fontWeight: 700 }}>
+          <div style={{ background: isDark ? '#0D2218' : 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', borderRadius: '1.25rem', padding: '2rem', width: '520px', maxWidth: '92%', boxShadow: isDark ? '0 24px 48px -8px rgba(0, 0, 0, 0.7)' : '0 24px 48px -8px rgba(7, 51, 39, 0.2)' }}>
+            <h3 style={{ margin: '0 0 0.5rem 0', color: isDark ? '#FAF6ED' : '#073327', fontSize: '1.35rem', fontWeight: 700 }}>
               Confirm Financial Ledger Posting
             </h3>
-            <p style={{ margin: '0 0 1.25rem 0', color: '#6B7260', fontSize: '0.875rem' }}>
+            <p style={{ margin: '0 0 1.25rem 0', color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.875rem' }}>
               Posting an expense generates an immutable double-entry journal transaction in the Financial Ledger.
             </p>
 
-            <div style={{ backgroundColor: '#FAF7F0', border: '1px solid #E8DFD1', borderRadius: '0.75rem', padding: '1rem 1.25rem', marginBottom: '1.5rem', fontSize: '0.85rem' }}>
+            <div style={{ backgroundColor: isDark ? '#132D21' : '#FAF7F0', border: isDark ? '1px solid #1B3C2D' : '1px solid #E8DFD1', borderRadius: '0.75rem', padding: '1rem 1.25rem', marginBottom: '1.5rem', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ color: '#6B7260' }}>Expense Record:</span>
-                <span style={{ fontWeight: 600, color: '#073327' }}>{postingExpense.expenseNumber} ({postingExpense.vendor})</span>
+                <span style={{ color: isDark ? '#CAD6CF' : '#6B7260' }}>Expense Record:</span>
+                <span style={{ fontWeight: 600, color: isDark ? '#FAF6ED' : '#073327' }}>{postingExpense.expenseNumber} ({postingExpense.vendor})</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                <span style={{ color: '#6B7260' }}>Total Amount:</span>
-                <span style={{ fontWeight: 700, color: '#073327' }}>
+                <span style={{ color: isDark ? '#CAD6CF' : '#6B7260' }}>Total Amount:</span>
+                <span style={{ fontWeight: 700, color: isDark ? '#FAF6ED' : '#073327' }}>
                   {formatCurrency(postingExpense.amountPaise, postingExpense.currency)}
                 </span>
               </div>
-              <div style={{ borderTop: '1px dashed #D8CFC4', paddingTop: '0.65rem', marginTop: '0.65rem' }}>
-                <div style={{ color: '#0F5132', fontWeight: 600 }}>
+              <div style={{ borderTop: isDark ? '1px dashed #1B3C2D' : '1px dashed #D8CFC4', paddingTop: '0.65rem', marginTop: '0.65rem' }}>
+                <div style={{ color: isDark ? '#44DB93' : '#0F5132', fontWeight: 600 }}>
                   [DR] Debit: {expenseAccounts.find((a) => a.id === postingExpense.expenseAccountId)?.name ?? '5000 - Operating Expenses'} ({formatCurrency(postingExpense.amountPaise, postingExpense.currency)})
                 </div>
-                <div style={{ color: '#1A4B6E', fontWeight: 600, marginTop: '0.35rem' }}>
+                <div style={{ color: isDark ? '#60A5FA' : '#1A4B6E', fontWeight: 600, marginTop: '0.35rem' }}>
                   [CR] Credit: {postingExpense.isPaid ? '1000 - Cash & Bank' : '2000 - Accounts Payable'} ({formatCurrency(postingExpense.amountPaise, postingExpense.currency)})
                 </div>
               </div>
@@ -1962,7 +1994,7 @@ export default function AdminExpensesPage(): React.ReactElement {
                 type="button"
                 disabled={actionLoading}
                 onClick={() => setPostingExpense(null)}
-                style={{ padding: '0.5rem 1rem', border: '1px solid #D8CFC4', borderRadius: '0.5rem', background: '#FFFFFF', color: '#073327', cursor: 'pointer', fontWeight: 500 }}
+                style={{ padding: '0.5rem 1rem', border: isDark ? '1px solid #1B3C2D' : '1px solid #D8CFC4', borderRadius: '0.5rem', background: isDark ? '#132D21' : '#FFFFFF', color: isDark ? '#FAF6ED' : '#073327', cursor: 'pointer', fontWeight: 500 }}
               >
                 Cancel
               </button>

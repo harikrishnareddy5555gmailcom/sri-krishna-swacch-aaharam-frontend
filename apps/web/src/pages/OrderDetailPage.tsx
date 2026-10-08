@@ -815,7 +815,7 @@ export default function OrderDetailPage(): React.ReactElement {
                           justifyContent: 'center',
                         }}
                       >
-                        <VishkaraaBrandMark size={28} color="#073327" accentColor="#C48B28" />
+                        <VishkaraaBrandMark size={28} />
                       </div>
                     )}
 
@@ -1009,7 +1009,7 @@ export default function OrderDetailPage(): React.ReactElement {
         >
           <ArtisanalFoliageCorner size={28} color="#073327" style={{ position: 'absolute', top: 0, right: 0, pointerEvents: 'none' }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-            <VishkaraaBrandMark size={32} color="#073327" accentColor="#c48b28" />
+            <VishkaraaBrandMark size={32} />
             <h2 id="cancel-modal-title" style={{ margin: 0, color: '#073327', fontSize: '1.25rem', fontWeight: 800, fontFamily: 'var(--font-family-display)' }}>
               Cancel Order {order.orderNumber}?
             </h2>
@@ -1127,6 +1127,55 @@ export default function OrderDetailPage(): React.ReactElement {
         </div>
       </div>
     )}
+
+    <style>{`
+      [data-theme='dark'] #user-order-detail-page {
+        background-color: var(--color-bg, #07150E) !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page a[href="/orders"] {
+        background-color: #0D2218 !important;
+        border-color: #1B3C2D !important;
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page h1,
+      [data-theme='dark'] #user-order-detail-page h2,
+      [data-theme='dark'] #user-order-detail-page h3 {
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page p {
+        color: #A3B899 !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page > div > div {
+        background: #0D2218 !important;
+        border-color: #1B3C2D !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page table {
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page th {
+        background-color: #132D21 !important;
+        color: #F3C55C !important;
+        border-color: #1B3C2D !important;
+      }
+
+      [data-theme='dark'] #user-order-detail-page td {
+        border-color: #1B3C2D !important;
+        color: #FAF6ED !important;
+      }
+
+      [data-theme='dark'] #modal-cancel-request > div {
+        background-color: #0D2218 !important;
+        border-color: #1B3C2D !important;
+        color: #FAF6ED !important;
+      }
+    `}</style>
 
     <Footer />
   </div>

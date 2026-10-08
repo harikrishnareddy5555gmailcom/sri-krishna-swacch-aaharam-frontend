@@ -14,10 +14,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }): Reac
   const [theme, setThemeState] = useState<Theme>(() => {
     try {
       const saved = localStorage.getItem('sksa_theme') as Theme;
-      if (saved === 'dark' || saved === 'light') return saved;
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
+      if (saved === 'dark') return 'dark';
+      return 'light'; // Always default to Light Mode
     } catch {
       return 'light';
     }

@@ -324,7 +324,7 @@ export default function CartPage(): React.ReactElement {
                   transition: 'all 0.15s ease',
                 }}
               >
-                Continue Shopping
+                ← Continue Shopping
               </Link>
             </div>
           </div>
@@ -434,7 +434,7 @@ export default function CartPage(): React.ReactElement {
                             />
                           ) : (
                             <div className="item-thumb-placeholder">
-                              <VishkaraaBrandMark size={22} color="var(--color-primary-800)" accentColor="var(--color-accent-600)" />
+                              <VishkaraaBrandMark size={24} />
                             </div>
                           )}
                         </div>

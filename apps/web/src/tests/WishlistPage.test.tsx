@@ -25,15 +25,15 @@ const mockWishlistItem1 = {
     id: 'prod-1',
     title: 'Cold Pressed Sesame Oil',
     slug: 'cold-pressed-sesame-oil',
-    price: 350,
-    compareAtPrice: 400,
+    price: 35000,
+    compareAtPrice: 40000,
     primaryImage: 'https://images.vishkaraa.com/sesame.jpg',
     variants: [
       {
         id: 'var-1',
         name: '1 Litre',
-        sellingPrice: 350,
-        mrp: 400,
+        sellingPrice: 35000,
+        mrp: 40000,
         packageQuantity: 1,
         packageUnit: 'L',
       },
@@ -50,7 +50,7 @@ const mockWishlistItem2 = {
     id: 'prod-2',
     title: 'Wood Pressed Coconut Oil',
     slug: 'wood-pressed-coconut-oil',
-    price: 280,
+    price: 28000,
     variants: [],
   },
 };
@@ -130,8 +130,8 @@ describe('WishlistPage Component & Interactions (Phase 20F.5)', () => {
 
     expect(screen.getByText('Cold Pressed Sesame Oil')).toBeInTheDocument();
     expect(screen.getByText(/Size: 1 Litre/)).toBeInTheDocument();
-    expect(screen.getByText('₹350.00')).toBeInTheDocument();
-    expect(screen.getByText('₹400.00')).toBeInTheDocument();
+    expect(screen.getByText('₹350')).toBeInTheDocument();
+    expect(screen.getByText('₹400')).toBeInTheDocument();
     expect(screen.getByText('13% OFF')).toBeInTheDocument();
   });
 

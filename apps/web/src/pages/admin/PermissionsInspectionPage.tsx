@@ -421,11 +421,10 @@ export const PermissionsInspectionPage: React.FC = () => {
         setSelectedStaffId(defaultPick);
       }
     } catch {
-      // In case of network error, use seed users
+      // In case of network error, use seed users but don't auto-select a
+      // hardcoded ID that may not exist in the real backend (prevents 404).
       setStaffUsers(SEED_STAFF_USERS);
-      if (!selectedStaffId) {
-        setSelectedStaffId(SEED_STAFF_USERS[1]?.id || SEED_STAFF_USERS[0]?.id || '');
-      }
+      // Leave selectedStaffId empty — admin can manually pick a user
     } finally {
       setIsLoadingStaff(false);
     }
@@ -1213,7 +1212,7 @@ export const PermissionsInspectionPage: React.FC = () => {
         {/* ── Executive Header Banner ── */}
         <div className="permissions-header-card">
           <div className="header-icon-wrap">
-            <VishkaraaBrandMark size={40} color="#073327" accentColor="#c48b28" />
+            <VishkaraaBrandMark size={40} />
           </div>
           <div className="header-text-wrap">
             <div className="header-badge-row">
@@ -4606,7 +4605,15 @@ export const PermissionsInspectionPage: React.FC = () => {
         }
 
         /* ── Dark Mode Overrides for Permissions Inspection Page ── */
+        html[data-theme="dark"] .permissions-page-root {
+          background: var(--color-bg, #07150E) !important;
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .permissions-header-card,
+        html[data-theme="dark"] .identity-panel,
         html[data-theme="dark"] .staff-directory-card,
+        html[data-theme="dark"] .selected-staff-hero-card,
         html[data-theme="dark"] .active-staff-header-card,
         html[data-theme="dark"] .capability-category-card,
         html[data-theme="dark"] .feature-flags-card,
@@ -4618,6 +4625,148 @@ export const PermissionsInspectionPage: React.FC = () => {
         html[data-theme="dark"] .identity-badge-box {
           background: #0D2218 !important;
           border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        html[data-theme="dark"] .permissions-page-title {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .permissions-page-subtitle {
+          color: #A3B899 !important;
+        }
+
+        html[data-theme="dark"] .identity-card-header {
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        html[data-theme="dark"] .identity-title {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .identity-label {
+          color: #A3B899 !important;
+        }
+
+        html[data-theme="dark"] .identity-value-text {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .identity-code {
+          background: #07150E !important;
+          border: 1px solid #1B3C2D !important;
+          color: #F3C55C !important;
+        }
+
+        html[data-theme="dark"] .btn-copy-id,
+        html[data-theme="dark"] .btn-copy-uuid-mini {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #CAD6CF !important;
+        }
+
+        html[data-theme="dark"] .btn-copy-id:hover,
+        html[data-theme="dark"] .btn-copy-uuid-mini:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #F3C55C !important;
+        }
+
+        html[data-theme="dark"] .identity-status-pill {
+          background: rgba(4, 120, 87, 0.22) !important;
+          border: 1px solid #059669 !important;
+          color: #34D399 !important;
+        }
+
+        html[data-theme="dark"] .capability-category-header {
+          background: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        html[data-theme="dark"] .category-header-title {
+          color: #F3C55C !important;
+        }
+
+        html[data-theme="dark"] .category-header-count {
+          background: #0A1C14 !important;
+          border: 1px solid #1B3C2D !important;
+          color: #CAD6CF !important;
+        }
+
+        html[data-theme="dark"] .capability-row {
+          background: #0D2218 !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+
+        html[data-theme="dark"] .capability-name {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .capability-key {
+          background: #07150E !important;
+          border: 1px solid #1B3C2D !important;
+          color: #F3C55C !important;
+        }
+
+        html[data-theme="dark"] .staff-user-item {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        html[data-theme="dark"] .staff-user-item:hover {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        html[data-theme="dark"] .staff-user-item--active {
+          background: rgba(196, 139, 40, 0.16) !important;
+          border-color: #C48B28 !important;
+        }
+
+        html[data-theme="dark"] .staff-name-row span {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .staff-email {
+          color: #A3B899 !important;
+        }
+
+        html[data-theme="dark"] .hero-staff-name {
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .hero-staff-email {
+          color: #A3B899 !important;
+        }
+
+        html[data-theme="dark"] .hero-staff-uuid-row code {
+          background: #07150E !important;
+          border: 1px solid #1B3C2D !important;
+          color: #F3C55C !important;
+        }
+
+        html[data-theme="dark"] .presets-label {
+          color: #A3B899 !important;
+        }
+
+        html[data-theme="dark"] .btn-preset {
+          background: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        html[data-theme="dark"] .btn-preset:hover:not(:disabled) {
+          background: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        html[data-theme="dark"] .role-switch-container {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        html[data-theme="dark"] .role-switch-text {
           color: #FAF6ED !important;
         }
 
@@ -4651,7 +4800,6 @@ export const PermissionsInspectionPage: React.FC = () => {
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
         }
 
-        html[data-theme="dark"] .capability-row,
         html[data-theme="dark"] .staff-item {
           background: #0A1C14 !important;
           border-color: #1B3C2D !important;

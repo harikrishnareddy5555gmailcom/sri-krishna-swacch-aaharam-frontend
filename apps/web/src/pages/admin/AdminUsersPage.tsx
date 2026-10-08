@@ -156,9 +156,12 @@ export default function AdminUsersPage(): React.ReactElement {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '2.5rem 1.5rem',
+        padding: 'clamp(1rem, 3vw, 2.5rem) clamp(0.75rem, 3vw, 1.5rem)',
         fontFamily: 'var(--font-family-sans, system-ui, sans-serif)',
         backgroundColor: '#FAF8F4',
+        boxSizing: 'border-box',
+        width: '100%',
+        overflowX: 'hidden',
       }}
     >
       <div style={{ maxWidth: '1100px', width: '100%' }}>
@@ -310,7 +313,7 @@ export default function AdminUsersPage(): React.ReactElement {
               />
             </div>
 
-            <div style={{ minWidth: '140px' }}>
+            <div style={{ minWidth: 'min(140px, 45%)', flex: '1' }}>
               <select
                 id="role-filter-select"
                 data-testid="select-role-filter"
@@ -339,7 +342,7 @@ export default function AdminUsersPage(): React.ReactElement {
               </select>
             </div>
 
-            <div style={{ minWidth: '150px' }}>
+            <div style={{ minWidth: 'min(150px, 45%)', flex: '1' }}>
               <select
                 id="status-filter-select"
                 data-testid="select-status-filter"

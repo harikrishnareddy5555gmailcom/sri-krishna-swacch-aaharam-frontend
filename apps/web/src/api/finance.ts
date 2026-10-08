@@ -162,6 +162,66 @@ export interface AccountDrillDownReport {
   totalPages: number;
 }
 
+export interface ExecutiveReconciliationItem {
+  orderId: string;
+  orderNumber: string;
+  customerName?: string;
+  customerEmail?: string;
+  status: string;
+  totalAmountPaise: number;
+  paymentCapturedPaise: number;
+  refundDeductedPaise: number;
+  netRealizedPaise: number;
+  createdAt: string;
+}
+
+export interface ExpenseCategorySummary {
+  category: string;
+  amountPaise: number;
+  count: number;
+  percentage: number;
+}
+
+export interface ExecutiveSummaryMetrics {
+  totalOrdersCount: number;
+  grossOrderVolumePaise: number;
+  cancelledOrdersCount: number;
+  cancelledAmountPaise: number;
+  completedRefundsCount: number;
+  refundedAmountPaise: number;
+  totalDeductionsPaise: number;
+  completedOrdersCount: number;
+  netRealizedRevenuePaise: number;
+  totalExpensesPaise: number;
+  pendingApprovalExpensesPaise: number;
+  approvedExpensesPaise: number;
+  postedExpensesPaise: number;
+  expensesCount: number;
+  netProfitPaise: number;
+  netProfitMarginPercent: number;
+  isProfitable: boolean;
+  cashInBankPaise: number;
+  accountsPayablePaise: number;
+}
+
+export interface WaterfallStep {
+  label: string;
+  amountPaise: number;
+  type: 'positive' | 'negative' | 'subtotal' | 'total';
+}
+
+export interface ExecutiveSummaryReport {
+  period: {
+    startDate?: string;
+    endDate?: string;
+    preset?: string;
+  };
+  metrics: ExecutiveSummaryMetrics;
+  expenseBreakdown: ExpenseCategorySummary[];
+  recentReconciliation: ExecutiveReconciliationItem[];
+  waterfallSteps: WaterfallStep[];
+}
+
 export interface QueryFinancialReportParams {
   startDate?: string | undefined;
   endDate?: string | undefined;
@@ -184,6 +244,12 @@ function buildQuery(params?: QueryFinancialReportParams): string {
 }
 
 export const financeApi = {
+  getExecutiveSummary: async (params?: QueryFinancialReportParams): Promise<ExecutiveSummaryReport> => {
+    const qs = buildQuery(params);
+    const res = await apiClient.get<ExecutiveSummaryReport>(`/admin/finance/reports/executive-summary${qs}`);
+    return res.data;
+  },
+
   getTrialBalance: async (params?: QueryFinancialReportParams): Promise<TrialBalanceReport> => {
     const qs = buildQuery(params);
     const res = await apiClient.get<TrialBalanceReport>(`/admin/finance/reports/trial-balance${qs}`);

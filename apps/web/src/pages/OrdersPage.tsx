@@ -513,7 +513,7 @@ export default function OrdersPage(): React.ReactElement {
                   justifyContent: 'center',
                 }}
               >
-                <VishkaraaBrandMark size={36} color="#073327" accentColor="#C48B28" />
+                <VishkaraaBrandMark size={44} />
               </div>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#073327', margin: 0, fontFamily: 'var(--font-family-display)' }}>
                 No orders found

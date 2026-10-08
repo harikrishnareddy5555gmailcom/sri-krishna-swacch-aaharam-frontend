@@ -73,6 +73,88 @@ export default function AdminOrderDetailPage(): React.ReactElement {
   const [cancellationReviewMessage, setCancellationReviewMessage] = useState<string | null>(null);
   const [cancellationReviewError, setCancellationReviewError] = useState<string | null>(null);
 
+  // Refund Management state
+  const [showRefundModal, setShowRefundModal] = useState(false);
+  const [refundMode, setRefundMode] = useState<'full' | 'partial' | 'delivery'>('full');
+  const [customRefundAmountRupees, setCustomRefundAmountRupees] = useState<string>('');
+  const [refundReason, setRefundReason] = useState('Customer Order Cancellation');
+  const [refundMethod, setRefundMethod] = useState('PAYMENT_GATEWAY');
+  const [refundReferenceNotes, setRefundReferenceNotes] = useState('');
+  const [submittingRefund, setSubmittingRefund] = useState(false);
+  const [refundError, setRefundError] = useState<string | null>(null);
+  const [refundSuccess, setRefundSuccess] = useState<string | null>(null);
+  const [orderRefunds, setOrderRefunds] = useState<any[]>([]);
+  const [loadingRefunds, setLoadingRefunds] = useState(false);
+
+  const loadOrderRefunds = useCallback(async (orderId: string) => {
+    try {
+      setLoadingRefunds(true);
+      const res = await orderApi.adminGetRefunds(orderId);
+      if (res && res.refunds) {
+        setOrderRefunds(res.refunds);
+      } else if (Array.isArray(res)) {
+        setOrderRefunds(res);
+      }
+    } catch {
+      setOrderRefunds([]);
+    } finally {
+      setLoadingRefunds(false);
+    }
+  }, []);
+
+  const handleProcessRefund = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!order) return;
+    setSubmittingRefund(true);
+    setRefundError(null);
+    setRefundSuccess(null);
+
+    try {
+      let amountPaise = 0;
+      const totalPaise = order.totalAmount;
+      const deliveryPaise = (order as any).deliveryCharge || (order as any).shippingFee || 0;
+
+      if (refundMode === 'full') {
+        amountPaise = totalPaise;
+      } else if (refundMode === 'delivery') {
+        amountPaise = deliveryPaise > 0 ? deliveryPaise : 5000;
+      } else {
+        const parsed = parseFloat(customRefundAmountRupees);
+        if (isNaN(parsed) || parsed <= 0) {
+          throw new Error('Please enter a valid refund amount in Rupees.');
+        }
+        amountPaise = Math.round(parsed * 100);
+      }
+
+      if (amountPaise <= 0 || amountPaise > totalPaise) {
+        throw new Error(`Refund amount must be between ₹1 and ${formatCurrency(totalPaise)}.`);
+      }
+
+      const notes = [
+        `Method: ${refundMethod}`,
+        refundReferenceNotes.trim() ? `Ref: ${refundReferenceNotes.trim()}` : null,
+      ].filter(Boolean).join(' | ');
+
+      await orderApi.adminCreateRefund(order.id, {
+        amount: amountPaise,
+        reason: refundReason,
+        source: 'MANUAL',
+        notes,
+      });
+
+      setRefundSuccess(`Successfully recorded refund of ${formatCurrency(amountPaise)}! Ledger has been updated.`);
+      setShowRefundModal(false);
+      setCustomRefundAmountRupees('');
+      setRefundReferenceNotes('');
+      await loadOrderDetail();
+      await loadOrderRefunds(order.id);
+    } catch (err: unknown) {
+      setRefundError(err instanceof Error ? err.message : 'Failed to process refund');
+    } finally {
+      setSubmittingRefund(false);
+    }
+  };
+
   const handleReviewCancellation = async (approved: boolean) => {
     if (!order) return;
     setReviewingCancellation(true);
@@ -116,7 +198,8 @@ export default function AdminOrderDetailPage(): React.ReactElement {
 
   useEffect(() => {
     void loadOrderDetail();
-  }, [loadOrderDetail]);
+    if (id) void loadOrderRefunds(id);
+  }, [loadOrderDetail, loadOrderRefunds, id]);
 
   useEffect(() => {
     if (!order?.orderNumber || !can(Permissions.INVOICES_VIEW)) return;
@@ -562,7 +645,7 @@ export default function AdminOrderDetailPage(): React.ReactElement {
                     }}
                   />
                   <p style={{ margin: '0.5rem 0 0', fontSize: '0.75rem', color: '#8A2525', fontWeight: 600 }}>
-                    ⚠️ Notice: Cancellation terminates order fulfillment. Payment refunding is not performed in this phase.
+                    ⚠️ Cancellation terminates fulfillment. Use the "Refund & Money Return" section below to record and return customer money.
                   </p>
                 </div>
               )}
@@ -907,6 +990,369 @@ export default function AdminOrderDetailPage(): React.ReactElement {
             )}
           </div>
         )}
+
+        {/* ── Refund & Money Return Management ── */}
+        <div
+          id="admin-refund-section"
+          style={{
+            position: 'relative',
+            background: 'linear-gradient(180deg, #FFF9F0 0%, #FFFDF8 100%)',
+            borderRadius: '1rem',
+            padding: '1.5rem',
+            border: '2px solid #F0C060',
+            boxShadow: '0 4px 20px rgba(176, 112, 0, 0.08)',
+            overflow: 'hidden',
+          }}
+        >
+          <ArtisanalFoliageCorner size={28} opacity={0.15} />
+
+          {/* Header */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
+            <div>
+              <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: 0, fontFamily: 'serif' }}>
+                💰 Refund &amp; Money Return
+              </h2>
+              <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#7C7267' }}>
+                Record refunds for cancelled or returned orders. All refunds are tracked in the finance ledger.
+              </p>
+            </div>
+            <button
+              onClick={() => {
+                setShowRefundModal(true);
+                setRefundError(null);
+                setRefundSuccess(null);
+                if (order) loadOrderRefunds(order.id);
+              }}
+              style={{
+                padding: '0.6rem 1.25rem',
+                fontSize: '0.875rem',
+                fontWeight: 700,
+                color: '#FFFFFF',
+                background: 'linear-gradient(135deg, #073327 0%, #0F5132 100%)',
+                border: 'none',
+                borderRadius: '0.625rem',
+                cursor: 'pointer',
+                boxShadow: '0 2px 8px rgba(7, 51, 39, 0.25)',
+              }}
+            >
+              + Process Refund
+            </button>
+          </div>
+
+          {/* Stats Row */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem', marginBottom: '1.25rem' }}>
+            {[
+              { label: 'Amount Paid', value: formatCurrency(order?.totalAmount ?? 0), color: '#073327', bg: '#E8F4ED' },
+              { label: 'Refunds Issued', value: formatCurrency(orderRefunds.reduce((s: number, r: any) => s + (r.amount || 0), 0)), color: '#8A2525', bg: '#FBECEB' },
+              { label: 'Net Retained', value: formatCurrency(Math.max(0, (order?.totalAmount ?? 0) - orderRefunds.reduce((s: number, r: any) => s + (r.amount || 0), 0))), color: '#5C554D', bg: '#FAF8F4' },
+              { label: 'Refund Count', value: String(orderRefunds.length), color: '#B07000', bg: '#FFF3CD' },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                style={{
+                  backgroundColor: stat.bg,
+                  borderRadius: '0.75rem',
+                  padding: '0.85rem 1rem',
+                  border: '1px solid rgba(0,0,0,0.06)',
+                }}
+              >
+                <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#7C7267', marginBottom: '0.3rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{stat.label}</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 800, color: stat.color }}>{stat.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Refund Success Banner */}
+          {refundSuccess && (
+            <div style={{ backgroundColor: '#E8F4ED', border: '1px solid #B2DFCC', borderRadius: '0.5rem', padding: '0.75rem 1rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#073327', fontWeight: 600, fontSize: '0.875rem' }}>
+              ✅ {refundSuccess}
+            </div>
+          )}
+
+          {/* Refund History List */}
+          {loadingRefunds ? (
+            <p style={{ color: '#7C7267', fontSize: '0.875rem' }}>Loading refund records…</p>
+          ) : orderRefunds.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '1.5rem', backgroundColor: '#FAF8F4', borderRadius: '0.75rem', border: '1px dashed #D4C8B0' }}>
+              <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>💸</div>
+              <p style={{ margin: 0, color: '#7C7267', fontSize: '0.875rem' }}>No refunds recorded yet.</p>
+              <p style={{ margin: '0.25rem 0 0', color: '#B0A898', fontSize: '0.8rem' }}>Click "Process Refund" to record a refund for this order.</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {orderRefunds.map((r: any, idx: number) => (
+                <div
+                  key={r.id || idx}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    padding: '0.85rem 1rem',
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '0.625rem',
+                    border: '1px solid #E8DFD1',
+                    flexWrap: 'wrap',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, color: '#073327', fontSize: '0.9rem' }}>
+                      {formatCurrency(r.amount || 0)}
+                      <span style={{ marginLeft: '0.5rem', fontSize: '0.75rem', fontWeight: 600, color: '#7C7267' }}>
+                        via {r.notes?.match(/Method: ([^|]+)/)?.[1]?.trim() ?? 'Manual'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#7C7267', marginTop: '0.2rem' }}>
+                      {r.reason || 'Refund'} • {r.createdAt ? formatDate(r.createdAt) : 'Just now'}
+                    </div>
+                    {r.notes && (
+                      <div style={{ fontSize: '0.75rem', color: '#B0A898', marginTop: '0.15rem' }}>{r.notes}</div>
+                    )}
+                  </div>
+                  <span
+                    style={{
+                      padding: '0.2rem 0.65rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      backgroundColor: r.status === 'COMPLETED' ? '#E8F4ED' : '#FFF3CD',
+                      color: r.status === 'COMPLETED' ? '#073327' : '#B07000',
+                      border: `1px solid ${r.status === 'COMPLETED' ? '#B2DFCC' : '#F0C060'}`,
+                    }}
+                  >
+                    {r.status || 'RECORDED'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ── Refund Modal ── */}
+          {showRefundModal && (
+            <div
+              style={{
+                position: 'fixed',
+                inset: 0,
+                backgroundColor: 'rgba(0,0,0,0.45)',
+                zIndex: 9999,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '1rem',
+              }}
+              onClick={(e) => { if (e.target === e.currentTarget) setShowRefundModal(false); }}
+            >
+              <div
+                style={{
+                  background: '#FFFFFF',
+                  borderRadius: '1rem',
+                  padding: '2rem',
+                  width: '100%',
+                  maxWidth: '480px',
+                  boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
+                  border: '1px solid #E8DFD1',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#073327', fontFamily: 'serif' }}>
+                    💸 Process Refund
+                  </h3>
+                  <button
+                    onClick={() => setShowRefundModal(false)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.25rem', color: '#7C7267', lineHeight: 1 }}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <form onSubmit={handleProcessRefund}>
+                  {/* Refund Type */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#073327', marginBottom: '0.4rem' }}>
+                      Refund Type
+                    </label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
+                      {(['full', 'partial', 'delivery'] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setRefundMode(mode)}
+                          style={{
+                            padding: '0.6rem 0.5rem',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            borderRadius: '0.5rem',
+                            border: `2px solid ${refundMode === mode ? '#073327' : '#E8DFD1'}`,
+                            backgroundColor: refundMode === mode ? '#073327' : '#FFFFFF',
+                            color: refundMode === mode ? '#FFFFFF' : '#5C554D',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {mode === 'full' ? '💯 Full' : mode === 'partial' ? '✂️ Partial' : '🚚 Delivery'}
+                        </button>
+                      ))}
+                    </div>
+                    <p style={{ margin: '0.4rem 0 0', fontSize: '0.75rem', color: '#7C7267' }}>
+                      {refundMode === 'full'
+                        ? `Full refund of ${formatCurrency(order?.totalAmount ?? 0)}`
+                        : refundMode === 'delivery'
+                        ? 'Refund only the delivery charge paid'
+                        : 'Enter a custom partial amount below'}
+                    </p>
+                  </div>
+
+                  {/* Custom Amount */}
+                  {refundMode === 'partial' && (
+                    <div style={{ marginBottom: '1rem' }}>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#073327', marginBottom: '0.4rem' }}>
+                        Refund Amount (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.01"
+                        placeholder="Enter amount in Rupees"
+                        value={customRefundAmountRupees}
+                        onChange={(e) => setCustomRefundAmountRupees(e.target.value)}
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.85rem',
+                          borderRadius: '0.5rem',
+                          border: '1.5px solid #D4C8B0',
+                          fontSize: '0.9rem',
+                          color: '#2A2521',
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                    </div>
+                  )}
+
+                  {/* Reason */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#073327', marginBottom: '0.4rem' }}>
+                      Reason
+                    </label>
+                    <select
+                      value={refundReason}
+                      onChange={(e) => setRefundReason(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '0.5rem',
+                        border: '1.5px solid #D4C8B0',
+                        fontSize: '0.875rem',
+                        color: '#2A2521',
+                        backgroundColor: '#FFFFFF',
+                      }}
+                    >
+                      <option value="Customer Order Cancellation">Customer Order Cancellation</option>
+                      <option value="Admin Cancelled Order">Admin Cancelled Order</option>
+                      <option value="Product Return">Product Return</option>
+                      <option value="Damaged Product">Damaged Product</option>
+                      <option value="Wrong Product Delivered">Wrong Product Delivered</option>
+                      <option value="Customer Not Satisfied">Customer Not Satisfied</option>
+                      <option value="Delivery Failed">Delivery Failed</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  {/* Refund Method */}
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#073327', marginBottom: '0.4rem' }}>
+                      Refund Method
+                    </label>
+                    <select
+                      value={refundMethod}
+                      onChange={(e) => setRefundMethod(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '0.5rem',
+                        border: '1.5px solid #D4C8B0',
+                        fontSize: '0.875rem',
+                        color: '#2A2521',
+                        backgroundColor: '#FFFFFF',
+                      }}
+                    >
+                      <option value="PAYMENT_GATEWAY">Payment Gateway (original method)</option>
+                      <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
+                      <option value="UPI">UPI</option>
+                      <option value="CASH">Cash</option>
+                      <option value="STORE_CREDIT">Store Credit / Wallet</option>
+                    </select>
+                  </div>
+
+                  {/* Reference / Notes */}
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#073327', marginBottom: '0.4rem' }}>
+                      Reference / Notes (optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Transaction ID, UTR, or any reference…"
+                      value={refundReferenceNotes}
+                      onChange={(e) => setRefundReferenceNotes(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem',
+                        borderRadius: '0.5rem',
+                        border: '1.5px solid #D4C8B0',
+                        fontSize: '0.875rem',
+                        color: '#2A2521',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  </div>
+
+                  {refundError && (
+                    <div style={{ backgroundColor: '#FBECEB', border: '1px solid #F1BCB9', borderRadius: '0.5rem', padding: '0.65rem 0.85rem', marginBottom: '1rem', color: '#8A2525', fontSize: '0.85rem', fontWeight: 600 }}>
+                      ⚠️ {refundError}
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', gap: '0.75rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowRefundModal(false)}
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem',
+                        fontSize: '0.875rem',
+                        fontWeight: 700,
+                        color: '#5C554D',
+                        backgroundColor: '#F5F0E8',
+                        border: '1px solid #D4C8B0',
+                        borderRadius: '0.625rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingRefund}
+                      style={{
+                        flex: 2,
+                        padding: '0.75rem',
+                        fontSize: '0.875rem',
+                        fontWeight: 700,
+                        color: '#FFFFFF',
+                        background: submittingRefund ? '#B0A898' : 'linear-gradient(135deg, #073327 0%, #0F5132 100%)',
+                        border: 'none',
+                        borderRadius: '0.625rem',
+                        cursor: submittingRefund ? 'not-allowed' : 'pointer',
+                        boxShadow: submittingRefund ? 'none' : '0 2px 8px rgba(7, 51, 39, 0.25)',
+                      }}
+                    >
+                      {submittingRefund ? 'Processing…' : '✓ Record Refund'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Audit Trail History */}
         <div

@@ -196,6 +196,53 @@ export function FeaturedProductCarousel({
         .featured-carousel-section {
           padding: clamp(3rem, 6vw, 5rem) 1rem;
         }
+        [data-theme='dark'] .featured-carousel-section {
+          background-color: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .featured-product-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+        [data-theme='dark'] .featured-product-card:hover {
+          border-color: #C48B28 !important;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+        }
+        [data-theme='dark'] .featured-card-img-wrap {
+          background: radial-gradient(circle, #10261C 15%, #0B1D15 70%, #07150E 100%) !important;
+        }
+        [data-theme='dark'] .featured-card-title {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .featured-card-price {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .featured-carousel-header button {
+          background-color: #0D2218 !important;
+          color: #FAF6ED !important;
+          border-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .featured-carousel-header button:hover {
+          background-color: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #F3C55C !important;
+        }
+        [data-theme='dark'] #home-btn-all-products {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] #home-btn-all-products:hover {
+          background-color: #143525 !important;
+          border-color: #C48B28 !important;
+          color: #F3C55C !important;
+        }
+        [data-theme='dark'] .featured-card-badge-wood {
+          background: rgba(13, 34, 24, 0.95) !important;
+          color: #F3C55C !important;
+          border-color: rgba(196, 139, 40, 0.35) !important;
+        }
         .featured-carousel-header {
           display: flex;
           align-items: flex-end;

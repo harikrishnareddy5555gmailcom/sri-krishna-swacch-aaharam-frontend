@@ -9,8 +9,11 @@
       content="Sri Krishna Swacch Aaharam — Pure cold pressed oils and natural foods in Macherla. Trusted quality, authentic traditional taste since 2019."
     />
     <title>Sri Krishna Swacch Aaharam | Cold Pressed Oils &amp; Natural Foods</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/logo.jpg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=3" />
+    <link rel="shortcut icon" href="/favicon.ico?v=3" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Sri Krishna Swacch Aaharam | Cold Pressed Oils &amp; Natural Foods" />
     <meta property="og:description" content="Pure cold pressed oils and natural foods in Macherla. Fresh, authentic, and trusted since 2019. Phone: 9491337723." />
@@ -29,12 +32,13 @@
       (function() {
         try {
           var saved = localStorage.getItem('sksa_theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved || (prefersDark ? 'dark' : 'light');
+          var theme = saved === 'dark' ? 'dark' : 'light';
           if (theme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
+            document.body && document.body.setAttribute('data-theme', 'dark');
           } else {
             document.documentElement.removeAttribute('data-theme');
+            document.body && document.body.removeAttribute('data-theme');
           }
         } catch (e) {}
       })();

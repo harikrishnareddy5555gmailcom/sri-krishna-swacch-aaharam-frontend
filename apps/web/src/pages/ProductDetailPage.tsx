@@ -245,7 +245,7 @@ export default function ProductDetailPage(): React.ReactElement {
         <Header />
         <div className="container" style={{ flex: 1, padding: '4rem 1rem', textAlign: 'center' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
-            <VishkaraaBrandMark size={56} color="#073327" accentColor="#c48b28" />
+            <VishkaraaBrandMark size={56} />
           </div>
           <h1 style={{ marginTop: '0.5rem', color: '#073327' }}>Product Not Found</h1>
           <p style={{ color: 'var(--color-text-subtle)', marginBottom: '2rem' }}>{error ?? 'This product is no longer available.'}</p>
@@ -1016,7 +1016,7 @@ export default function ProductDetailPage(): React.ReactElement {
                         gap: '0.5rem',
                       }}
                     >
-                      <VishkaraaBrandMark size={22} color="#073327" accentColor="#C48B28" /> Uses &amp; Features
+                      <VishkaraaBrandMark size={22} /> Uses &amp; Features
                     </h2>
                     <ul
                       style={{

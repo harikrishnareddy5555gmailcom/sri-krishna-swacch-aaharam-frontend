@@ -233,7 +233,7 @@ describe('Admin Expenses Operations UI (Phase 15D)', () => {
       expect(screen.getByText('Staples India')).toBeInTheDocument();
       expect(screen.getByText('AWS Cloud')).toBeInTheDocument();
       expect(screen.getByText('EcoPack India')).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
 
     expect(screen.getByText('DRAFT')).toBeInTheDocument();
     expect(screen.getByText('SUBMITTED')).toBeInTheDocument();

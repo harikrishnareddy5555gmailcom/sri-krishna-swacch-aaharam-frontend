@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 
 export interface SmartProductImageProps {
-  src?: string | null;
+  src?: string | null | undefined;
   alt: string;
-  className?: string;
-  style?: React.CSSProperties;
-  aspectRatio?: string;
-  loading?: 'lazy' | 'eager';
-  objectFit?: 'contain' | 'cover';
-  category?: string;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
+  aspectRatio?: string | undefined;
+  loading?: 'lazy' | 'eager' | undefined;
+  objectFit?: 'contain' | 'cover' | undefined;
+  category?: string | undefined;
 }
 
 /**
@@ -158,7 +158,7 @@ export function SmartProductImage({
               whiteSpace: 'nowrap',
             }}
           >
-            {alt || 'Pure Natural Food'}
+            {category || 'Cold-Pressed Oil'}
           </span>
           <span
             style={{
@@ -167,9 +167,10 @@ export function SmartProductImage({
               color: '#C48B28',
               letterSpacing: '0.04em',
               marginTop: '0.1rem',
+              textTransform: 'uppercase',
             }}
           >
-            {category}
+            100% Pure & Natural
           </span>
         </div>
       )}

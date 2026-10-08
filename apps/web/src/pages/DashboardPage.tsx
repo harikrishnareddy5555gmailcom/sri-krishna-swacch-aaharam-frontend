@@ -99,7 +99,7 @@ export default function DashboardPage(): React.ReactElement {
         style={{
           backgroundColor: '#FAF8F4',
           minHeight: 'calc(100vh - 68px)',
-          padding: '2rem 1rem 4rem',
+          padding: 'clamp(0.75rem, 3vw, 2rem) clamp(0.75rem, 3vw, 1rem) 4rem',
           fontFamily: 'var(--font-family-sans)',
           width: '100%',
           maxWidth: '100vw',
@@ -213,8 +213,8 @@ export default function DashboardPage(): React.ReactElement {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
-              gap: '1rem',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, 45%), 1fr))',
+              gap: '0.875rem',
               marginBottom: '1.75rem',
             }}
           >
@@ -532,7 +532,7 @@ export default function DashboardPage(): React.ReactElement {
                   marginBottom: '1rem',
                 }}
               >
-                <VishkaraaBrandMark size={36} color="#073327" accentColor="#C48B28" />
+                <VishkaraaBrandMark size={44} />
               </div>
               <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#073327', margin: '0 0 0.5rem 0', fontFamily: 'var(--font-family-display)' }}>
                 Welcome to Sri Krishna Swacch Aaharam
@@ -715,7 +715,7 @@ export default function DashboardPage(): React.ReactElement {
             <ArtisanalFoliageCorner size={36} color="#073327" style={{ position: 'absolute', top: 0, right: 0, pointerEvents: 'none' }} />
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <VishkaraaBrandMark size={28} color="#073327" accentColor="#C48B28" />
+                <VishkaraaBrandMark size={28} />
                 <span style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.05em', color: '#C48B28', textTransform: 'uppercase' }}>
                   Traditional Wooden-Ghani Heritage
                 </span>
@@ -750,6 +750,45 @@ export default function DashboardPage(): React.ReactElement {
           </div>
         </div>
       </div>
+
+      <style>{`
+        [data-theme='dark'] #dashboard-page,
+        [data-theme='dark'] #dashboard-page > div {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #dashboard-heading {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #dashboard-page > div > div > div {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        [data-theme='dark'] #dashboard-page h1,
+        [data-theme='dark'] #dashboard-page h2,
+        [data-theme='dark'] #dashboard-page h3 {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #dashboard-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #dashboard-page a:not(#dashboard-nav-products):not([style*="linear-gradient(135deg"]) {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #dashboard-page button:not([style*="linear-gradient"]) {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+      `}</style>
     </PageShell>
   );
 }

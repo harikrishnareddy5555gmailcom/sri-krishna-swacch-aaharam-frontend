@@ -299,15 +299,22 @@ export default function LoginPage(): React.ReactElement {
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
+        backgroundColor: '#FAF8F4',
         fontFamily: 'var(--font-family-sans)',
+        overflowX: 'hidden',
       }}
     >
       {/* ── Left: Brand panel ──────────────────────────────────────────── */}
       <div
+        id="login-brand-panel"
         aria-hidden="true"
         style={{
-          position: 'relative',
-          overflow: 'hidden',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          minHeight: '100vh',
+          maxHeight: '100vh',
+          overflowY: 'auto',
           background: 'linear-gradient(180deg, #073327 0%, #0F4D3A 100%)',
           display: 'flex',
           flexDirection: 'column',
@@ -338,83 +345,142 @@ export default function LoginPage(): React.ReactElement {
             zIndex: 1,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
+            justifyContent: 'center',
+            alignItems: 'center',
             height: '100%',
-            padding: '3rem',
+            minHeight: '100vh',
+            padding: '2.5rem 2.5rem',
             boxSizing: 'border-box',
+            textAlign: 'center',
           }}
         >
-          {/* Logo link */}
+          {/* Centered Large Brand Logo & Crest */}
           <Link
             to="/"
             id="auth-brand-logo"
+            aria-label="Sri Krishna Swacch Aaharam Home"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
               textDecoration: 'none',
-              alignSelf: 'flex-start',
+              display: 'inline-flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              marginBottom: '1.5rem',
+              transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
           >
-            <BrandLogo size={48} inverted={true} showText={true} />
-          </Link>
-
-          {/* Heritage Artisanal Badges Preview */}
-          <div style={{ marginTop: 'auto', marginBottom: '2rem' }}>
             <div
               style={{
-                display: 'flex',
-                gap: '0.75rem',
-                marginBottom: '1.75rem',
+                position: 'relative',
+                padding: '8px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, rgba(244, 211, 137, 0.45) 0%, rgba(196, 139, 40, 0.25) 50%, rgba(7, 51, 39, 0.4) 100%)',
+                boxShadow: '0 12px 36px rgba(0, 0, 0, 0.4), 0 0 24px rgba(196, 139, 40, 0.35)',
+                border: '2.5px solid rgba(244, 211, 137, 0.75)',
               }}
             >
-              <ArtisanalTileIcon size={44} tilePadding={4}>
-                <ArtisanalLedgerIcon size={28} />
-              </ArtisanalTileIcon>
-              <ArtisanalTileIcon size={44} tilePadding={4}>
-                <ArtisanalBottlesIcon size={28} />
-              </ArtisanalTileIcon>
-              <ArtisanalTileIcon size={44} tilePadding={4}>
-                <ArtisanalScrollsIcon size={28} />
-              </ArtisanalTileIcon>
-              <ArtisanalTileIcon size={44} tilePadding={4}>
-                <ArtisanalGearsIcon size={28} />
-              </ArtisanalTileIcon>
+              <img
+                src="/logo-clean.jpg"
+                alt="Sri Krishna Swacch Aaharam"
+                style={{
+                  width: '120px',
+                  height: '120px',
+                  borderRadius: '50%',
+                  objectFit: 'contain',
+                  display: 'block',
+                  backgroundColor: '#073327',
+                  boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.3)',
+                }}
+              />
             </div>
+          </Link>
 
-            {/* Pull-quote */}
-            <blockquote
+          {/* Large Centered Brand Name */}
+          <h1
+            style={{
+              fontFamily: 'serif',
+              fontSize: 'clamp(1.85rem, 2.8vw, 2.5rem)',
+              fontWeight: 800,
+              color: '#FFFDF9',
+              lineHeight: 1.2,
+              letterSpacing: '-0.02em',
+              margin: '0 0 0.5rem 0',
+              textAlign: 'center',
+              textShadow: '0 2px 10px rgba(0, 0, 0, 0.4)',
+            }}
+          >
+            Sri Krishna Swacch Aaharam
+          </h1>
+
+          {/* Elegant Tagline in Gold */}
+          <p
+            style={{
+              fontSize: 'clamp(0.95rem, 1.25vw, 1.15rem)',
+              fontWeight: 600,
+              color: '#F4D389',
+              letterSpacing: '0.05em',
+              margin: '0 0 1.75rem 0',
+              textAlign: 'center',
+              textTransform: 'uppercase',
+            }}
+          >
+            Cold Pressed Oils &amp; Natural Foods
+          </p>
+
+          {/* Heritage Quote Box */}
+          <div
+            style={{
+              maxWidth: '380px',
+              width: '100%',
+              background: 'rgba(255, 255, 255, 0.06)',
+              backdropFilter: 'blur(10px)',
+              border: '1.5px solid rgba(196, 139, 40, 0.35)',
+              borderRadius: '20px',
+              padding: '1.35rem 1.75rem',
+              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.25)',
+              margin: '0 auto 2rem auto',
+            }}
+          >
+            <p
               style={{
-                margin: 0,
-                padding: 0,
-                borderLeft: '3px solid #C48B28',
-                paddingLeft: '1.25rem',
+                fontFamily: 'serif',
+                fontSize: '1.1rem',
+                fontStyle: 'italic',
+                color: '#FAF6ED',
+                lineHeight: 1.5,
+                margin: '0 0 0.75rem 0',
               }}
             >
-              <p
-                style={{
-                  fontFamily: 'serif',
-                  fontSize: 'clamp(1.35rem, 2.5vw, 1.85rem)',
-                  fontWeight: 600,
-                  color: '#FFFDF9',
-                  lineHeight: 1.35,
-                  letterSpacing: '-0.01em',
-                  margin: '0 0 0.85rem 0',
-                }}
-              >
-                "Pure cold-pressed oils &amp;
-                <br />natural foods."
-              </p>
-              <footer
-                style={{
-                  fontSize: '0.85rem',
-                  color: '#C48B28',
-                  fontWeight: 600,
-                  letterSpacing: '0.04em',
-                }}
-              >
-                — Sri Krishna Swacch Aaharam
-              </footer>
-            </blockquote>
+              "Traditional Marachekku Wood-Pressed Oils, single-origin natural harvest, delivered pure to your home."
+            </p>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                color: '#F4D389',
+                letterSpacing: '0.08em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <span>✦</span> 100% Pure • Traditional Chekku <span>✦</span>
+            </div>
+          </div>
+
+          {/* Footer promise */}
+          <div
+            style={{
+              fontSize: '0.8rem',
+              color: 'rgba(218, 235, 226, 0.7)',
+              letterSpacing: '0.03em',
+              textAlign: 'center',
+              flexShrink: 0,
+            }}
+          >
+            Traditional Marachekku Methods • Zero Additives • 100% Pure
           </div>
         </div>
       </div>
@@ -426,22 +492,23 @@ export default function LoginPage(): React.ReactElement {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          padding: '3rem 2rem',
-          background: '#FAF8F4',
-          overflowY: 'auto',
+          padding: '1.5rem',
+          background: 'radial-gradient(ellipse at 80% 20%, rgba(196, 139, 40, 0.05) 0%, #FAF8F4 70%)',
+          minHeight: '100vh',
+          boxSizing: 'border-box',
         }}
       >
         <div
           style={{
             width: '100%',
-            maxWidth: '460px',
+            maxWidth: '430px',
             position: 'relative',
             overflow: 'hidden',
             background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
             border: '1.5px solid #E8DFD1',
-            borderRadius: '24px',
-            boxShadow: '0 12px 36px rgba(7, 51, 39, 0.08)',
-            padding: '2.5rem 2.25rem',
+            borderRadius: '20px',
+            boxShadow: '0 16px 44px -10px rgba(7, 51, 39, 0.1), 0 2px 6px rgba(0,0,0,0.03)',
+            padding: '1.75rem 2rem',
             boxSizing: 'border-box',
           }}
         >
@@ -456,16 +523,16 @@ export default function LoginPage(): React.ReactElement {
             }}
             aria-hidden="true"
           >
-            <ArtisanalFoliageCorner size={64} color="#073327" goldColor="#C48B28" />
+            <ArtisanalFoliageCorner size={60} color="#073327" goldColor="#C48B28" />
           </div>
 
           {/* Mobile brand logo */}
           <div
             className="auth-mobile-logo"
-            style={{ display: 'none', marginBottom: '1.5rem', textAlign: 'center' }}
+            style={{ display: 'none', marginBottom: '1.25rem', textAlign: 'center' }}
           >
             <Link to="/" id="auth-mobile-brand" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <BrandLogo size={44} showText={true} />
+              <BrandLogo size={40} showText={true} />
             </Link>
           </div>
 
@@ -474,63 +541,59 @@ export default function LoginPage(): React.ReactElement {
             id="login-heading"
             style={{
               fontFamily: 'serif',
-              fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
+              fontSize: '1.65rem',
               fontWeight: 700,
               color: '#073327',
               letterSpacing: '-0.02em',
-              margin: '0 0 0.4rem 0',
+              margin: '0 0 0.25rem 0',
             }}
           >
             Welcome back
           </h1>
           <p
             style={{
-              fontSize: '0.875rem',
+              fontSize: '0.8rem',
               color: '#5C6E66',
-              margin: '0 0 1.5rem 0',
-              lineHeight: 1.5,
+              margin: '0 0 1rem 0',
+              lineHeight: 1.45,
             }}
           >
-            Sign in to your Sri Krishna Swacch Aaharam account to manage orders, catalog, and governance.
+            Sign in to manage orders, catalog, and governance.
           </p>
 
-          {/* ── Admin & Staff Quick Access Bar ── */}
+          {/* ── Admin & Staff Quick Access Bar (Compact 1-row) ── */}
           <div
             style={{
-              background: '#FFFDF9',
-              border: '1.5px solid #E8DFD1',
-              borderRadius: '16px',
-              padding: '0.85rem 1rem',
-              marginBottom: '1.5rem',
-              boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
+              background: 'rgba(245, 239, 230, 0.5)',
+              border: '1px solid #E8DFD1',
+              borderRadius: '12px',
+              padding: '0.45rem 0.75rem',
+              marginBottom: '1rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#C48B28', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                <ArtisanalShieldIcon size={16} /> Admin &amp; Staff Gateway
-              </span>
-              <span style={{ fontSize: '0.72rem', color: '#7A8C82', fontWeight: 500 }}>1-Click Fill</span>
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#C48B28', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', whiteSpace: 'nowrap' }}>
+              <ArtisanalShieldIcon size={14} /> 1-Click Fill
+            </span>
+            <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => handleQuickFill('superadmin@vishkaraa.local', 'Vishkaraa@Dev123')}
                 style={{
-                  flex: 1,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.4rem',
-                  padding: '0.5rem 0.75rem',
-                  fontSize: '0.78rem',
+                  gap: '0.3rem',
+                  padding: '0.3rem 0.65rem',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   borderRadius: '9999px',
-                  border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                  border: '1px solid rgba(196, 139, 40, 0.4)',
                   background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
                   color: '#FFFDF9',
                   cursor: 'pointer',
-                  minHeight: '38px',
-                  boxShadow: '0 2px 6px rgba(7, 51, 39, 0.15)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -540,21 +603,17 @@ export default function LoginPage(): React.ReactElement {
                 type="button"
                 onClick={() => handleQuickFill('admin@vishkaraa.local', 'Vishkaraa@Dev123')}
                 style={{
-                  flex: 1,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.4rem',
-                  padding: '0.5rem 0.75rem',
-                  fontSize: '0.78rem',
+                  gap: '0.3rem',
+                  padding: '0.3rem 0.65rem',
+                  fontSize: '0.74rem',
                   fontWeight: 700,
                   borderRadius: '9999px',
-                  border: '1.5px solid rgba(255, 255, 255, 0.3)',
+                  border: '1px solid #C48B28',
                   background: 'linear-gradient(135deg, #C48B28 0%, #A67118 100%)',
                   color: '#FFFFFF',
                   cursor: 'pointer',
-                  minHeight: '38px',
-                  boxShadow: '0 2px 6px rgba(196, 139, 40, 0.2)',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -570,9 +629,9 @@ export default function LoginPage(): React.ReactElement {
                 display: 'flex',
                 backgroundColor: '#F3EFE6',
                 borderRadius: '9999px',
-                padding: '0.3rem',
-                marginBottom: '1.5rem',
-                gap: '0.3rem',
+                padding: '0.25rem',
+                marginBottom: '1rem',
+                gap: '0.25rem',
               }}
             >
               <button
@@ -585,17 +644,17 @@ export default function LoginPage(): React.ReactElement {
                 }}
                 style={{
                   flex: 1,
-                  padding: '0.55rem 0.75rem',
-                  fontSize: '0.825rem',
+                  padding: '0.45rem 0.65rem',
+                  fontSize: '0.78rem',
                   fontWeight: 700,
                   borderRadius: '9999px',
                   border: 'none',
                   cursor: 'pointer',
                   background: authMode === 'password' ? 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)' : 'transparent',
                   color: authMode === 'password' ? '#FFFDF9' : '#5C6E66',
-                  boxShadow: authMode === 'password' ? '0 2px 8px rgba(7, 51, 39, 0.15)' : 'none',
+                  boxShadow: authMode === 'password' ? '0 2px 6px rgba(7, 51, 39, 0.15)' : 'none',
                   transition: 'all 0.15s ease',
-                  minHeight: '40px',
+                  minHeight: '34px',
                 }}
               >
                 ✉️ Email &amp; Password
@@ -610,17 +669,17 @@ export default function LoginPage(): React.ReactElement {
                 }}
                 style={{
                   flex: 1,
-                  padding: '0.55rem 0.75rem',
-                  fontSize: '0.825rem',
+                  padding: '0.45rem 0.65rem',
+                  fontSize: '0.78rem',
                   fontWeight: 700,
                   borderRadius: '9999px',
                   border: 'none',
                   cursor: 'pointer',
                   background: authMode === 'phone' ? 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)' : 'transparent',
                   color: authMode === 'phone' ? '#FFFDF9' : '#5C6E66',
-                  boxShadow: authMode === 'phone' ? '0 2px 8px rgba(7, 51, 39, 0.15)' : 'none',
+                  boxShadow: authMode === 'phone' ? '0 2px 6px rgba(7, 51, 39, 0.15)' : 'none',
                   transition: 'all 0.15s ease',
-                  minHeight: '40px',
+                  minHeight: '34px',
                 }}
               >
                 📱 Mobile OTP
@@ -855,7 +914,7 @@ export default function LoginPage(): React.ReactElement {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.75rem',
-                  margin: '1.5rem 0',
+                  margin: '1rem 0',
                 }}
                 aria-hidden="true"
               >
@@ -874,17 +933,17 @@ export default function LoginPage(): React.ReactElement {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '0.75rem',
-                  padding: '0.75rem 1.25rem',
+                  gap: '0.65rem',
+                  padding: '0.55rem 1.25rem',
                   borderRadius: '9999px',
                   border: '1.5px solid #E8DFD1',
                   backgroundColor: '#FFFFFF',
                   color: '#073327',
-                  fontSize: '0.9rem',
+                  fontSize: '0.85rem',
                   fontWeight: 700,
                   cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                  boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
-                  minHeight: '44px',
+                  boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
+                  minHeight: '40px',
                   transition: 'all 0.15s ease',
                 }}
               >
@@ -901,7 +960,7 @@ export default function LoginPage(): React.ReactElement {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.75rem',
-                margin: '1.75rem 0',
+                margin: '1.25rem 0',
               }}
               aria-hidden="true"
             >
@@ -915,9 +974,9 @@ export default function LoginPage(): React.ReactElement {
           <p
             style={{
               textAlign: 'center',
-              fontSize: '0.875rem',
+              fontSize: '0.825rem',
               color: '#5C6E66',
-              marginTop: '1.75rem',
+              marginTop: '1.15rem',
               marginBottom: 0,
             }}
           >
@@ -942,9 +1001,10 @@ export default function LoginPage(): React.ReactElement {
           <p
             style={{
               textAlign: 'center',
-              fontSize: '0.8rem',
+              fontSize: '0.78rem',
               color: '#7A8C82',
-              marginTop: '1.25rem',
+              marginTop: '0.85rem',
+              marginBottom: 0,
             }}
           >
             <Link
@@ -960,7 +1020,7 @@ export default function LoginPage(): React.ReactElement {
 
       {/* ── Responsive: single column on mobile ─────────────────────────── */}
       <style>{`
-        @media (max-width: 767px) {
+        @media (max-width: 992px) {
           #login-page {
             grid-template-columns: 1fr !important;
           }
@@ -971,6 +1031,93 @@ export default function LoginPage(): React.ReactElement {
             display: flex !important;
             justify-content: center;
           }
+        }
+
+        /* ── Rich Hover & Interactive Micro-Interactions ── */
+        #login-submit-btn {
+          transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, filter 0.2s ease !important;
+        }
+        #login-submit-btn:hover:not(:disabled) {
+          transform: translateY(-2px) !important;
+          box-shadow: 0 8px 24px rgba(7, 51, 39, 0.35) !important;
+          filter: brightness(1.05) !important;
+        }
+        #login-submit-btn:active:not(:disabled) {
+          transform: translateY(0) scale(0.98) !important;
+        }
+
+        #login-google-btn {
+          transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+        }
+        #login-google-btn:hover:not(:disabled) {
+          transform: translateY(-2px) !important;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08) !important;
+          border-color: #C48B28 !important;
+        }
+
+        #login-signup-link {
+          transition: color 0.18s ease, border-color 0.18s ease;
+        }
+        #login-signup-link:hover {
+          color: #C48B28 !important;
+          border-bottom-color: #073327 !important;
+        }
+
+        #login-back-home {
+          transition: color 0.18s ease, transform 0.18s ease;
+          display: inline-block;
+        }
+        #login-back-home:hover {
+          color: #073327 !important;
+          transform: translateX(-3px);
+        }
+
+        /* ── Dark Mode Overrides for Login Page ── */
+        [data-theme='dark'] #login-page {
+          background-color: var(--color-bg, #07150E) !important;
+        }
+
+        [data-theme='dark'] #login-page > div:last-child {
+          background: #07150E !important;
+        }
+
+        [data-theme='dark'] #login-page > div:last-child > div {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        [data-theme='dark'] #login-heading {
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #login-page p {
+          color: #A3B899 !important;
+        }
+
+        [data-theme='dark'] #login-page div[style*="background: '#FFFDF9'"],
+        [data-theme='dark'] #login-page div[style*="background: #FFFDF9"] {
+          background: #07150E !important;
+          border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] #login-google-btn {
+          background-color: #0A1C14 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
+        [data-theme='dark'] #login-google-btn:hover {
+          background-color: #143525 !important;
+          border-color: #C48B28 !important;
+        }
+
+        [data-theme='dark'] #login-signup-link {
+          color: #F3C55C !important;
+        }
+
+        [data-theme='dark'] #login-back-home {
+          color: #CAD6CF !important;
         }
       `}</style>
     </div>

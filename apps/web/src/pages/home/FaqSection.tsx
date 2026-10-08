@@ -43,10 +43,10 @@ export function FaqSection({ faqsConfig, trustConfig }: FaqSectionProps): React.
       <section
         id="home-faqs"
         aria-labelledby="faq-heading"
+        className="faq-section"
         style={{
-          background: 'linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%)',
-          padding: '5rem 1rem',
-          borderBottom: '1.5px solid #E8DFD1',
+          width: '100%',
+          boxSizing: 'border-box',
         }}
       >
         <div className="container" style={{ maxWidth: '840px', margin: '0 auto' }}>
@@ -156,12 +156,11 @@ export function FaqSection({ faqsConfig, trustConfig }: FaqSectionProps): React.
         <section
           id="contact-footer"
           aria-label="Store quick information"
+          className="contact-footer-section"
           style={{
-            background: 'linear-gradient(135deg, #FAF6EE 0%, #F5EDE0 100%)',
-            borderTop: '1.5px solid #E8DFD1',
-            borderBottom: '1.5px solid #E8DFD1',
             padding: '3rem 1rem',
-            color: '#073327',
+            width: '100%',
+            boxSizing: 'border-box',
           }}
         >
           <div className="container" style={{ maxWidth: '1140px', margin: '0 auto' }}>
@@ -208,6 +207,59 @@ export function FaqSection({ faqsConfig, trustConfig }: FaqSectionProps): React.
       )}
 
       <style>{`
+        .faq-section {
+          background: linear-gradient(180deg, #FAF8F4 0%, #FFFDF9 100%);
+          border-bottom: 1.5px solid #E8DFD1;
+          padding: 5rem 1rem;
+        }
+        .contact-footer-section {
+          background: linear-gradient(135deg, #FAF6EE 0%, #F5EDE0 100%);
+          border-top: 1.5px solid #E8DFD1;
+          border-bottom: 1.5px solid #E8DFD1;
+          color: #073327;
+        }
+        [data-theme='dark'] .faq-section,
+        html[data-theme='dark'] .faq-section {
+          background: #07150E !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .contact-footer-section,
+        html[data-theme='dark'] .contact-footer-section {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .faq-card,
+        html[data-theme='dark'] .faq-card {
+          background: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45) !important;
+        }
+        [data-theme='dark'] #faq-heading,
+        html[data-theme='dark'] #faq-heading {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .faq-badge,
+        html[data-theme='dark'] .faq-badge {
+          color: #F3C55C !important;
+        }
+        [data-theme='dark'] .faq-btn,
+        html[data-theme='dark'] .faq-btn {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .faq-answer,
+        html[data-theme='dark'] .faq-answer {
+          color: #CAD6CF !important;
+        }
+        [data-theme='dark'] .faq-trust-title,
+        html[data-theme='dark'] .faq-trust-title {
+          color: #FAF6ED !important;
+        }
+        [data-theme='dark'] .faq-trust-sub,
+        html[data-theme='dark'] .faq-trust-sub {
+          color: #CAD6CF !important;
+        }
+
         @media (max-width: 640px) {
           #home-faqs {
             padding: 2.25rem 0.85rem 1.75rem !important;

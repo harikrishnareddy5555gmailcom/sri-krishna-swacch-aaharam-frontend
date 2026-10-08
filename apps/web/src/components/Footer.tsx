@@ -33,7 +33,7 @@ export function Footer(): React.ReactElement {
           {/* Column 1: About Sri Krishna Swacch Aaharam & Contact */}
           <div className="footer-brand-col">
             <div style={{ marginBottom: '1rem' }}>
-              <BrandLogo size={48} inverted={true} showText={true} variant="full" />
+              <BrandLogo size={48} inverted={true} showText={true} variant="clean" />
             </div>
             <p
               style={{

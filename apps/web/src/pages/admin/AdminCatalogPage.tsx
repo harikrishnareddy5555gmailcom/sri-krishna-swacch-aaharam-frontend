@@ -359,7 +359,7 @@ function ProductsPanel(): React.ReactElement {
 
       {/* Filter and Search Bar */}
       <div className="admin-filters-bar" style={{ padding: '1rem var(--space-6)', borderBottom: '1px solid var(--color-border)', display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center', background: 'var(--color-bg)' }}>
-        <div style={{ flex: '1', minWidth: '220px' }}>
+        <div style={{ flex: '1', minWidth: 'min(220px, 100%)' }}>
           <input
             id="product-search-input"
             type="search"
@@ -370,7 +370,7 @@ function ProductsPanel(): React.ReactElement {
           />
         </div>
 
-        <div style={{ minWidth: '180px' }}>
+        <div style={{ minWidth: 'min(180px, 45%)', flex: '1' }}>
           <select
             id="product-category-filter"
             value={filterCategoryId}
@@ -386,7 +386,7 @@ function ProductsPanel(): React.ReactElement {
           </select>
         </div>
 
-        <div style={{ minWidth: '160px' }}>
+        <div style={{ minWidth: 'min(160px, 45%)', flex: '1' }}>
           <select
             id="product-stock-filter"
             value={filterStockStatus}
@@ -465,7 +465,7 @@ function ProductsPanel(): React.ReactElement {
                           {primaryMedia ? (
                             <img src={primaryMedia.url} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           ) : (
-                            <VishkaraaBrandMark size={24} color="#073327" accentColor="#c48b28" />
+                            <VishkaraaBrandMark size={28} />
                           )}
                         </div>
                         <div className="product-name-cell">

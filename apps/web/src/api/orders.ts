@@ -141,4 +141,29 @@ export const orderApi = {
       body: JSON.stringify({ approved, notes: finalNotes }),
     });
   },
+
+  /**
+   * Admin retrieves refund summary and list of refunds for an order.
+   */
+  async adminGetRefunds(orderId: string): Promise<any> {
+    return orderFetch<any>(`/admin/orders/${encodeURIComponent(orderId)}/refunds`);
+  },
+
+  /**
+   * Admin creates and records a refund (full or partial) for an order.
+   */
+  async adminCreateRefund(
+    orderId: string,
+    input: { amount: number; reason: string; source?: string; notes?: string },
+  ): Promise<any> {
+    return orderFetch<any>(`/admin/orders/${encodeURIComponent(orderId)}/refunds`, {
+      method: 'POST',
+      body: JSON.stringify({
+        amount: input.amount,
+        reason: input.reason,
+        source: input.source || 'MANUAL',
+        notes: input.notes,
+      }),
+    });
+  },
 };

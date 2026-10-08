@@ -76,9 +76,8 @@ export function StoryCategoryBar(): React.ReactElement {
   return (
     <section
       aria-label="Quick Category Stories"
+      className="story-category-bar"
       style={{
-        background: 'linear-gradient(180deg, #FFFDF9 0%, #FAF6EE 100%)',
-        borderBottom: '1.5px solid #E8DFD1',
         padding: '0.85rem 0.5rem',
         width: '100%',
         boxSizing: 'border-box',
@@ -181,6 +180,25 @@ export function StoryCategoryBar(): React.ReactElement {
       </div>
 
       <style>{`
+        .story-category-bar {
+          background: linear-gradient(180deg, #FFFDF9 0%, #FAF6EE 100%);
+          border-bottom: 1.5px solid #E8DFD1;
+        }
+        [data-theme='dark'] .story-category-bar,
+        html[data-theme='dark'] .story-category-bar {
+          background: #091A12 !important;
+          border-bottom-color: #1B3C2D !important;
+        }
+        [data-theme='dark'] .story-cat-link > div,
+        html[data-theme='dark'] .story-cat-link > div {
+          background: #132D21 !important;
+          border-color: rgba(229, 172, 53, 0.35) !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+        }
+        [data-theme='dark'] .story-cat-link span,
+        html[data-theme='dark'] .story-cat-link span {
+          color: #FAF6ED !important;
+        }
         .story-cat-link:hover div {
           transform: translateY(-2px);
           border-color: #C48B28 !important;
