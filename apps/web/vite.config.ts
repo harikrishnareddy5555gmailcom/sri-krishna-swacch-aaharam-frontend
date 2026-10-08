@@ -9,6 +9,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(import.meta.dirname, './src'),
+      '@vishkaraa/types': resolve(import.meta.dirname, '../../packages/types/src/index.ts'),
+      '@vishkaraa/shared': resolve(import.meta.dirname, '../../packages/shared/src/index.ts'),
     },
   },
   server: {
