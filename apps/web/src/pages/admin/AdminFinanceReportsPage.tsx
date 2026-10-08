@@ -1048,7 +1048,7 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
                           <button
                             type="button"
-                            aria-label="View Account Details"
+                            aria-label="View Details / Drill Down"
                             title="Click to view customer orders and transactions for this account"
                             onClick={() => handleOpenDrillDown(item.account.id)}
                             style={{
