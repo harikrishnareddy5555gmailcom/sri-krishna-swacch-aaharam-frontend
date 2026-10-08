@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "installCommand": "pnpm install --no-frozen-lockfile",
   "buildCommand": "pnpm --filter @vishkaraa/web run build",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
