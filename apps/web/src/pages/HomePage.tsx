@@ -33,7 +33,7 @@ const STATIC_FEATURED: CarouselProduct[] = [
     tagline: 'Pure wood-pressed coconut oil extracted from sun-dried copra.',
     price: 380,
     unit: '1L',
-    imageUrl: '/category-groundnut.jpg',
+    imageUrl: '/hero-natural-foods.jpg',
   },
   {
     id: '3',
@@ -101,10 +101,12 @@ export default function HomePage(): React.ReactElement {
               productObj.imageUrl = '/category-groundnut.jpg';
             } else if (sLower.includes('sesame') || sLower.includes('gingelly')) {
               productObj.imageUrl = '/category-sesame.jpg';
+            } else if (sLower.includes('coconut')) {
+              productObj.imageUrl = '/hero-natural-foods.jpg';
             } else if (item.primaryImage?.url) {
               productObj.imageUrl = item.primaryImage.url;
             } else {
-              productObj.imageUrl = '/category-groundnut.jpg';
+              productObj.imageUrl = '/hero-oil.jpg';
             }
             return productObj;
           });

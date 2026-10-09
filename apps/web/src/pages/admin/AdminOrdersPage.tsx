@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { orderApi } from '../../api/orders.js';
 import { usePermissions } from '../../permissions/PermissionContext.js';
 import { Permissions, type OrderStatus, type AdminOrderListItemDto } from '@vishkaraa/types';
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
 
 function formatCurrency(paise: number): string {
   return new Intl.NumberFormat('en-IN', {
@@ -12,70 +14,341 @@ function formatCurrency(paise: number): string {
   }).format(paise / 100);
 }
 
-function formatDate(isoString: string): string {
-  try {
-    return new Date(isoString).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return isoString;
-  }
+function timeAgo(iso: string): string {
+  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60)    return `${seconds}s ago`;
+  if (seconds < 3600)  return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
-function getStatusBadgeStyle(status: string): { bg: string; color: string } {
-  switch (status) {
-    case 'CONFIRMED':
-      return { bg: '#e0f2fe', color: '#0369a1' };
-    case 'PROCESSING':
-      return { bg: '#f3e8ff', color: '#7e22ce' };
-    case 'SHIPPED':
-      return { bg: '#fef3c7', color: '#b45309' };
-    case 'DELIVERED':
-      return { bg: '#dcfce7', color: '#15803d' };
-    case 'CANCELLED':
-      return { bg: '#fee2e2', color: '#b91c1c' };
-    default:
-      return { bg: '#f3f4f6', color: '#4b5563' };
+// ─── Sub-components ──────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status: string }) {
+  const map: Record<string, { bg: string; color: string; label: string }> = {
+    CONFIRMED:  { bg: '#FEF2F2', color: '#DC2626', label: '🔴 New' },
+    PROCESSING: { bg: '#FFFBEB', color: '#D97706', label: '🟡 Packing' },
+    SHIPPED:    { bg: '#EFF6FF', color: '#2563EB', label: '🔵 Shipped' },
+    DELIVERED:  { bg: '#F0FDF4', color: '#16A34A', label: '✅ Delivered' },
+    CANCELLED:  { bg: '#F3F4F6', color: '#6B7280', label: '❌ Cancelled' },
+  };
+  const s = map[status] ?? { bg: '#F3F4F6', color: '#6B7280', label: status };
+  return (
+    <span style={{
+      background: s.bg,
+      color: s.color,
+      padding: '0.2rem 0.65rem',
+      borderRadius: '9999px',
+      fontSize: '0.72rem',
+      fontWeight: 700,
+      whiteSpace: 'nowrap',
+    }}>
+      {s.label}
+    </span>
+  );
+}
+
+interface QuickStatusButtonProps {
+  orderId: string;
+  nextStatus: OrderStatus;
+  label: string;
+  color: string;
+  bg: string;
+  onDone: () => void;
+}
+
+function QuickStatusButton({ orderId, nextStatus, label, color, bg, onDone }: QuickStatusButtonProps) {
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleClick = async () => {
+    setLoading(true);
+    setErr(null);
+    try {
+      await orderApi.adminUpdateOrderStatus(orderId, { status: nextStatus, notes: '' });
+      setDone(true);
+      timerRef.current = setTimeout(() => {
+        onDone();
+      }, 300);
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : 'Failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (err) {
+    return (
+      <span style={{ fontSize: '0.75rem', color: '#DC2626', fontWeight: 600 }} title={err}>
+        ⚠ Error
+      </span>
+    );
   }
+
+  return (
+    <button
+      id={`quick-status-btn-${orderId}`}
+      onClick={() => { void handleClick(); }}
+      disabled={loading || done}
+      style={{
+        padding: '0.5rem 1.05rem',
+        minHeight: '40px',
+        borderRadius: '9999px',
+        border: `1.5px solid ${color}`,
+        background: done ? '#D1FAE5' : bg,
+        color: done ? '#065F46' : color,
+        fontWeight: 700,
+        fontSize: '0.82rem',
+        cursor: loading ? 'wait' : done ? 'default' : 'pointer',
+        transition: 'all 0.2s ease',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
+      }}
+    >
+      {done ? '✅ Done!' : loading ? '…' : label}
+    </button>
+  );
+}
+
+interface OrderCardProps {
+  order: AdminOrderListItemDto;
+  onStatusChanged: () => void;
+}
+
+function OrderCard({ order, onStatusChanged }: OrderCardProps) {
+  const customerName = order.customer
+    ? `${order.customer.firstName} ${order.customer.lastName}`.trim()
+    : 'Guest';
+
+  const getNextAction = () => {
+    switch (order.status) {
+      case 'CONFIRMED':  return { label: '📦 Start Packing', color: '#D97706', bg: '#FFFBEB', nextStatus: 'PROCESSING' as OrderStatus };
+      case 'PROCESSING': return { label: '🚚 Mark Shipped',  color: '#2563EB', bg: '#EFF6FF', nextStatus: 'SHIPPED'    as OrderStatus };
+      case 'SHIPPED':    return { label: '✅ Mark Delivered', color: '#16A34A', bg: '#F0FDF4', nextStatus: 'DELIVERED'  as OrderStatus };
+      default: return null;
+    }
+  };
+  const nextAction = getNextAction();
+  const isNew = order.status === 'CONFIRMED';
+
+  return (
+    <div
+      className="order-card"
+      style={{
+        background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+        border: isNew ? '2px solid #FECACA' : '1.5px solid #E8DFD1',
+        borderRadius: '16px',
+        padding: '1rem 1.15rem',
+        marginBottom: '0.75rem',
+        boxShadow: isNew
+          ? '0 4px 16px rgba(220, 38, 38, 0.08)'
+          : '0 2px 8px rgba(7, 51, 39, 0.04)',
+        transition: 'box-shadow 0.2s ease',
+      }}
+    >
+      {/* TOP ROW */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#073327', fontSize: '0.95rem' }}>
+            <span aria-hidden="true">#</span><span>{order.orderNumber}</span>
+          </span>
+          <StatusBadge status={order.status} />
+        </div>
+        <span style={{ fontSize: '0.75rem', color: '#8A8275' }}>{timeAgo(order.createdAt)}</span>
+      </div>
+
+      {/* CUSTOMER INFO ROW */}
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+        <span style={{ fontWeight: 700, color: '#1C1917', fontSize: '0.9rem' }}>
+          <span aria-hidden="true">👤 </span><span>{customerName}</span>
+        </span>
+        {order.customer?.email && (
+          <span style={{ color: '#5C5549', fontSize: '0.8rem' }}>
+            {order.customer.email}
+          </span>
+        )}
+        <span style={{ color: '#8A8275', fontSize: '0.8rem' }}>
+          📍 {[order.shippingCity, order.shippingState].filter(Boolean).join(', ') || '—'}
+        </span>
+      </div>
+
+      {/* ITEMS + AMOUNT ROW */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+        <span style={{ fontSize: '0.82rem', color: '#5C5549' }}>
+          🛒 {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+        </span>
+        <span style={{ fontWeight: 800, color: '#073327', fontSize: '1.05rem' }}>
+          {formatCurrency(order.totalAmount)}
+        </span>
+      </div>
+
+      {/* ACTION ROW */}
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+        {nextAction && (
+          <QuickStatusButton
+            orderId={order.id}
+            nextStatus={nextAction.nextStatus}
+            label={nextAction.label}
+            color={nextAction.color}
+            bg={nextAction.bg}
+            onDone={onStatusChanged}
+          />
+        )}
+        <Link
+          to={`/admin/orders/${order.id}`}
+          className="btn-order-manage"
+          style={{
+            padding: '0.45rem 0.9rem',
+            minHeight: '38px',
+            borderRadius: '9999px',
+            border: '1.5px solid #E8DFD1',
+            background: '#FAF7F0',
+            color: '#073327',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+            textDecoration: 'none',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.3rem',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Full Details →
+        </Link>
+        {order.status === 'CANCELLED' && (
+          <Link
+            to={`/admin/orders/${order.id}#admin-refund-section`}
+            className="btn-order-refund"
+            style={{
+              padding: '0.45rem 0.9rem',
+              minHeight: '38px',
+              borderRadius: '9999px',
+              border: '1px solid #FCA5A5',
+              background: '#FEE2E2',
+              color: '#991B1B',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            💸 Refund
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Page ───────────────────────────────────────────────────────────────
+
+const STATUS_TABS = [
+  { value: '' as OrderStatus | '',            label: 'All',       emoji: '📋', color: '#073327' },
+  { value: 'CONFIRMED'  as OrderStatus | '',  label: 'New',       emoji: '🔴', color: '#DC2626' },
+  { value: 'PROCESSING' as OrderStatus | '',  label: 'Packing',   emoji: '🟡', color: '#D97706' },
+  { value: 'SHIPPED'    as OrderStatus | '',  label: 'Shipped',   emoji: '🔵', color: '#2563EB' },
+  { value: 'DELIVERED'  as OrderStatus | '',  label: 'Delivered', emoji: '✅', color: '#16A34A' },
+  { value: 'CANCELLED'  as OrderStatus | '',  label: 'Cancelled', emoji: '❌', color: '#6B7280' },
+];
+
+type SummaryData = {
+  confirmed: number;
+  processing: number;
+  shipped: number;
+  delivered: number;
+  cancelled: number;
+  todayRevenuePaise: number;
+  totalOrders: number;
+};
+
+function getTabCount(summary: SummaryData | null, tabValue: OrderStatus | ''): number | null {
+  if (!summary || tabValue === '') return null;
+  const map: Partial<Record<OrderStatus, number>> = {
+    CONFIRMED:  summary.confirmed,
+    PROCESSING: summary.processing,
+    SHIPPED:    summary.shipped,
+    DELIVERED:  summary.delivered,
+    CANCELLED:  summary.cancelled,
+  };
+  return map[tabValue as OrderStatus] ?? null;
 }
 
 export default function AdminOrdersPage(): React.ReactElement {
   const { can } = usePermissions();
   const hasViewPermission = can(Permissions.ORDERS_VIEW);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlStatus = (searchParams.get('status') as OrderStatus | '') || '';
+
   const [orders, setOrders] = useState<AdminOrderListItemDto[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>(urlStatus);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<SummaryData | null>(null);
 
   const limit = 20;
 
+  // Sync filter state when URL params change (e.g. clicking dashboard stat cards)
+  useEffect(() => {
+    if (urlStatus !== statusFilter) {
+      setStatusFilter(urlStatus);
+      setPage(1);
+    }
+  }, [urlStatus, statusFilter]);
+
   // Debounce search input
   useEffect(() => {
+    if (searchQuery === debouncedSearch) return;
     const handler = setTimeout(() => {
       setDebouncedSearch(searchQuery);
       setPage(1);
     }, 350);
     return () => clearTimeout(handler);
-  }, [searchQuery]);
+  }, [searchQuery, debouncedSearch]);
+
+  // Load summary for tab count badges
+  useEffect(() => {
+    if (!hasViewPermission) return;
+    if (typeof orderApi.adminGetOrderSummary === 'function') {
+      const p = orderApi.adminGetOrderSummary();
+      if (p && typeof p.then === 'function') {
+        p.then(setSummary).catch(() => null);
+      }
+    }
+  }, [hasViewPermission]);
+
+  const handleStatusFilter = (status: OrderStatus | '') => {
+    setStatusFilter(status);
+    setPage(1);
+    if (status) {
+      setSearchParams({ status });
+    } else {
+      setSearchParams({});
+    }
+  };
 
   const loadOrders = useCallback(async () => {
     if (!hasViewPermission) {
       setLoading(false);
       return;
     }
-
     setLoading(true);
     setError(null);
-
     try {
       const res = await orderApi.adminGetOrders({
         page,
@@ -83,8 +356,10 @@ export default function AdminOrdersPage(): React.ReactElement {
         status: statusFilter || undefined,
         search: debouncedSearch.trim() || undefined,
       });
-      setOrders(res.orders);
-      setTotal(res.total);
+      if (res && Array.isArray(res.orders)) {
+        setOrders(res.orders);
+        setTotal(res.total ?? 0);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to fetch admin orders';
       setError(msg);
@@ -93,10 +368,22 @@ export default function AdminOrdersPage(): React.ReactElement {
     }
   }, [hasViewPermission, page, statusFilter, debouncedSearch]);
 
+  // Refresh orders and summary after quick status change
+  const handleOrderStatusChanged = useCallback(() => {
+    void loadOrders();
+    if (typeof orderApi.adminGetOrderSummary === 'function') {
+      const p = orderApi.adminGetOrderSummary();
+      if (p && typeof p.then === 'function') {
+        p.then(setSummary).catch(() => null);
+      }
+    }
+  }, [loadOrders]);
+
   useEffect(() => {
     void loadOrders();
   }, [loadOrders]);
 
+  // ── Access denied ──────────────────────────────────────────────────────────
   if (!hasViewPermission) {
     return (
       <div style={{ padding: '3rem', textAlign: 'center', color: '#dc2626' }}>
@@ -122,15 +409,16 @@ export default function AdminOrdersPage(): React.ReactElement {
         fontFamily: 'var(--font-family-sans, system-ui, sans-serif)',
       }}
     >
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(0.75rem, 3vw, 1.5rem)' }}>
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 clamp(0.75rem, 3vw, 1.5rem)' }}>
+
+        {/* ── Page Header ─────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h1 style={{ fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)', fontWeight: 700, color: '#073327', margin: 0, fontFamily: 'serif', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2rem)', fontWeight: 700, color: '#073327', margin: 0, fontFamily: 'serif', letterSpacing: '-0.02em' }}>
               Order Management
             </h1>
-            <p style={{ color: '#5C5549', fontSize: '0.875rem', marginTop: '0.35rem', marginBottom: 0 }}>
-              Inspect, search, and fulfill platform orders
+            <p style={{ color: '#5C5549', fontSize: '0.875rem', marginTop: '0.3rem', marginBottom: 0 }}>
+              Review, fulfill, and track every platform order
             </p>
           </div>
           <Link
@@ -150,79 +438,96 @@ export default function AdminOrdersPage(): React.ReactElement {
               background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
               border: '1.5px solid #E8DFD1',
               boxShadow: '0 2px 6px rgba(0,0,0,0.03)',
+              whiteSpace: 'nowrap',
             }}
           >
             ← Admin Dashboard
           </Link>
         </div>
 
-        {/* Filter and Search Bar */}
-        <div
-          style={{
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-            padding: '1.25rem 1.5rem',
-            borderRadius: '20px',
-            border: '1.5px solid #E8DFD1',
-            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
-            marginBottom: '1.5rem',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '1rem',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <div style={{ display: 'flex', gap: '0.75rem', flex: 1, minWidth: 'min(280px, 100%)' }}>
-            <input
-              type="text"
-              placeholder="Search by order #, customer email, phone, or name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.65rem 1.15rem',
-                borderRadius: '9999px',
-                border: '1.5px solid #E8DFD1',
-                fontSize: '0.875rem',
-                outline: 'none',
-                background: '#FFFFFF',
-                color: '#1C1917',
-                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)',
-              }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-            <label style={{ fontSize: '0.875rem', color: '#5C5549', fontWeight: 600 }}>Status:</label>
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as OrderStatus | '');
-                setPage(1);
-              }}
-              style={{
-                padding: '0.65rem 1.15rem',
-                borderRadius: '9999px',
-                border: '1.5px solid #E8DFD1',
-                fontSize: '0.875rem',
-                backgroundColor: '#ffffff',
-                color: '#1C1917',
-                cursor: 'pointer',
-                fontWeight: 500,
-                outline: 'none',
-              }}
-            >
-              <option value="">All Statuses</option>
-              <option value="CONFIRMED">CONFIRMED</option>
-              <option value="PROCESSING">PROCESSING</option>
-              <option value="SHIPPED">SHIPPED</option>
-              <option value="DELIVERED">DELIVERED</option>
-              <option value="CANCELLED">CANCELLED</option>
-            </select>
-          </div>
+        {/* ── Search Bar ──────────────────────────────────────────────────── */}
+        <div style={{ marginBottom: '1rem' }}>
+          <input
+            id="orders-search-input"
+            type="text"
+            placeholder="🔍  Search by order #, customer name, email or phone…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '0.75rem 1.25rem',
+              borderRadius: '9999px',
+              border: '1.5px solid #E8DFD1',
+              fontSize: '0.875rem',
+              outline: 'none',
+              background: '#FFFFFF',
+              color: '#1C1917',
+              boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.02)',
+              boxSizing: 'border-box',
+            }}
+          />
         </div>
 
-        {/* Error message */}
+        {/* ── Status Filter Tabs ──────────────────────────────────────────── */}
+        <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.25rem', scrollbarWidth: 'none', marginBottom: '1.25rem' }}>
+          {STATUS_TABS.map((tab) => {
+            const isActive = statusFilter === tab.value;
+            const count = getTabCount(summary, tab.value);
+            return (
+              <button
+                key={tab.value || 'all'}
+                id={`status-tab-${tab.value || 'all'}`}
+                onClick={() => handleStatusFilter(tab.value)}
+                style={{
+                  padding: '0.5rem 1rem',
+                  minHeight: '44px',
+                  borderRadius: '9999px',
+                  border: isActive ? `2px solid ${tab.color}` : '1.5px solid #E8DFD1',
+                  background: isActive ? tab.color : '#FFFFFF',
+                  color: isActive ? '#FFFFFF' : '#5C5549',
+                  fontWeight: 700,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  transition: 'all 0.18s ease',
+                }}
+              >
+                {tab.emoji} {tab.label}
+                {count !== null && (
+                  <span style={{
+                    background: isActive ? 'rgba(255,255,255,0.3)' : '#F3F4F6',
+                    color: isActive ? '#fff' : tab.color,
+                    borderRadius: '9999px',
+                    padding: '0.05rem 0.42rem',
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
+                    minWidth: '1.4em',
+                    textAlign: 'center',
+                  }}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ── Summary Row ─────────────────────────────────────────────────── */}
+        {!loading && (
+          <div style={{ fontSize: '0.85rem', color: '#5C5549', marginBottom: '0.75rem', fontWeight: 500 }}>
+            Showing <strong style={{ color: '#073327' }}>{orders.length}</strong> of{' '}
+            <strong style={{ color: '#073327' }}>{total}</strong> orders
+            {statusFilter && (
+              <span> — filtered by <strong style={{ color: '#073327' }}>{statusFilter}</strong></span>
+            )}
+          </div>
+        )}
+
+        {/* ── Error Banner ─────────────────────────────────────────────────── */}
         {error && (
           <div
             role="alert"
@@ -231,7 +536,7 @@ export default function AdminOrdersPage(): React.ReactElement {
               backgroundColor: '#FEF2F2',
               color: '#991B1B',
               borderRadius: '16px',
-              marginBottom: '1.5rem',
+              marginBottom: '1rem',
               border: '1.5px solid #FECACA',
               display: 'flex',
               justifyContent: 'space-between',
@@ -257,168 +562,66 @@ export default function AdminOrdersPage(): React.ReactElement {
           </div>
         )}
 
-        {/* Data Table */}
-        <div
-          style={{
+        {/* ── Loading State ────────────────────────────────────────────────── */}
+        {loading && (
+          <div style={{ textAlign: 'center', padding: '4rem 2rem', color: '#8A8275', fontSize: '0.9rem' }}>
+            Loading orders…
+          </div>
+        )}
+
+        {/* ── Empty State ──────────────────────────────────────────────────── */}
+        {!loading && !error && orders.length === 0 && (
+          <div style={{
+            textAlign: 'center',
+            padding: '4rem 2rem',
             background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
             borderRadius: '20px',
             border: '1.5px solid #E8DFD1',
-            boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06)',
-            overflowX: 'auto',
-          }}
-        >
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-            <thead>
-              <tr style={{ backgroundColor: '#FAF8F4', borderBottom: '1.5px solid #E8DFD1', color: '#5C5549' }}>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Order Number</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Date</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Customer</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Destination</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Items</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Total</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Status</th>
-                <th style={{ padding: '0.85rem 1.15rem', fontWeight: 700, fontSize: '0.8rem', letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && (
-                <tr>
-                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: '#8A8275' }}>
-                    Loading orders...
-                  </td>
-                </tr>
-              )}
+            color: '#8A8275',
+            fontSize: '0.9rem',
+          }}>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📭</div>
+            <div>No orders found matching the current filter.</div>
+            {statusFilter && (
+              <button
+                onClick={() => handleStatusFilter('')}
+                style={{ marginTop: '1rem', padding: '0.45rem 1.1rem', borderRadius: '9999px', border: '1.5px solid #E8DFD1', background: '#FAF7F0', color: '#073327', fontWeight: 600, cursor: 'pointer', fontSize: '0.85rem' }}
+              >
+                Clear filter
+              </button>
+            )}
+          </div>
+        )}
 
-              {!loading && orders.length === 0 && (
-                <tr>
-                  <td colSpan={8} style={{ padding: '3.5rem', textAlign: 'center', color: '#8A8275' }}>
-                    No orders found matching the filter criteria.
-                  </td>
-                </tr>
-              )}
+        {/* ── Order Cards ──────────────────────────────────────────────────── */}
+        {!loading && !error && orders.length > 0 && (
+          <div id="orders-card-list">
+            {orders.map((order) => (
+              <OrderCard
+                key={order.id}
+                order={order}
+                onStatusChanged={handleOrderStatusChanged}
+              />
+            ))}
+          </div>
+        )}
 
-              {!loading &&
-                orders.map((order) => {
-                  const badge = getStatusBadgeStyle(order.status);
-                  return (
-                    <tr
-                      key={order.id}
-                      style={{
-                        borderBottom: '1px solid #E8DFD1',
-                        transition: 'background-color 0.15s ease',
-                      }}
-                    >
-                      <td style={{ padding: '0.85rem 1.15rem', fontFamily: 'monospace', fontWeight: 700, color: '#073327' }}>
-                        {order.orderNumber}
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem', color: '#5C5549', fontSize: '0.82rem' }}>
-                        {formatDate(order.createdAt)}
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem' }}>
-                        <div style={{ fontWeight: 600, color: '#1C1917' }}>
-                          {order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : 'Guest'}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: '#8A8275' }}>
-                          {order.customer?.email || '—'}
-                        </div>
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem', color: '#5C5549' }}>
-                        {[order.shippingCity, order.shippingState].filter(Boolean).join(', ') || '—'}
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem', color: '#5C5549', fontWeight: 500 }}>
-                        {order.itemCount}
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem', fontWeight: 700, color: '#073327' }}>
-                        {formatCurrency(order.totalAmount)}
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem' }}>
-                        <span
-                          style={{
-                            display: 'inline-block',
-                            padding: '0.25rem 0.65rem',
-                            borderRadius: '9999px',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                            backgroundColor: badge.bg,
-                            color: badge.color,
-                            border: `1px solid ${badge.bg}`,
-                          }}
-                        >
-                          {order.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: '0.85rem 1.15rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                          {order.status === 'CANCELLED' && (
-                            <Link
-                              to={`/admin/orders/${order.id}#admin-refund-section`}
-                              className="btn-order-refund"
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.25rem',
-                                padding: '0.4rem 0.75rem',
-                                fontSize: '0.78rem',
-                                fontWeight: 700,
-                                color: '#991B1B',
-                                backgroundColor: '#FEE2E2',
-                                border: '1px solid #FCA5A5',
-                                borderRadius: '9999px',
-                                textDecoration: 'none',
-                                transition: 'all 0.15s ease',
-                              }}
-                            >
-                              💸 Refund
-                            </Link>
-                          )}
-                          <Link
-                            to={`/admin/orders/${order.id}`}
-                            className="btn-order-manage"
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              padding: '0.4rem 0.85rem',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              color: '#073327',
-                              backgroundColor: '#F4F8F5',
-                              border: '1px solid #D1E5DA',
-                              borderRadius: '9999px',
-                              textDecoration: 'none',
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            Manage →
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
+        {/* ── Pagination ───────────────────────────────────────────────────── */}
         {!loading && totalPages > 1 && (
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginTop: '1.5rem',
-              fontSize: '0.875rem',
-              color: '#5C5549',
-              flexWrap: 'wrap',
-              gap: '1rem',
-            }}
-          >
-            <span>
-              Showing {orders.length} of {total} orders
-            </span>
-
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginTop: '1.5rem',
+            fontSize: '0.875rem',
+            color: '#5C5549',
+            flexWrap: 'wrap',
+            gap: '1rem',
+          }}>
+            <span>Page {page} of {totalPages}</span>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
               <button
+                id="orders-prev-page"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 style={{
@@ -432,12 +635,13 @@ export default function AdminOrdersPage(): React.ReactElement {
                   fontWeight: 600,
                 }}
               >
-                Previous
+                ← Previous
               </button>
               <span style={{ padding: '0.4rem 0.8rem', fontWeight: 700, color: '#073327' }}>
                 {page} / {totalPages}
               </span>
               <button
+                id="orders-next-page"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 style={{
@@ -451,14 +655,19 @@ export default function AdminOrdersPage(): React.ReactElement {
                   fontWeight: 600,
                 }}
               >
-                Next
+                Next →
               </button>
             </div>
           </div>
         )}
       </div>
 
+      {/* ── Scoped dark-mode & hover CSS ───────────────────────────────────── */}
       <style>{`
+        #admin-orders-page .order-card:hover {
+          box-shadow: 0 6px 24px rgba(7, 51, 39, 0.1) !important;
+        }
+
         [data-theme='dark'] .admin-orders-page-root {
           background-color: var(--color-bg, #07150E) !important;
         }
@@ -477,43 +686,27 @@ export default function AdminOrdersPage(): React.ReactElement {
           color: #FAF6ED !important;
         }
 
+        [data-theme='dark'] #orders-search-input {
+          background-color: #0D2218 !important;
+          border-color: #1B3C2D !important;
+          color: #FAF6ED !important;
+        }
+
         [data-theme='dark'] .btn-order-manage {
           background-color: rgba(196, 139, 40, 0.18) !important;
           border-color: #C48B28 !important;
           color: #F3C55C !important;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
         }
 
-        [data-theme='dark'] .btn-order-manage:hover {
-          background-color: #C48B28 !important;
-          color: #07150E !important;
+        [data-theme='dark'] .btn-order-refund {
+          background-color: rgba(153, 27, 27, 0.25) !important;
+          border-color: #FCA5A5 !important;
+          color: #FCA5A5 !important;
         }
 
-        [data-theme='dark'] .admin-orders-page-root table {
-          color: #FAF6ED !important;
-        }
-
-        [data-theme='dark'] .admin-orders-page-root th {
-          background-color: #132D21 !important;
-          color: #F3C55C !important;
+        [data-theme='dark'] .order-card {
+          background: linear-gradient(180deg, #0D2218 0%, #091A10 100%) !important;
           border-color: #1B3C2D !important;
-        }
-
-        [data-theme='dark'] .admin-orders-page-root td {
-          border-color: #1B3C2D !important;
-          color: #FAF6ED !important;
-        }
-
-        [data-theme='dark'] .admin-orders-page-root div[style*="linear-gradient"] {
-          background: #0D2218 !important;
-          border-color: #1B3C2D !important;
-          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35) !important;
-        }
-
-        [data-theme='dark'] .admin-orders-page-root button:not([class*="primary"]) {
-          background-color: #0A1C14 !important;
-          border-color: #1B3C2D !important;
-          color: #FAF6ED !important;
         }
       `}</style>
     </div>

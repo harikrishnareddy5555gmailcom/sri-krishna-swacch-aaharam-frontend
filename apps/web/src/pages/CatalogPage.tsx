@@ -1074,6 +1074,36 @@ export default function CatalogPage(): React.ReactElement {
                     </div>
                   )}
 
+                  {selectedCategoryIds.length > 0 && !debouncedSearch && (
+                    <div
+                      className="category-results-banner"
+                      style={{
+                        marginBottom: '1.25rem',
+                        padding: '0.85rem 1.25rem',
+                        backgroundColor: '#FAF8F4',
+                        borderRadius: '14px',
+                        border: '1.5px solid #E8DFD1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        flexWrap: 'wrap',
+                        gap: '0.5rem',
+                      }}
+                    >
+                      <div>
+                        <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C48B28', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                          ✦ Category
+                        </span>
+                        <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#073327', margin: '0.15rem 0 0 0', fontFamily: 'var(--font-family-display)' }}>
+                          {activeCategoryTitle}
+                        </h2>
+                      </div>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#065F46', backgroundColor: '#ECFDF5', padding: '0.25rem 0.75rem', borderRadius: '9999px', border: '1px solid #A7F3D0' }}>
+                        {total} {total === 1 ? 'Product' : 'Products'} Available
+                      </span>
+                    </div>
+                  )}
+
                   <div className="catalog-cards-grid" role="list">
                     {products.map((product) => renderProductCard(product))}
                   </div>
@@ -1163,22 +1193,23 @@ export default function CatalogPage(): React.ReactElement {
                 </div>
               )}
 
-              {/* ── More Products Honest Section (Category Fallback) ── */}
+              {/* ── More Products Section (Indian Marketplace Discovery) ── */}
               {!loading && !debouncedSearch && selectedCategoryIds.length > 0 && otherProducts.length > 0 && (
-                <div style={{ marginTop: '4rem', paddingTop: '2.5rem', borderTop: '1px solid var(--color-border)' }}>
+                <div style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '1.5px solid #E8DFD1' }}>
                   <div style={{ marginBottom: '1.5rem' }}>
-                    <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-gold)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      More Products
-                    </span>
-                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--brand-forest)', margin: '0.25rem 0 0.25rem 0' }}>
-                      You May Also Like
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#7A5210', fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', backgroundColor: 'rgba(196, 139, 40, 0.08)', border: '1px solid rgba(196, 139, 40, 0.2)', padding: '0.2rem 0.65rem', borderRadius: '9999px', marginBottom: '0.4rem' }}>
+                      <span>✦</span>
+                      <span>More Indian Marketplace Essentials</span>
+                    </div>
+                    <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#073327', margin: '0 0 0.35rem 0', fontFamily: 'var(--font-family-display)' }}>
+                      You May Also Like — Pure Farm Harvest
                     </h2>
-                    <p style={{ fontSize: '0.9rem', color: 'var(--color-text-subtle)', margin: 0 }}>
-                      Other traditional cold pressed oils and natural foods from Sri Krishna Swacch Aaharam.
+                    <p style={{ fontSize: '0.85rem', color: '#5C554D', margin: 0 }}>
+                      Discover more authentic wood-pressed cooking oils and wholesome natural harvest from Sri Krishna Swacch Aaharam.
                     </p>
                   </div>
                   <div className="catalog-cards-grid" role="list">
-                    {otherProducts.map((product) => renderProductCard(product, 'other-'))}
+                    {otherProducts.map((product) => renderProductCard(product, 'more-'))}
                   </div>
                 </div>
               )}

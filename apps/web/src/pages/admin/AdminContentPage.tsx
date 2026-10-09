@@ -302,7 +302,7 @@ export default function AdminContentPage(): React.ReactElement {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'var(--font-family-sans, system-ui, sans-serif)' }}>
+    <div id="admin-content-page" style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'var(--font-family-sans, system-ui, sans-serif)' }}>
 
       {/* ─── Toast ─── */}
       {toast && (
@@ -353,7 +353,7 @@ export default function AdminContentPage(): React.ReactElement {
           </button>
           <div>
             <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: G }}>
-              🏪 Storefront Content
+              Storefront Content Management
             </h1>
             <p style={{ margin: 0, fontSize: '0.78rem', color: '#8A8275' }}>
               Editing: <strong style={{ color: G }}>

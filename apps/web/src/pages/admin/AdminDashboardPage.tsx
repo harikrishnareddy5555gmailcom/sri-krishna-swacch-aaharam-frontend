@@ -17,6 +17,8 @@ import {
   ArtisanalFoliageCorner,
 } from '../../components/ArtisanalIcons.js';
 import { Permissions, FeatureKey } from '@vishkaraa/types';
+import { AdminOrderCountCards } from '../../components/admin/AdminOrderCountCards.js';
+import { AdminRecentOrdersFeed } from '../../components/admin/AdminRecentOrdersFeed.js';
 
 interface AdminNavCardProps {
   to: string;
@@ -205,6 +207,12 @@ export default function AdminDashboardPage(): React.ReactElement {
           </p>
         )}
       </div>
+
+      {/* ── Live Order Status Cards (Phase 1 Command Center) ── */}
+      {isOrdersEnabled && canViewOrders && <AdminOrderCountCards />}
+
+      {/* ── Recent Orders Live Feed ── */}
+      {isOrdersEnabled && canViewOrders && <AdminRecentOrdersFeed />}
 
       {/* ── Prominent Operational Shortcuts ── */}
       {showQuickActions && (

@@ -22,7 +22,183 @@ export interface ArtisanalIconProps extends React.SVGProps<SVGSVGElement> {
 }
 
 /**
- * 1. Catalog — Leather-Bound Ledger Book
+ * 0A. Dashboard — Antique Brass Analytics Gauge & Metrics Chart
+ * Features vintage brass circular bezel, rising data bar columns, precision tick marks,
+ * and an upward-trending gold indicator needle
+ */
+export function ArtisanalDashboardIcon({ size = 48, className = '', ...props }: ArtisanalIconProps): React.ReactElement {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <defs>
+        <linearGradient id="dashBrassBezel" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F9E29C" />
+          <stop offset="35%" stopColor="#D4A843" />
+          <stop offset="70%" stopColor="#8C6514" />
+          <stop offset="100%" stopColor="#5E3F05" />
+        </linearGradient>
+        <radialGradient id="dashDialFace" cx="32" cy="32" r="24" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#1E3326" />
+          <stop offset="75%" stopColor="#0B1A12" />
+          <stop offset="100%" stopColor="#050C08" />
+        </radialGradient>
+        <linearGradient id="barGold1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F9E29C" />
+          <stop offset="100%" stopColor="#B38118" />
+        </linearGradient>
+        <linearGradient id="barGold2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#86EFAC" />
+          <stop offset="100%" stopColor="#16A34A" />
+        </linearGradient>
+        <linearGradient id="barGold3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FDE047" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+      </defs>
+
+      {/* Outer Drop Shadow */}
+      <circle cx="32" cy="34" r="24" fill="rgba(0, 0, 0, 0.35)" />
+
+      {/* Brass Bezel Outer Ring */}
+      <circle cx="32" cy="32" r="24" fill="url(#dashBrassBezel)" stroke="#3D2603" strokeWidth="1.2" />
+
+      {/* Inset Stepped Rim */}
+      <circle cx="32" cy="32" r="21" fill="#15241B" stroke="#8C6514" strokeWidth="0.8" />
+
+      {/* Dark Dial Face */}
+      <circle cx="32" cy="32" r="19.5" fill="url(#dashDialFace)" />
+
+      {/* Gauge Arc Scale & Tick Marks */}
+      <path
+        d="M17 38 A16 16 0 1 1 47 38"
+        fill="none"
+        stroke="#4E6E58"
+        strokeWidth="1.2"
+        strokeDasharray="2.5 3"
+        strokeLinecap="round"
+      />
+
+      {/* Analytics Rising Bar Columns */}
+      <rect x="20" y="32" width="5" height="12" rx="1.5" fill="url(#barGold1)" stroke="#5E3F05" strokeWidth="0.5" />
+      <rect x="27" y="25" width="5" height="19" rx="1.5" fill="url(#barGold2)" stroke="#14532D" strokeWidth="0.5" />
+      <rect x="34" y="20" width="5" height="24" rx="1.5" fill="url(#barGold3)" stroke="#713F12" strokeWidth="0.5" />
+      <rect x="41" y="27" width="5" height="17" rx="1.5" fill="url(#barGold1)" stroke="#5E3F05" strokeWidth="0.5" />
+
+      {/* Metric Upward Trend Line */}
+      <path
+        d="M22 30 L29 23 L36 18 L43 24"
+        fill="none"
+        stroke="#FDE047"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <polyline points="40,24 43,24 43,21" fill="none" stroke="#FDE047" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Center Pivot Hub */}
+      <circle cx="32" cy="45" r="3.5" fill="url(#dashBrassBezel)" stroke="#3D2603" strokeWidth="0.7" />
+      <circle cx="32" cy="45" r="1.5" fill="#15241B" />
+
+      {/* Glass Reflection Highlight */}
+      <path
+        d="M16 26 C20 18 28 15 36 15 C42 15 46 17 48 20 C42 18 34 18 24 23 C19 25 17 28 16 26 Z"
+        fill="#FFFFFF"
+        fillOpacity="0.22"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 0B. Catalog — Handcrafted Wooden Inventory Display Box / Crate
+ * Features cedar wood slats, brass rivets, catalog plate, and artisanal product vessels
+ */
+export function ArtisanalCatalogIcon({ size = 48, className = '', ...props }: ArtisanalIconProps): React.ReactElement {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <defs>
+        <linearGradient id="crateWood" x1="10" y1="18" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9C6B38" />
+          <stop offset="50%" stopColor="#78481F" />
+          <stop offset="100%" stopColor="#542F10" />
+        </linearGradient>
+        <linearGradient id="brassTag" x1="22" y1="36" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F9E29C" />
+          <stop offset="50%" stopColor="#D4A843" />
+          <stop offset="100%" stopColor="#8C6514" />
+        </linearGradient>
+        <linearGradient id="bottleGreen" x1="18" y1="12" x2="28" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4A7555" />
+          <stop offset="100%" stopColor="#1B3E25" />
+        </linearGradient>
+        <linearGradient id="amberJar" x1="36" y1="16" x2="48" y2="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="100%" stopColor="#B45309" />
+        </linearGradient>
+      </defs>
+
+      {/* Crate Shadow */}
+      <rect x="11" y="24" width="42" height="32" rx="4" fill="rgba(0,0,0,0.3)" />
+
+      {/* Product 1: Green Glass Oil Bottle in Background */}
+      <g>
+        <rect x="20" y="10" width="6" height="4" rx="1" fill="#D2B48C" stroke="#78481F" strokeWidth="0.5" />
+        <rect x="21" y="14" width="4" height="4" fill="#1B3E25" />
+        <path d="M19 18 C17 20 16 23 16 27 V35 H28 V27 C28 23 27 20 25 18 Z" fill="url(#bottleGreen)" stroke="#0E2314" strokeWidth="0.8" />
+        <rect x="18" y="24" width="8" height="7" rx="0.5" fill="#FAF6ED" stroke="#C5B293" strokeWidth="0.5" />
+        <line x1="20" y1="27" x2="24" y2="27" stroke="#78481F" strokeWidth="0.6" />
+      </g>
+
+      {/* Product 2: Amber Harvest Jar in Background */}
+      <g>
+        <rect x="36" y="14" width="12" height="4" rx="1.5" fill="#8C6514" stroke="#5E3F05" strokeWidth="0.5" />
+        <rect x="37" y="18" width="10" height="17" rx="2" fill="url(#amberJar)" stroke="#78350F" strokeWidth="0.8" />
+        <circle cx="42" cy="26" r="3" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.5" />
+      </g>
+
+      {/* Front Wooden Crate Slats */}
+      <rect x="10" y="32" width="44" height="10" rx="2" fill="url(#crateWood)" stroke="#391C08" strokeWidth="1.2" />
+      <rect x="10" y="44" width="44" height="11" rx="2" fill="url(#crateWood)" stroke="#391C08" strokeWidth="1.2" />
+
+      {/* Vertical Corner Reinforcement Braces */}
+      <rect x="10" y="31" width="5" height="25" rx="1.5" fill="#542F10" stroke="#391C08" strokeWidth="0.8" />
+      <rect x="49" y="31" width="5" height="25" rx="1.5" fill="#542F10" stroke="#391C08" strokeWidth="0.8" />
+
+      {/* Brass Rivets on Corners */}
+      <circle cx="12.5" cy="35" r="1.2" fill="#D4A843" stroke="#391C08" strokeWidth="0.4" />
+      <circle cx="12.5" cy="51" r="1.2" fill="#D4A843" stroke="#391C08" strokeWidth="0.4" />
+      <circle cx="51.5" cy="35" r="1.2" fill="#D4A843" stroke="#391C08" strokeWidth="0.4" />
+      <circle cx="51.5" cy="51" r="1.2" fill="#D4A843" stroke="#391C08" strokeWidth="0.4" />
+
+      {/* Brass Catalog Plate in Center */}
+      <rect x="23" y="38" width="18" height="9" rx="2" fill="url(#brassTag)" stroke="#5E3F05" strokeWidth="0.8" />
+      <circle cx="25" cy="42.5" r="0.8" fill="#391C08" />
+      <circle cx="39" cy="42.5" r="0.8" fill="#391C08" />
+      <line x1="28" y1="41" x2="36" y2="41" stroke="#391C08" strokeWidth="0.8" strokeLinecap="round" />
+      <line x1="29" y1="44" x2="35" y2="44" stroke="#391C08" strokeWidth="0.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * 1. Ledger — Leather-Bound Record Book
  * Features textured leather cover, gold embossed strap clasp, bookmark ribbon, and aged parchment edges
  */
 export function ArtisanalLedgerIcon({ size = 48, className = '', ...props }: ArtisanalIconProps): React.ReactElement {

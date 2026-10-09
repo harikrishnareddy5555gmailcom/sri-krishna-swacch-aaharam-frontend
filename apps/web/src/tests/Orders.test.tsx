@@ -66,6 +66,15 @@ vi.mock('../api/orders', () => ({
     adminGetOrders: vi.fn(),
     adminGetOrderById: vi.fn(),
     adminUpdateOrderStatus: vi.fn(),
+    adminGetOrderSummary: vi.fn().mockResolvedValue({
+      confirmed: 1,
+      processing: 0,
+      shipped: 0,
+      delivered: 0,
+      cancelled: 0,
+      todayRevenuePaise: 0,
+      totalOrders: 1,
+    }),
   },
 }));
 

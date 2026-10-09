@@ -45,6 +45,152 @@ function getValidNextTransitions(status: string): OrderStatus[] {
   }
 }
 
+interface NextStepBannerProps {
+  order: AdminOrderDetailDto;
+  canUpdate: boolean;
+  submitting: boolean;
+  onAdvance: (nextStatus: OrderStatus) => void;
+}
+
+function NextStepBanner({
+  order,
+  canUpdate,
+  submitting,
+  onAdvance,
+}: NextStepBannerProps): React.ReactElement | null {
+  const steps: Record<
+    string,
+    {
+      bg: string;
+      border: string;
+      icon: string;
+      title: string;
+      desc: string;
+      button: string;
+      nextStatus: OrderStatus;
+      buttonColor: string;
+    }
+  > = {
+    CONFIRMED: {
+      bg: '#FEF9EC',
+      border: '#F59E0B',
+      icon: '📦',
+      title: 'Step: Pack This Order',
+      desc: 'Pick items from warehouse shelf, package securely, then click to mark packing.',
+      button: 'Mark as Packing',
+      nextStatus: OrderStatus.PROCESSING,
+      buttonColor: '#D97706',
+    },
+    PROCESSING: {
+      bg: '#EFF6FF',
+      border: '#3B82F6',
+      icon: '🚚',
+      title: 'Step: Ship This Order',
+      desc: 'Hand package over to courier. Enter tracking details below, then click to mark shipped.',
+      button: 'Mark as Shipped',
+      nextStatus: OrderStatus.SHIPPED,
+      buttonColor: '#2563EB',
+    },
+    SHIPPED: {
+      bg: '#F0FDF4',
+      border: '#22C55E',
+      icon: '✅',
+      title: 'Step: Confirm Delivery',
+      desc: 'Customer received the parcel? Confirm final delivery status and close order.',
+      button: 'Mark as Delivered',
+      nextStatus: OrderStatus.DELIVERED,
+      buttonColor: '#16A34A',
+    },
+  };
+
+  const step = steps[order.status];
+  if (!step) {
+    if (order.status === OrderStatus.DELIVERED) {
+      return (
+        <div
+          id="order-next-step-banner-delivered"
+          style={{
+            background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+            border: '2px solid #10B981',
+            borderRadius: '16px',
+            padding: '1.15rem 1.35rem',
+            marginBottom: '1.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '1rem',
+            boxShadow: '0 4px 14px rgba(16, 185, 129, 0.08)',
+          }}
+        >
+          <span style={{ fontSize: '2rem' }}>🎉</span>
+          <div>
+            <div style={{ fontWeight: 800, color: '#065F46', fontSize: '1rem', marginBottom: '0.2rem' }}>
+              Order Delivered &amp; Completed
+            </div>
+            <div style={{ fontSize: '0.85rem', color: '#047857' }}>
+              This order has completed its delivery journey and is in its final fulfilled state.
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  }
+
+  return (
+    <div
+      id="order-next-step-banner"
+      style={{
+        background: step.bg,
+        border: `2px solid ${step.border}`,
+        borderRadius: '16px',
+        padding: '1.15rem 1.35rem',
+        marginBottom: '1.5rem',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '1rem',
+        flexWrap: 'wrap',
+        boxShadow: '0 4px 14px rgba(0,0,0,0.04)',
+      }}
+    >
+      <span style={{ fontSize: '2.2rem' }}>{step.icon}</span>
+      <div style={{ flex: 1, minWidth: '220px' }}>
+        <div style={{ fontWeight: 800, color: '#1C1917', fontSize: '1.02rem', marginBottom: '0.2rem' }}>
+          {step.title}
+        </div>
+        <div style={{ fontSize: '0.85rem', color: '#5C5549' }}>{step.desc}</div>
+      </div>
+      {canUpdate && (
+        <button
+          type="button"
+          id="btn-next-step-advance"
+          disabled={submitting}
+          onClick={() => onAdvance(step.nextStatus)}
+          style={{
+            padding: '0.75rem 1.6rem',
+            minHeight: '48px',
+            borderRadius: '9999px',
+            border: 'none',
+            background: step.buttonColor,
+            color: '#FFFFFF',
+            fontWeight: 800,
+            fontSize: '0.95rem',
+            cursor: submitting ? 'not-allowed' : 'pointer',
+            opacity: submitting ? 0.7 : 1,
+            boxShadow: '0 4px 14px rgba(0,0,0,0.15)',
+            whiteSpace: 'nowrap',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+            transition: 'transform 0.15s ease',
+          }}
+        >
+          {submitting ? 'Updating...' : `${step.button} →`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function AdminOrderDetailPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -85,6 +231,19 @@ export default function AdminOrderDetailPage(): React.ReactElement {
   const [refundSuccess, setRefundSuccess] = useState<string | null>(null);
   const [orderRefunds, setOrderRefunds] = useState<any[]>([]);
   const [loadingRefunds, setLoadingRefunds] = useState(false);
+
+  // Phase 3: Tracking state
+  const [courierName, setCourierName] = useState('');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [savingTracking, setSavingTracking] = useState(false);
+  const [trackingSuccess, setTrackingSuccess] = useState<string | null>(null);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+
+  // Phase 3: Admin Notes state
+  const [adminNotes, setAdminNotes] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
+  const [notesSuccess, setNotesSuccess] = useState<string | null>(null);
+  const [notesError, setNotesError] = useState<string | null>(null);
 
   const loadOrderRefunds = useCallback(async (orderId: string) => {
     try {
@@ -252,6 +411,104 @@ export default function AdminOrderDetailPage(): React.ReactElement {
     }
   }, [order]);
 
+  // Synchronize tracking & notes from loaded order
+  useEffect(() => {
+    if (order?.notes) {
+      const trackingMatch = order.notes.match(/\[TRACKING:([^#\]]*)#?([^\]]*)\]/);
+      if (trackingMatch) {
+        setCourierName(trackingMatch[1] || '');
+        setTrackingNumber(trackingMatch[2] || '');
+      }
+      const clean = order.notes.replace(/\[TRACKING:[^\]]*\]/, '').trim();
+      setAdminNotes(clean);
+    } else {
+      setAdminNotes('');
+      setCourierName('');
+      setTrackingNumber('');
+    }
+  }, [order?.notes]);
+
+  // Synchronize tracking from shipment records if present and fields empty
+  useEffect(() => {
+    if (orderShipments.length > 0 && !trackingNumber) {
+      const first = orderShipments[0];
+      if (first) {
+        if (first.carrierName && !courierName) setCourierName(first.carrierName);
+        if (first.trackingNumber) setTrackingNumber(first.trackingNumber);
+      }
+    }
+  }, [orderShipments, courierName, trackingNumber]);
+
+  const handleQuickAdvance = async (nextStatus: OrderStatus) => {
+    if (!order) return;
+    setSubmitting(true);
+    setTransitionError(null);
+    setConflictWarning(null);
+
+    try {
+      await orderApi.adminUpdateOrderStatus(order.id, {
+        status: nextStatus,
+        reason: `Status advanced to ${nextStatus}`,
+      });
+      await loadOrderDetail();
+    } catch (err: unknown) {
+      const statusCode = typeof err === 'object' && err !== null && 'statusCode' in err
+        ? (err as { statusCode?: number }).statusCode
+        : undefined;
+      const status = typeof err === 'object' && err !== null && 'status' in err
+        ? (err as { status?: number }).status
+        : undefined;
+      if (statusCode === 409 || status === 409) {
+        setConflictWarning(
+          'Stale update conflict (409): This order status was changed concurrently by another operation. Data refreshed.',
+        );
+        await loadOrderDetail();
+      } else {
+        const msg = err instanceof Error ? err.message : 'Failed to advance order status';
+        setTransitionError(msg);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSaveTracking = async () => {
+    if (!order) return;
+    setSavingTracking(true);
+    setTrackingSuccess(null);
+    setTrackingError(null);
+    try {
+      const trackingPayload: { courierName?: string; trackingNumber?: string } = {};
+      const trimmedCourier = courierName.trim();
+      const trimmedTracking = trackingNumber.trim();
+      if (trimmedCourier) trackingPayload.courierName = trimmedCourier;
+      if (trimmedTracking) trackingPayload.trackingNumber = trimmedTracking;
+      await orderApi.adminUpdateTracking(order.id, trackingPayload);
+      setTrackingSuccess('Tracking details saved successfully!');
+      await loadOrderDetail();
+    } catch (err: unknown) {
+      setTrackingError(err instanceof Error ? err.message : 'Failed to save tracking details');
+    } finally {
+      setSavingTracking(false);
+    }
+  };
+
+  const handleSaveNotes = async () => {
+    if (!order) return;
+    setSavingNotes(true);
+    setNotesSuccess(null);
+    setNotesError(null);
+    try {
+      await orderApi.adminSaveNotes(order.id, adminNotes.trim());
+      setNotesSuccess('Admin internal note saved!');
+      await loadOrderDetail();
+    } catch (err: unknown) {
+      setNotesError(err instanceof Error ? err.message : 'Failed to save note');
+    } finally {
+      setSavingNotes(false);
+    }
+  };
+
   const handleStatusTransition = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!order || !selectedTargetStatus) return;
@@ -351,6 +608,27 @@ export default function AdminOrderDetailPage(): React.ReactElement {
               </p>
             </div>
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+              <button
+                type="button"
+                id="admin-order-print-button"
+                onClick={() => window.print()}
+                style={{
+                  padding: '0.45rem 0.95rem',
+                  borderRadius: '0.5rem',
+                  fontSize: '0.8125rem',
+                  fontWeight: 600,
+                  backgroundColor: '#FAF7F0',
+                  color: '#073327',
+                  border: '1px solid #E8DFD1',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
+                }}
+              >
+                🖨️ Print Slip
+              </button>
               {linkedInvoiceId && (
                 <Link
                   to={`/admin/invoices/${linkedInvoiceId}`}
@@ -523,6 +801,128 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           </div>
         )}
 
+        {/* Next Step Guidance Action Banner (Phase 3.2) */}
+        <NextStepBanner
+          order={order}
+          canUpdate={canUpdate}
+          submitting={submitting}
+          onAdvance={handleQuickAdvance}
+        />
+
+        {/* Courier & Shipping Tracking Section (Phase 3.3) */}
+        {(order.status === OrderStatus.PROCESSING || order.status === OrderStatus.SHIPPED || order.status === OrderStatus.CONFIRMED) && (
+          <div
+            id="admin-order-tracking-card"
+            style={{
+              position: 'relative',
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%)',
+              border: '1.5px solid #BFDBFE',
+              borderRadius: '1rem',
+              padding: '1.25rem 1.35rem',
+              boxShadow: '0 4px 16px rgba(59, 130, 246, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div style={{ fontWeight: 800, color: '#073327', fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <span style={{ fontSize: '1.2rem' }}>🚚</span> Shipping &amp; Courier Tracking Details
+              </div>
+              {trackingSuccess && (
+                <span style={{ fontSize: '0.8rem', color: '#16A34A', fontWeight: 700, backgroundColor: '#DCFCE7', padding: '0.2rem 0.65rem', borderRadius: '9999px' }}>
+                  ✓ {trackingSuccess}
+                </span>
+              )}
+              {trackingError && (
+                <span style={{ fontSize: '0.8rem', color: '#DC2626', fontWeight: 700, backgroundColor: '#FEE2E2', padding: '0.2rem 0.65rem', borderRadius: '9999px' }}>
+                  ⚠️ {trackingError}
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+              <div>
+                <label htmlFor="admin-courier-name-select" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5C5549', display: 'block', marginBottom: '0.35rem' }}>
+                  Courier Company
+                </label>
+                <select
+                  id="admin-courier-name-select"
+                  value={courierName}
+                  onChange={(e) => setCourierName(e.target.value)}
+                  disabled={!canUpdate}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    borderRadius: '0.5rem',
+                    border: '1.5px solid #E8DFD1',
+                    fontSize: '0.875rem',
+                    backgroundColor: '#FFFFFF',
+                    color: '#1C1917',
+                    outline: 'none',
+                  }}
+                >
+                  <option value="">Select Courier Company</option>
+                  <option value="Delhivery">Delhivery</option>
+                  <option value="DTDC">DTDC</option>
+                  <option value="India Post">India Post</option>
+                  <option value="Blue Dart">Blue Dart</option>
+                  <option value="Ekart">Ekart</option>
+                  <option value="Shadowfax">Shadowfax</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="admin-tracking-number-input" style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5C5549', display: 'block', marginBottom: '0.35rem' }}>
+                  Tracking Number / Airway Bill (AWB)
+                </label>
+                <input
+                  id="admin-tracking-number-input"
+                  type="text"
+                  value={trackingNumber}
+                  onChange={(e) => setTrackingNumber(e.target.value)}
+                  placeholder="Enter tracking number..."
+                  disabled={!canUpdate}
+                  style={{
+                    width: '100%',
+                    padding: '0.6rem 0.85rem',
+                    borderRadius: '0.5rem',
+                    border: '1.5px solid #E8DFD1',
+                    fontSize: '0.875rem',
+                    boxSizing: 'border-box',
+                    backgroundColor: '#FFFFFF',
+                    color: '#1C1917',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+            </div>
+
+            {canUpdate && (
+              <div style={{ marginTop: '0.85rem' }}>
+                <button
+                  type="button"
+                  id="btn-save-tracking-info"
+                  disabled={savingTracking}
+                  onClick={handleSaveTracking}
+                  style={{
+                    padding: '0.55rem 1.35rem',
+                    borderRadius: '9999px',
+                    background: '#073327',
+                    color: '#FFFDF9',
+                    border: 'none',
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    cursor: savingTracking ? 'not-allowed' : 'pointer',
+                    opacity: savingTracking ? 0.7 : 1,
+                    boxShadow: '0 2px 8px rgba(7, 51, 39, 0.15)',
+                  }}
+                >
+                  {savingTracking ? 'Saving...' : '💾 Save Tracking Info'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* State Machine Transition Control Panel */}
         <div
           style={{
@@ -551,6 +951,43 @@ export default function AdminOrderDetailPage(): React.ReactElement {
               }}
               style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
             >
+              {/* Quick Status Action Buttons */}
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#5C554D', marginRight: '0.25rem' }}>
+                  Quick Action:
+                </span>
+                {validTransitions.map((st) => {
+                  const isCancel = st === OrderStatus.CANCELLED;
+                  const hasPerm = isCancel ? canCancel : canUpdate;
+                  if (!hasPerm) return null;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      id={`btn-quick-target-${st.toLowerCase()}`}
+                      onClick={() => setSelectedTargetStatus(st)}
+                      style={{
+                        padding: '0.35rem 0.85rem',
+                        borderRadius: '9999px',
+                        border: selectedTargetStatus === st
+                          ? (isCancel ? '2px solid #8A2525' : '2px solid #073327')
+                          : '1px solid #E8DFD1',
+                        backgroundColor: selectedTargetStatus === st
+                          ? (isCancel ? '#FBECEB' : '#EBF5EE')
+                          : '#FFFFFF',
+                        color: isCancel ? '#8A2525' : '#073327',
+                        fontWeight: 700,
+                        fontSize: '0.8rem',
+                        cursor: 'pointer',
+                        boxShadow: selectedTargetStatus === st ? '0 1px 4px rgba(0,0,0,0.08)' : 'none',
+                      }}
+                    >
+                      {isCancel ? '✕ ' : '→ '} {st}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 <div style={{ flex: 1, minWidth: '220px' }}>
                   <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#5C554D', marginBottom: '0.35rem' }}>
@@ -828,18 +1265,60 @@ export default function AdminOrderDetailPage(): React.ReactElement {
                 {order.items.map((item) => (
                   <tr key={item.id} style={{ borderBottom: '1px solid #F1ECE1' }}>
                     <td style={{ padding: '0.85rem 0.75rem', fontWeight: 700, color: '#073327' }}>
-                      {item.productName}
-                      {item.variantName && (
-                        <span style={{ fontWeight: 400, color: '#7C7267', marginLeft: '0.5rem' }}>
-                          ({item.variantName})
-                        </span>
-                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        {item.primaryImageUrl ? (
+                          <img
+                            src={item.primaryImageUrl}
+                            alt={item.productName}
+                            style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #E8DFD1' }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '6px',
+                              backgroundColor: '#FAF7F0',
+                              border: '1px solid #E8DFD1',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '1.2rem',
+                            }}
+                          >
+                            🌿
+                          </div>
+                        )}
+                        <div>
+                          <div style={{ fontWeight: 700, color: '#073327' }}>{item.productName}</div>
+                          {item.variantName && (
+                            <span style={{ fontWeight: 500, fontSize: '0.8rem', color: '#7C7267' }}>
+                              Variant: {item.variantName}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td style={{ padding: '0.85rem 0.75rem', fontFamily: 'monospace', color: '#5C554D' }}>
                       {item.productSku}
                     </td>
                     <td style={{ padding: '0.85rem 0.75rem', color: '#2A2521' }}>{formatCurrency(item.unitPrice)}</td>
-                    <td style={{ padding: '0.85rem 0.75rem', color: '#2A2521', fontWeight: 600 }}>{item.quantity}</td>
+                    <td style={{ padding: '0.85rem 0.75rem' }}>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '0.2rem 0.65rem',
+                          borderRadius: '9999px',
+                          backgroundColor: '#FAF7F0',
+                          border: '1px solid #E8DFD1',
+                          fontWeight: 700,
+                          color: '#073327',
+                          fontSize: '0.8125rem',
+                        }}
+                      >
+                        Qty: {item.quantity}
+                      </span>
+                    </td>
                     <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 800, color: '#073327' }}>
                       {formatCurrency(item.lineTotal)}
                     </td>
@@ -1367,8 +1846,86 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           )}
         </div>
 
-        {/* Audit Trail History */}
+        {/* 3.5 Admin Notes Section */}
         <div
+          id="admin-order-notes-card"
+          style={{
+            position: 'relative',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+            borderRadius: '1rem',
+            padding: '1.5rem',
+            border: '1px solid #E8DFD1',
+            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
+            overflow: 'hidden',
+          }}
+        >
+          <ArtisanalFoliageCorner size={28} opacity={0.2} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: 0, fontFamily: 'serif' }}>
+              📝 Admin Notes (Internal)
+            </h2>
+            {notesSuccess && (
+              <span style={{ fontSize: '0.8rem', color: '#16A34A', fontWeight: 700, backgroundColor: '#DCFCE7', padding: '0.2rem 0.65rem', borderRadius: '9999px' }}>
+                ✓ {notesSuccess}
+              </span>
+            )}
+            {notesError && (
+              <span style={{ fontSize: '0.8rem', color: '#DC2626', fontWeight: 700, backgroundColor: '#FEE2E2', padding: '0.2rem 0.65rem', borderRadius: '9999px' }}>
+                ⚠️ {notesError}
+              </span>
+            )}
+          </div>
+          <p style={{ margin: '0 0 0.75rem', fontSize: '0.825rem', color: '#7C7267' }}>
+            Internal notes for order processing, packaging, or customer support. These notes are not visible to the customer.
+          </p>
+          <textarea
+            id="admin-notes-textarea"
+            value={adminNotes}
+            onChange={(e) => setAdminNotes(e.target.value)}
+            placeholder="Add internal notes here... (not visible to customer)"
+            rows={3}
+            disabled={!canUpdate}
+            style={{
+              width: '100%',
+              padding: '0.75rem',
+              borderRadius: '12px',
+              border: '1.5px solid #E8DFD1',
+              fontSize: '0.875rem',
+              resize: 'vertical',
+              boxSizing: 'border-box',
+              backgroundColor: '#FFFFFF',
+              color: '#1C1917',
+              outline: 'none',
+            }}
+          />
+          {canUpdate && (
+            <button
+              type="button"
+              id="btn-save-admin-notes"
+              disabled={savingNotes}
+              onClick={handleSaveNotes}
+              style={{
+                marginTop: '0.65rem',
+                padding: '0.55rem 1.35rem',
+                borderRadius: '9999px',
+                background: '#FAF7F0',
+                border: '1.5px solid #E8DFD1',
+                color: '#073327',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                cursor: savingNotes ? 'not-allowed' : 'pointer',
+                opacity: savingNotes ? 0.7 : 1,
+                boxShadow: '0 1px 4px rgba(7, 51, 39, 0.05)',
+              }}
+            >
+              {savingNotes ? 'Saving...' : '💾 Save Note'}
+            </button>
+          )}
+        </div>
+
+        {/* 3.4 Order History Timeline & Audit Trail */}
+        <div
+          id="admin-order-history-section"
           style={{
             position: 'relative',
             background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
@@ -1381,40 +1938,70 @@ export default function AdminOrderDetailPage(): React.ReactElement {
         >
           <ArtisanalFoliageCorner size={28} opacity={0.2} />
           <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 1rem', fontFamily: 'serif' }}>
-            Order Audit Trail
+            📋 Order History &amp; Audit Trail
           </h2>
 
           {order.auditTrail && order.auditTrail.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {order.auditTrail.map((log) => (
-                <div
-                  key={log.id}
-                  style={{
-                    padding: '0.85rem 1rem',
-                    borderRadius: '0.5rem',
-                    backgroundColor: '#FAF8F4',
-                    border: '1px solid #E8DFD1',
-                    fontSize: '0.8rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#2A2521' }}>
-                    <span>
-                      {log.action} ({log.actorRole})
-                    </span>
-                    <span style={{ color: '#7C7267', fontWeight: 500 }}>{formatDate(log.createdAt)}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {order.auditTrail.map((log, idx) => {
+                let statusLabel: string | null = null;
+                try {
+                  if (log.newValue) {
+                    const parsed = typeof log.newValue === 'string' ? JSON.parse(log.newValue) : log.newValue;
+                    if (parsed?.status) statusLabel = parsed.status;
+                  }
+                } catch {
+                  // silent
+                }
+
+                return (
+                  <div key={log.id || idx} style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
+                    <div
+                      style={{
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%',
+                        backgroundColor: statusLabel === OrderStatus.CANCELLED ? '#DC2626' : '#073327',
+                        marginTop: '6px',
+                        flexShrink: 0,
+                        boxShadow: '0 0 0 3px #FAF7F0',
+                      }}
+                    />
+                    <div
+                      style={{
+                        flex: 1,
+                        padding: '0.75rem 1rem',
+                        borderRadius: '0.5rem',
+                        backgroundColor: '#FAF8F4',
+                        border: '1px solid #E8DFD1',
+                        fontSize: '0.85rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.2rem' }}>
+                        <div style={{ fontWeight: 700, color: '#1C1917' }}>
+                          {statusLabel ? `Transitioned to ${statusLabel}` : log.action.replace(/_/g, ' ')}
+                          {log.actorRole && (
+                            <span style={{ fontWeight: 500, color: '#7C7267', fontSize: '0.8rem', marginLeft: '0.4rem' }}>
+                              by {log.actorRole}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '0.78rem', color: '#7C7267' }}>{formatDate(log.createdAt)}</div>
+                      </div>
+                      {log.reason && (
+                        <div style={{ fontSize: '0.8rem', color: '#5C5549', marginTop: '0.25rem' }}>
+                          <strong style={{ color: '#073327' }}>Remarks:</strong> {log.reason}
+                        </div>
+                      )}
+                      {log.newValue && !statusLabel && (
+                        <div style={{ color: '#7C7267', marginTop: '0.25rem', fontFamily: 'monospace', fontSize: '0.75rem' }}>
+                          Payload: {log.newValue}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  {log.reason && (
-                    <div style={{ color: '#5C554D', marginTop: '0.35rem' }}>
-                      <strong style={{ color: '#073327' }}>Reason:</strong> {log.reason}
-                    </div>
-                  )}
-                  {log.newValue && (
-                    <div style={{ color: '#7C7267', marginTop: '0.35rem', fontFamily: 'monospace', fontSize: '0.75rem' }}>
-                      Payload: {log.newValue}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p style={{ color: '#7C7267', fontSize: '0.875rem', margin: 0 }}>
@@ -1426,3 +2013,4 @@ export default function AdminOrderDetailPage(): React.ReactElement {
     </div>
   );
 }
+

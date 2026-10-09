@@ -6,6 +6,8 @@ import { useTheme } from '../context/ThemeContext.js';
 import { NotificationBell } from '../notifications/NotificationBell.js';
 import { BrandLogo } from './BrandLogo.js';
 import {
+  ArtisanalDashboardIcon,
+  ArtisanalCatalogIcon,
   ArtisanalLedgerIcon,
   ArtisanalBottlesIcon,
   ArtisanalScrollsIcon,
@@ -24,9 +26,9 @@ import { Permissions, FeatureKey } from '@vishkaraa/types';
 function renderNavArtisanalIcon(id: string, active: boolean, size = 20): React.ReactElement {
   switch (id) {
     case 'admin-nav-dashboard':
-      return <ArtisanalLedgerIcon size={size} />;
+      return <ArtisanalDashboardIcon size={size} />;
     case 'admin-nav-catalog':
-      return <ArtisanalLedgerIcon size={size} />;
+      return <ArtisanalCatalogIcon size={size} />;
     case 'admin-nav-orders':
       return <ArtisanalBottlesIcon size={size} />;
     case 'admin-nav-invoices':

@@ -166,4 +166,53 @@ export const orderApi = {
       }),
     });
   },
+
+  /**
+   * Get order count summary for Admin Dashboard stat cards.
+   */
+  async adminGetOrderSummary(): Promise<{
+    confirmed: number;
+    processing: number;
+    shipped: number;
+    delivered: number;
+    cancelled: number;
+    todayRevenuePaise: number;
+    totalOrders: number;
+  }> {
+    return orderFetch('/admin/orders/summary');
+  },
+
+  /**
+   * Save courier name + tracking number for an order (requires ORDERS.UPDATE).
+   * Stores the values in order metadata until a DB column migration is done.
+   */
+  async adminUpdateTracking(
+    orderId: string,
+    input: { courierName?: string | undefined; trackingNumber?: string | undefined },
+  ): Promise<{ success: boolean }> {
+    return orderFetch<{ success: boolean }>(
+      `/admin/orders/${encodeURIComponent(orderId)}/tracking`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      },
+    );
+  },
+
+  /**
+   * Save internal admin notes for an order (not visible to customer).
+   * Requires ORDERS.UPDATE permission.
+   */
+  async adminSaveNotes(
+    orderId: string,
+    notes: string,
+  ): Promise<{ success: boolean }> {
+    return orderFetch<{ success: boolean }>(
+      `/admin/orders/${encodeURIComponent(orderId)}/notes`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ notes }),
+      },
+    );
+  },
 };
