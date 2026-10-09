@@ -517,6 +517,7 @@ export function AdminShell({
               type="button"
               id="admin-theme-toggle"
               data-testid="admin-theme-toggle"
+              className="admin-header-theme-toggle"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
@@ -562,6 +563,7 @@ export function AdminShell({
               type="button"
               id="admin-logout-btn"
               data-testid="admin-logout-btn"
+              className="admin-header-logout-btn"
               onClick={handleLogout}
               aria-label="Log out of Admin Panel"
               title="Log out of Admin Panel"
@@ -582,7 +584,7 @@ export function AdminShell({
               }}
             >
               <span aria-hidden="true">🚪</span>
-              <span>Logout</span>
+              <span className="admin-logout-text">Logout</span>
             </button>
           </div>
         </header>

@@ -259,3 +259,30 @@ input[type="date"], input[type="url"], select, textarea {
     display: none !important;
   }
 }
+
+/* ── 19. MOBILE HEADER CLEANUP (REMOVE DARK MODE TOGGLE & COMPACT LOGOUT) ── */
+@media (max-width: 768px) {
+  /* Remove dark mode symbol from all headers on mobile */
+  #admin-theme-toggle,
+  .admin-header-theme-toggle,
+  #nav-theme-toggle,
+  .header-theme-toggle {
+    display: none !important;
+  }
+
+  /* Admin Header Logout: compact icon symbol only on mobile */
+  .admin-header-logout-btn,
+  #admin-logout-btn {
+    padding: 0.3rem 0.55rem !important;
+    gap: 0 !important;
+    font-size: 0.85rem !important;
+    min-width: 0 !important;
+    border-radius: 9999px !important;
+  }
+
+  .admin-header-logout-btn .admin-logout-text,
+  #admin-logout-btn .admin-logout-text {
+    display: none !important;
+  }
+}
+

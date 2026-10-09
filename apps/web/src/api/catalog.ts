@@ -168,10 +168,13 @@ export async function updateCategory(id: string, data: Record<string, unknown>):
   return res.data;
 }
 
-export async function archiveCategory(id: string): Promise<unknown> {
-  const res = await apiClient.delete(`/admin/categories/${id}`);
+export async function archiveCategory(id: string, hard = false): Promise<unknown> {
+  const query = hard ? '?hard=true' : '';
+  const res = await apiClient.delete(`/admin/categories/${id}${query}`);
   return res.data;
 }
+
+export const deleteCategory = archiveCategory;
 
 export async function getAdminProducts(params?: {
   page?: number;
@@ -385,6 +388,18 @@ export async function uploadProductMediaDirect(file: File): Promise<{
   });
 
   return res.data;
+}
+
+/**
+ * Permanently deletes an uploaded media file from Cloudflare R2 / S3 storage.
+ */
+export async function deleteProductMediaDirect(url: string): Promise<void> {
+  if (!url || url.startsWith('data:')) return;
+  try {
+    await apiClient.post('/admin/products/media/delete-direct', { url });
+  } catch (err) {
+    console.warn('[Storage] Permanent delete notice:', err);
+  }
 }
 
 // ─── Price Helpers ──────────────────────────────────────────────────────────

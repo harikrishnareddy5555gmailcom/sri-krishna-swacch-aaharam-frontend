@@ -19,6 +19,7 @@ import { useCurrency } from '../context/CurrencyContext.js';
 import { SmartProductImage } from '../components/SmartProductImage.js';
 import { ProductVariantStatus } from '@vishkaraa/types';
 import type { PublicProductDetailDto, PublicVariantDto, PublicProductListItem } from '@vishkaraa/types';
+import { ProductImageLightbox } from '../components/ProductImageLightbox.js';
 
 
 /**
@@ -47,6 +48,7 @@ export default function ProductDetailPage(): React.ReactElement {
   const [addSuccessMessage, setAddSuccessMessage] = useState<string | null>(null);
   const [addErrorMessage, setAddErrorMessage] = useState<string | null>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   // Monitor scroll to display bottom sticky purchase bar
   useEffect(() => {
@@ -365,18 +367,49 @@ export default function ProductDetailPage(): React.ReactElement {
                 }}
               >
                 {currentImage ? (
-                  <img
-                    id="pdp-main-image"
-                    src={currentImage.url}
-                    alt={currentImage.altText ?? product.name}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      padding: '1.5rem',
-                      transition: 'opacity 0.2s ease',
-                    }}
-                  />
+                  <>
+                    <img
+                      id="pdp-main-image"
+                      src={currentImage.url}
+                      alt={currentImage.altText ?? product.name}
+                      onClick={() => setIsLightboxOpen(true)}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'contain',
+                        padding: '1.5rem',
+                        transition: 'opacity 0.2s ease, transform 0.2s ease',
+                        cursor: 'zoom-in',
+                      }}
+                      title="Click to view full screen & zoom photo"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsLightboxOpen(true)}
+                      aria-label="View photo in full screen"
+                      style={{
+                        position: 'absolute',
+                        bottom: '0.85rem',
+                        right: '0.85rem',
+                        background: 'rgba(7, 51, 39, 0.85)',
+                        backdropFilter: 'blur(4px)',
+                        color: '#FFFDF9',
+                        border: '1px solid rgba(196, 139, 40, 0.4)',
+                        borderRadius: '9999px',
+                        padding: '0.3rem 0.75rem',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                        zIndex: 2,
+                      }}
+                    >
+                      <span>🔍</span> Full View
+                    </button>
+                  </>
                 ) : (
                   <div style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
                     <span style={{ fontSize: '4rem' }}>🫒</span>
@@ -1447,6 +1480,16 @@ export default function ProductDetailPage(): React.ReactElement {
           color: #FAF6ED !important;
         }
       `}</style>
+
+      {product && (
+        <ProductImageLightbox
+          isOpen={isLightboxOpen}
+          images={allMedia.map((m) => ({ url: m.url, altText: m.altText ?? product.name }))}
+          initialIndex={activeImageIndex}
+          onClose={() => setIsLightboxOpen(false)}
+          productName={product.name}
+        />
+      )}
     </div>
   );
 }

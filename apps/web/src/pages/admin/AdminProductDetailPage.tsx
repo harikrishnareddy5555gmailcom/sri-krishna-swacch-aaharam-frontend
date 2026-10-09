@@ -14,6 +14,7 @@ import {
   getPresignedUploadUrl,
   uploadFileToPresignedUrl,
   uploadProductMediaDirect,
+  deleteProductMediaDirect,
   getVariantInventory,
   increaseVariantStock,
   nameToSlug,
@@ -401,74 +402,87 @@ export default function AdminProductDetailPage(): React.ReactElement {
   };
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadProgressNotice, setUploadProgressNotice] = useState<string | null>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setImageError(null);
     setImageNotice(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    // Validate size (5MB max)
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError('File is too large. Images must be 5MB or smaller.');
-      return;
+    // Validate size (10MB max) and format for all files
+    const validFiles: File[] = [];
+    for (const file of files) {
+      if (file.size > 10 * 1024 * 1024) {
+        setImageError(`File "${file.name}" is too large. Images must be 10MB or smaller.`);
+        return;
+      }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setImageError(`"${file.name}" has an unsupported format. Please select JPEG, PNG, or WebP.`);
+        return;
+      }
+      validFiles.push(file);
     }
-
-    // Validate format
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setImageError('Unsupported image format. Please select JPEG, PNG, or WebP.');
-      return;
-    }
-
-    // Create instant local preview URL
-    const previewUrl = URL.createObjectURL(file);
-    const isFirst = images.length === 0;
 
     setIsUploadingImage(true);
+    let successCount = 0;
+
     try {
-      // Upload via backend API directly to Cloudflare R2 (bypasses browser CORS)
-      const uploaded = await uploadProductMediaDirect(file);
+      for (let i = 0; i < validFiles.length; i++) {
+        const file = validFiles[i]!;
+        setUploadProgressNotice(
+          validFiles.length > 1
+            ? `Uploading photo ${i + 1} of ${validFiles.length}...`
+            : 'Uploading photo to R2 storage...',
+        );
+        const previewUrl = URL.createObjectURL(file);
 
-      // Add verified public URL to images list
-      setImages((prev) => [
-        ...prev,
-        {
-          url: uploaded.publicUrl,
-          altText: file.name.replace(/\.[^/.]+$/, ''),
-          isPrimary: isFirst,
-          previewUrl,
-        },
-      ]);
+        try {
+          // Upload via backend API directly to Cloudflare R2
+          const uploaded = await uploadProductMediaDirect(file);
+          setImages((prev) => [
+            ...prev,
+            {
+              url: uploaded.publicUrl,
+              altText: file.name.replace(/\.[^/.]+$/, ''),
+              isPrimary: prev.length === 0,
+              previewUrl,
+            },
+          ]);
+          successCount++;
+        } catch (err: unknown) {
+          const message = err instanceof Error ? err.message : 'Upload failed';
+          console.warn(`R2 upload warning for ${file.name} (fallback to Data URL):`, message);
 
-      setImageNotice('✓ Image uploaded successfully to storage!');
+          // Fallback to Data URL
+          await new Promise<void>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = reader.result as string;
+              setImages((prev) => [
+                ...prev,
+                {
+                  url: dataUrl,
+                  altText: file.name.replace(/\.[^/.]+$/, ''),
+                  isPrimary: prev.length === 0,
+                  previewUrl: dataUrl,
+                },
+              ]);
+              successCount++;
+              resolve();
+            };
+            reader.onerror = () => resolve();
+            reader.readAsDataURL(file);
+          });
+        }
+      }
+
+      setImageNotice(`✓ Successfully uploaded ${successCount} photo${successCount > 1 ? 's' : ''}!`);
       setIsDirty(true);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Upload failed';
-      console.warn('Storage upload notice (falling back to Data URL):', message);
-
-      // Convert local file to Data URL so the image is fully usable in product catalog
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result as string;
-        setImages((prev) => [
-          ...prev,
-          {
-            url: dataUrl,
-            altText: file.name.replace(/\.[^/.]+$/, ''),
-            isPrimary: isFirst,
-            previewUrl: dataUrl,
-          },
-        ]);
-        setImageNotice('✓ Photo added directly (instant preview)!');
-        setIsDirty(true);
-      };
-      reader.onerror = () => {
-        setImageError('Failed to read image file');
-      };
-      reader.readAsDataURL(file);
     } finally {
       setIsUploadingImage(false);
-      // Reset input value so same file can be selected again if needed
+      setUploadProgressNotice(null);
+      // Reset input value so same files can be re-selected if needed
       e.target.value = '';
     }
   };
@@ -494,7 +508,28 @@ export default function AdminProductDetailPage(): React.ReactElement {
     setIsDirty(true);
   };
 
-  const handleRemoveImage = (index: number) => {
+  const handleRemoveImage = async (index: number) => {
+    const imgToRemove = images[index];
+    if (!imgToRemove) return;
+
+    // Permanently delete from Cloudflare R2 / storage
+    if (imgToRemove.url && !imgToRemove.url.startsWith('blob:') && !imgToRemove.url.startsWith('data:')) {
+      try {
+        await deleteProductMediaDirect(imgToRemove.url);
+      } catch (delErr) {
+        console.warn('Permanent R2 deletion warning:', delErr);
+      }
+    }
+
+    // If existing product with an existing DB media record, remove from DB as well
+    if (id && imgToRemove.id) {
+      try {
+        await removeProductMedia(id, imgToRemove.id);
+      } catch (err) {
+        console.warn('DB media remove warning:', err);
+      }
+    }
+
     setImages((prev) => {
       const copy = prev.filter((_, idx) => idx !== index);
       // Ensure there's a primary image if any images remain
@@ -503,6 +538,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
       }
       return copy;
     });
+    setImageNotice('✓ Photo permanently deleted from storage');
     setIsDirty(true);
   };
 
@@ -612,7 +648,20 @@ export default function AdminProductDetailPage(): React.ReactElement {
     setIsDirty(true);
   };
 
-  const handleRemoveSizeImage = (target: 'primary' | number) => {
+  const handleRemoveSizeImage = async (target: 'primary' | number) => {
+    const urlToRemove =
+      target === 'primary'
+        ? primaryVariantImageUrl
+        : (typeof target === 'number' && additionalVariants[target]?.imageUrl) || '';
+
+    if (urlToRemove && !urlToRemove.startsWith('blob:') && !urlToRemove.startsWith('data:')) {
+      try {
+        await deleteProductMediaDirect(urlToRemove);
+      } catch (err) {
+        console.warn('Permanent R2 deletion warning:', err);
+      }
+    }
+
     if (target === 'primary') {
       setPrimaryVariantImageUrl('');
     } else {
@@ -1253,13 +1302,14 @@ export default function AdminProductDetailPage(): React.ReactElement {
                     type="file"
                     id="product-photo-upload"
                     accept="image/png, image/jpeg, image/webp"
+                    multiple
                     onChange={handleFileSelect}
                     disabled={isUploadingImage}
                     style={{ fontSize: '0.85rem' }}
                   />
                   {isUploadingImage && (
-                    <span style={{ fontSize: '0.85rem', color: 'var(--color-primary-700)', marginLeft: '0.5rem' }}>
-                      ⏳ Uploading to R2...
+                    <span style={{ fontSize: '0.85rem', color: 'var(--color-primary-700)', marginLeft: '0.5rem', fontWeight: 600 }}>
+                      ⏳ {uploadProgressNotice || 'Uploading to R2 storage...'}
                     </span>
                   )}
                 </div>

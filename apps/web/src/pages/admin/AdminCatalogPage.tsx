@@ -6,6 +6,8 @@ import {
   createCategory,
   updateCategory,
   archiveCategory,
+  deleteCategory,
+  uploadProductMediaDirect,
   archiveProduct,
   nameToSlug,
 } from '../../api/catalog.js';
@@ -662,10 +664,28 @@ function CategoriesPanel(): React.ReactElement {
     }
   };
 
+  const [isUploadingCatImage, setIsUploadingCatImage] = useState(false);
+
   const handleArchive = async (id: string, name: string) => {
     if (!window.confirm(`Archive category "${name}"?`)) return;
     try {
       await archiveCategory(id);
+      await loadData();
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  };
+
+  const handleDeletePermanent = async (id: string, name: string) => {
+    if (
+      !window.confirm(
+        `Are you sure you want to permanently delete category "${name}"?\n\nThis cannot be undone. Any products assigned to this category must be reassigned or deleted first.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await deleteCategory(id, true);
       await loadData();
     } catch (err) {
       alert((err as Error).message);
@@ -756,14 +776,55 @@ function CategoriesPanel(): React.ReactElement {
               />
             </div>
             <div className="form-field">
-              <label htmlFor="cat-image">Category Image URL</label>
-              <input
-                id="cat-image"
-                type="text"
-                value={form.imageUrl}
-                onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-                placeholder="e.g. /category-groundnut.jpg or https://..."
-              />
+              <label htmlFor="cat-image">Category Image</label>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  id="cat-image"
+                  type="text"
+                  value={form.imageUrl}
+                  onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+                  placeholder="e.g. /category-groundnut.jpg or https://..."
+                  style={{ flex: 1 }}
+                />
+                <label
+                  style={{
+                    padding: '0.45rem 0.8rem',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    borderRadius: '6px',
+                    background: '#073327',
+                    color: '#fff',
+                    cursor: isUploadingCatImage ? 'wait' : 'pointer',
+                    whiteSpace: 'nowrap',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                  }}
+                  title="Upload image directly to Cloudflare R2 storage"
+                >
+                  {isUploadingCatImage ? '⏳ Uploading...' : '📁 Upload Photo'}
+                  <input
+                    type="file"
+                    accept="image/png, image/jpeg, image/webp"
+                    disabled={isUploadingCatImage}
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setIsUploadingCatImage(true);
+                      try {
+                        const up = await uploadProductMediaDirect(file);
+                        setForm((f) => ({ ...f, imageUrl: up.publicUrl }));
+                      } catch (err) {
+                        alert(err instanceof Error ? err.message : 'Upload failed');
+                      } finally {
+                        setIsUploadingCatImage(false);
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                </label>
+              </div>
             </div>
 
             {/* Real-time image preview */}
@@ -924,12 +985,34 @@ function CategoriesPanel(): React.ReactElement {
                           Edit
                         </button>
                         <button
-                          className="btn-action btn-action--danger"
+                          className="btn-action"
                           id={`archive-cat-${cat.id}`}
                           onClick={() => void handleArchive(cat.id, cat.name)}
                           disabled={cat.status === CategoryStatus.ARCHIVED}
+                          style={{
+                            padding: '0.3rem 0.6rem',
+                            fontSize: '0.8rem',
+                            borderRadius: '4px',
+                            border: '1px solid var(--color-border)',
+                            backgroundColor: 'var(--surface)',
+                            cursor: 'pointer',
+                          }}
                         >
                           Archive
+                        </button>
+                        <button
+                          className="btn-action btn-action--danger"
+                          id={`delete-cat-${cat.id}`}
+                          onClick={() => void handleDeletePermanent(cat.id, cat.name)}
+                          title="Permanently delete category"
+                          style={{
+                            padding: '0.3rem 0.6rem',
+                            fontSize: '0.8rem',
+                            borderRadius: '4px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Delete
                         </button>
                       </div>
                     </td>
