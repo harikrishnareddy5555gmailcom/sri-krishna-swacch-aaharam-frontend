@@ -208,10 +208,11 @@ export default function LoginPage(): React.ReactElement {
         await login(emailTrimmed, password);
         void navigate(from, { replace: true });
       } catch (err: unknown) {
+        const raw = err instanceof Error ? err.message : '';
         const message =
-          err instanceof Error
-            ? err.message
-            : 'Login failed. Please check your credentials and try again.';
+          raw.includes('ThrottlerException') || raw.toLowerCase().includes('too many requests')
+            ? 'Too many sign-in attempts. Please wait a moment and try again.'
+            : raw || 'Login failed. Please check your credentials and try again.';
         setError(message);
       } finally {
         setIsSubmitting(false);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   getPublicProductBySlug,
@@ -229,6 +229,100 @@ export default function ProductDetailPage(): React.ReactElement {
     return items;
   }, [product, selectedVariant]);
 
+  const allMedia = galleryMedia;
+  const currentImage = allMedia[activeImageIndex] ?? allMedia[0];
+
+  const handlePrevImage = useCallback(() => {
+    if (allMedia.length <= 1) return;
+    setActiveImageIndex((prev) => (prev === 0 ? allMedia.length - 1 : prev - 1));
+  }, [allMedia.length]);
+
+  const handleNextImage = useCallback(() => {
+    if (allMedia.length <= 1) return;
+    setActiveImageIndex((prev) => (prev === allMedia.length - 1 ? 0 : prev + 1));
+  }, [allMedia.length]);
+
+  // Touch & Swipe state for main product image
+  const [isControlsVisible, setIsControlsVisible] = useState(false);
+  const controlsTimeoutRef = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const isSwipingRef = useRef(false);
+  const justSwipedRef = useRef(false);
+
+  const showControlsTemporarily = useCallback(() => {
+    setIsControlsVisible(true);
+    if (controlsTimeoutRef.current) {
+      window.clearTimeout(controlsTimeoutRef.current);
+    }
+    controlsTimeoutRef.current = window.setTimeout(() => {
+      setIsControlsVisible(false);
+    }, 2500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (controlsTimeoutRef.current) {
+        window.clearTimeout(controlsTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    showControlsTemporarily();
+    const touch = e.touches[0];
+    if (touch) {
+      touchStartRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        time: Date.now(),
+      };
+      isSwipingRef.current = false;
+      justSwipedRef.current = false;
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touchStartRef.current || !touch) return;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    if (Math.abs(deltaX) > 12 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      isSwipingRef.current = true;
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const touch = e.changedTouches[0];
+    if (!touchStartRef.current || !touch) return;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    const deltaTime = Date.now() - touchStartRef.current.time;
+
+    // Swipe: moved > 35px horizontally and mostly horizontal
+    if (allMedia.length > 1 && Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY) * 1.1) {
+      justSwipedRef.current = true;
+      if (deltaX < 0) {
+        handleNextImage();
+      } else {
+        handlePrevImage();
+      }
+      window.setTimeout(() => {
+        justSwipedRef.current = false;
+      }, 350);
+    } else if (Math.abs(deltaX) < 15 && Math.abs(deltaY) < 15 && deltaTime < 500) {
+      // Tap on image -> open full view directly
+      setIsLightboxOpen(true);
+    }
+
+    touchStartRef.current = null;
+    isSwipingRef.current = false;
+  };
+
+  const handleImageClick = () => {
+    if (justSwipedRef.current) return;
+    setIsLightboxOpen(true);
+  };
+
   if (loading) {
     return (
       <div className="product-detail-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
@@ -261,19 +355,6 @@ export default function ProductDetailPage(): React.ReactElement {
       </div>
     );
   }
-
-  const allMedia = galleryMedia;
-  const currentImage = allMedia[activeImageIndex] ?? allMedia[0];
-
-  const handlePrevImage = () => {
-    if (allMedia.length <= 1) return;
-    setActiveImageIndex((prev) => (prev === 0 ? allMedia.length - 1 : prev - 1));
-  };
-
-  const handleNextImage = () => {
-    if (allMedia.length <= 1) return;
-    setActiveImageIndex((prev) => (prev === allMedia.length - 1 ? 0 : prev + 1));
-  };
 
   return (
     <div className="product-detail-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', width: '100%', maxWidth: '100vw', overflowX: 'hidden', boxSizing: 'border-box' }}>
@@ -344,7 +425,12 @@ export default function ProductDetailPage(): React.ReactElement {
             {/* ── Left Column: Multi-Image Gallery ── */}
             <section className="pdp-gallery-section" aria-label="Product Media Gallery" style={{ position: 'sticky', top: '5rem' }}>
               <div
-                className="pdp-main-image-wrap"
+                className={`pdp-main-image-wrap ${isControlsVisible ? 'is-touch-active' : ''}`}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                onMouseEnter={showControlsTemporarily}
+                onClick={handleImageClick}
                 style={{
                   position: 'relative',
                   background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF6EE 100%)',
@@ -356,6 +442,9 @@ export default function ProductDetailPage(): React.ReactElement {
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 4px 18px rgba(7, 51, 39, 0.05)',
+                  cursor: currentImage ? 'zoom-in' : 'default',
+                  touchAction: 'pan-y pinch-zoom',
+                  userSelect: 'none',
                 }}
               >
                 {currentImage ? (
@@ -364,7 +453,6 @@ export default function ProductDetailPage(): React.ReactElement {
                       id="pdp-main-image"
                       src={currentImage.url}
                       alt={currentImage.altText ?? product.name}
-                      onClick={() => setIsLightboxOpen(true)}
                       style={{
                         width: '100%',
                         height: '100%',
@@ -373,34 +461,42 @@ export default function ProductDetailPage(): React.ReactElement {
                         transition: 'opacity 0.2s ease, transform 0.2s ease',
                         cursor: 'zoom-in',
                       }}
-                      title="Click to view full screen & zoom photo"
+                      title="Tap to view full screen & zoom photo"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setIsLightboxOpen(true)}
-                      aria-label="View photo in full screen"
-                      style={{
-                        position: 'absolute',
-                        bottom: '0.85rem',
-                        right: '0.85rem',
-                        background: 'rgba(7, 51, 39, 0.85)',
-                        backdropFilter: 'blur(4px)',
-                        color: '#FFFDF9',
-                        border: '1px solid rgba(196, 139, 40, 0.4)',
-                        borderRadius: '9999px',
-                        padding: '0.3rem 0.75rem',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                        zIndex: 2,
-                      }}
-                    >
-                      <span>🔍</span> Full View
-                    </button>
+
+                    {/* Pagination Indicator Dots */}
+                    {allMedia.length > 1 && (
+                      <div
+                        className="pdp-gallery-dots"
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          bottom: '0.85rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                          zIndex: 2,
+                          background: 'rgba(7, 51, 39, 0.45)',
+                          backdropFilter: 'blur(4px)',
+                          padding: '0.22rem 0.6rem',
+                          borderRadius: '9999px',
+                          pointerEvents: 'none',
+                        }}
+                      >
+                        {allMedia.map((_, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              width: idx === activeImageIndex ? '16px' : '6px',
+                              height: '6px',
+                              borderRadius: '9999px',
+                              backgroundColor: idx === activeImageIndex ? '#FAF6EE' : 'rgba(255, 255, 255, 0.45)',
+                              transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </>
                 ) : (
                   <div style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
@@ -408,58 +504,28 @@ export default function ProductDetailPage(): React.ReactElement {
                   </div>
                 )}
 
-                {/* Left/Right Floating Arrows */}
+                {/* Left/Right Floating Arrows (Invisible until touched or hovered) */}
                 {allMedia.length > 1 && (
                   <>
                     <button
                       type="button"
-                      onClick={handlePrevImage}
-                      aria-label="Previous image"
-                      style={{
-                        position: 'absolute',
-                        left: '1rem',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '50%',
-                        backgroundColor: '#FAF6EE',
-                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '1.2rem',
-                        fontWeight: 700,
-                        color: '#073327',
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handlePrevImage();
                       }}
+                      className={`pdp-nav-arrow pdp-nav-arrow--prev ${isControlsVisible ? 'is-visible' : ''}`}
+                      aria-label="Previous image"
                     >
                       ‹
                     </button>
                     <button
                       type="button"
-                      onClick={handleNextImage}
-                      aria-label="Next image"
-                      style={{
-                        position: 'absolute',
-                        right: '1rem',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '50%',
-                        backgroundColor: '#FAF6EE',
-                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '1.2rem',
-                        fontWeight: 700,
-                        color: '#073327',
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleNextImage();
                       }}
+                      className={`pdp-nav-arrow pdp-nav-arrow--next ${isControlsVisible ? 'is-visible' : ''}`}
+                      aria-label="Next image"
                     >
                       ›
                     </button>
@@ -1378,6 +1444,61 @@ export default function ProductDetailPage(): React.ReactElement {
           flex: 1;
         }
 
+        .pdp-main-image-wrap {
+          user-select: none;
+          -webkit-user-select: none;
+          touch-action: pan-y pinch-zoom;
+        }
+
+        .pdp-nav-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background-color: rgba(250, 246, 238, 0.94);
+          backdrop-filter: blur(4px);
+          border: 1.5px solid rgba(196, 139, 40, 0.35);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.35rem;
+          font-weight: 700;
+          color: #073327;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 0.25s ease, transform 0.2s ease, background-color 0.2s ease;
+          z-index: 3;
+        }
+
+        .pdp-nav-arrow--prev {
+          left: 0.75rem;
+        }
+
+        .pdp-nav-arrow--next {
+          right: 0.75rem;
+        }
+
+        .pdp-main-image-wrap:hover .pdp-nav-arrow,
+        .pdp-main-image-wrap.is-touch-active .pdp-nav-arrow,
+        .pdp-nav-arrow.is-visible {
+          opacity: 1;
+          pointer-events: auto;
+        }
+
+        .pdp-nav-arrow:hover {
+          background-color: #ffffff;
+          transform: translateY(-50%) scale(1.08);
+          border-color: #C48B28;
+        }
+
+        .pdp-nav-arrow:active {
+          transform: translateY(-50%) scale(0.95);
+        }
+
         @media (max-width: 840px) {
           .pdp-content-container {
             padding-top: 0.75rem !important;
@@ -1482,6 +1603,12 @@ export default function ProductDetailPage(): React.ReactElement {
         [data-theme='dark'] .pdp-main-image-wrap {
           background-color: #07150E !important;
           border-color: #1B3C2D !important;
+        }
+
+        [data-theme='dark'] .pdp-nav-arrow {
+          background-color: rgba(13, 34, 24, 0.94) !important;
+          border-color: rgba(196, 139, 40, 0.45) !important;
+          color: #FAF6ED !important;
         }
 
         [data-theme='dark'] .gallery-thumb {
