@@ -66,49 +66,34 @@ export function ColdPressedAdvisoryWidget({
     <div
       id="pdp-weather-advisory"
       style={{
-        marginTop: '1.25rem',
-        marginBottom: '1.25rem',
-        padding: '0.95rem 1.15rem',
-        backgroundColor: advisory.isCrystallizationRange ? '#F0FDF4' : '#FBF9F4',
-        border: advisory.isCrystallizationRange ? '1px solid #BBF7D0' : '1px solid #E6DBC9',
-        borderRadius: 'var(--radius-xl, 12px)',
+        marginTop: '0.85rem',
+        marginBottom: '1rem',
+        padding: '0.75rem 1rem',
+        backgroundColor: advisory.isCrystallizationRange ? '#F0FDF4' : '#FAF8F4',
+        border: advisory.isCrystallizationRange ? '1px solid #BBF7D0' : '1px solid #E8DFD1',
+        borderRadius: '12px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '0.4rem',
+        gap: '0.35rem',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '1.1rem' }}>
-            {advisory.isCrystallizationRange ? '❄️' : '🌡️'}
-          </span>
-          <span
-            style={{
-              fontSize: '0.85rem',
-              fontWeight: 700,
-              color: advisory.isCrystallizationRange ? '#166534' : '#073327',
-              letterSpacing: '0.01em',
-            }}
-          >
-            {advisory.headline}
-          </span>
-        </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <span style={{ fontSize: '1rem' }}>
+          {advisory.isCrystallizationRange ? '❄️' : '🌡️'}
+        </span>
         <span
           style={{
-            fontSize: '0.72rem',
-            fontWeight: 600,
-            color: '#C48B28',
-            backgroundColor: '#FFFBEB',
-            padding: '0.15rem 0.5rem',
-            borderRadius: '999px',
-            border: '1px solid #FDE68A',
+            fontSize: '0.825rem',
+            fontWeight: 700,
+            color: advisory.isCrystallizationRange ? '#166534' : '#073327',
+            letterSpacing: '0.01em',
           }}
         >
-          Free Open-Meteo Advisory
+          {advisory.headline}
         </span>
       </div>
 
-      <p style={{ margin: 0, fontSize: '0.8rem', color: '#4B5563', lineHeight: 1.45 }}>
+      <p style={{ margin: 0, fontSize: '0.775rem', color: '#5C554D', lineHeight: 1.45 }}>
         {isCoconutOil && advisory.isCrystallizationRange
           ? advisory.advice
           : advisory.advice}
@@ -118,11 +103,11 @@ export function ColdPressedAdvisoryWidget({
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '0.35rem',
-          fontSize: '0.75rem',
+          gap: '0.3rem',
+          fontSize: '0.725rem',
           color: advisory.isCrystallizationRange ? '#15803D' : '#92400E',
           fontWeight: 600,
-          marginTop: '0.2rem',
+          marginTop: '0.1rem',
         }}
       >
         <span>✦</span>

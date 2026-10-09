@@ -715,29 +715,15 @@ export default function CatalogPage(): React.ReactElement {
 
         {/* ── Breadcrumb & Introductory Header ── */}
         <div className="catalog-header-section">
-          <div className="container catalog-header-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.25rem 1rem 0.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
+          <div className="container catalog-header-container">
+            <div className="catalog-nav-row">
               <button
                 type="button"
                 onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/')}
                 className="btn-back-nav"
                 aria-label="Back to home"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  padding: '0.3rem 0.7rem',
-                  borderRadius: '9999px',
-                  border: '1.5px solid #E8DFD1',
-                  background: '#FAF7F0',
-                  color: '#073327',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-                }}
               >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 12H5M12 19l-7-7 7-7"/>
                 </svg>
                 <span>Back</span>
@@ -763,7 +749,7 @@ export default function CatalogPage(): React.ReactElement {
           </div>
         </div>
 
-        <div className="container catalog-content-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1.5rem' }}>
+        <div className="container catalog-content-container">
           {/* ── Toolbar: Search, Mobile Filter Trigger, Sort ── */}
           <div className="catalog-toolbar">
             {/* Search Input with Debounce & Clear */}
@@ -1258,11 +1244,60 @@ export default function CatalogPage(): React.ReactElement {
         .catalog-header-section {
           background: linear-gradient(180deg, #f8f6f0 0%, #fcfbf8 100%);
           border-bottom: 1px solid var(--color-border);
-          margin-bottom: 2rem;
+          margin-bottom: 0.85rem;
+        }
+
+        .catalog-header-container {
+          max-width: 1280px;
+          margin: 0 auto;
+          padding: 0.75rem 1.25rem 0.35rem;
+        }
+
+        .catalog-content-container {
+          max-width: 1280px;
+          margin: 0 auto;
+          padding: 0 1.25rem;
+        }
+
+        .catalog-nav-row {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          margin-bottom: 0.35rem;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+
+        .catalog-nav-row::-webkit-scrollbar {
+          display: none;
+        }
+
+        .btn-back-nav {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          padding: 0.28rem 0.65rem;
+          border-radius: 9999px;
+          border: 1.5px solid #E8DFD1;
+          background: #FAF7F0;
+          color: #073327;
+          fontSize: 0.78rem;
+          font-weight: 700;
+          cursor: pointer;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+          flex-shrink: 0;
+          transition: all 0.15s ease;
+        }
+
+        .btn-back-nav:hover {
+          background: #073327;
+          color: #FFFFFF;
+          border-color: #073327;
         }
 
         .catalog-intro-banner {
-          padding: 0.5rem 0 1.5rem;
+          padding: 0.2rem 0 0.4rem;
           max-width: 800px;
         }
 
@@ -1273,22 +1308,22 @@ export default function CatalogPage(): React.ReactElement {
           letter-spacing: 0.08em;
           text-transform: uppercase;
           color: #c48b28;
-          margin-bottom: 0.5rem;
+          margin-bottom: 0.35rem;
         }
 
         .catalog-title {
           font-family: var(--font-family-display);
-          font-size: 2.15rem;
+          font-size: 1.85rem;
           font-weight: 800;
           color: #073327;
-          margin: 0 0 0.75rem 0;
+          margin: 0 0 0.25rem 0;
           line-height: 1.2;
-          letter-spacing: -0.02em;
+          letter-spacing: -0.015em;
         }
 
         .catalog-subtitle {
-          font-size: 0.95rem;
-          line-height: 1.6;
+          font-size: 0.88rem;
+          line-height: 1.45;
           color: var(--color-text-subtle);
           margin: 0;
         }
@@ -1298,19 +1333,19 @@ export default function CatalogPage(): React.ReactElement {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1.25rem;
+          gap: 1rem;
           flex-wrap: wrap;
-          padding: 1rem 1.25rem;
+          padding: 0.65rem 1rem;
           background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%);
           border: 1.5px solid #E8DFD1;
           border-radius: var(--radius-xl);
-          margin-bottom: 1.25rem;
+          margin-bottom: 0.75rem;
           box-shadow: 0 4px 16px rgba(7, 51, 39, 0.04);
         }
 
         .catalog-search-wrapper {
           flex: 1;
-          min-width: 260px;
+          min-width: 240px;
         }
 
         .search-input-container {
@@ -1329,10 +1364,11 @@ export default function CatalogPage(): React.ReactElement {
 
         .catalog-search-input {
           width: 100%;
-          padding: 0.65rem 2.25rem 0.65rem 2.5rem;
+          height: 40px;
+          padding: 0.45rem 2.25rem 0.45rem 2.45rem;
           border-radius: var(--radius-lg);
           border: 1.5px solid #E8DFD1;
-          font-size: 0.875rem;
+          font-size: 0.85rem;
           color: #073327;
           background-color: #FFFDF9;
           transition: all 0.2s ease;
@@ -1462,22 +1498,24 @@ export default function CatalogPage(): React.ReactElement {
         .catalog-toolbar-actions {
           display: flex;
           align-items: center;
-          gap: 0.85rem;
+          gap: 0.75rem;
         }
 
         .btn-mobile-filter-trigger {
           display: none;
           align-items: center;
-          gap: 0.5rem;
-          padding: 0.6rem 1rem;
+          gap: 0.45rem;
+          height: 40px;
+          padding: 0.5rem 0.95rem;
           background: #FFFFFF;
           border: 1.5px solid #E8DFD1;
           border-radius: var(--radius-md);
-          font-size: 0.875rem;
+          font-size: 0.84rem;
           font-weight: 600;
           color: #073327;
           cursor: pointer;
-          transition: background-color 0.15s ease;
+          transition: all 0.15s ease;
+          white-space: nowrap;
         }
 
         .btn-mobile-filter-trigger:hover {
@@ -1489,33 +1527,36 @@ export default function CatalogPage(): React.ReactElement {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 1.25rem;
-          height: 1.25rem;
+          width: 1.2rem;
+          height: 1.2rem;
           border-radius: 50%;
           background: #073327;
           color: #ffffff;
-          font-size: 0.7rem;
+          font-size: 0.68rem;
           font-weight: 700;
         }
 
         .sort-dropdown-container {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.45rem;
+          height: 40px;
         }
 
         .sort-label {
-          font-size: 0.825rem;
+          font-size: 0.8rem;
           font-weight: 600;
           color: #425B4C;
+          white-space: nowrap;
         }
 
         .catalog-sort-select {
-          padding: 0.55rem 1.75rem 0.55rem 0.85rem;
+          height: 40px;
+          padding: 0.45rem 1.75rem 0.45rem 0.8rem;
           border-radius: var(--radius-md);
           border: 1.5px solid #E8DFD1;
           background: #ffffff;
-          font-size: 0.85rem;
+          font-size: 0.84rem;
           font-weight: 600;
           color: #073327;
           cursor: pointer;
@@ -1531,11 +1572,11 @@ export default function CatalogPage(): React.ReactElement {
         .catalog-quick-chips-bar {
           display: flex;
           align-items: center;
-          gap: 0.65rem;
+          gap: 0.5rem;
           overflow-x: auto;
           scrollbar-width: none;
-          padding: 0.25rem 0.25rem 0.85rem;
-          margin-bottom: 1.25rem;
+          padding: 0.1rem 0.1rem 0.5rem;
+          margin-bottom: 0.85rem;
           -webkit-overflow-scrolling: touch;
         }
 
@@ -1545,12 +1586,12 @@ export default function CatalogPage(): React.ReactElement {
 
         .quick-chip-btn {
           white-space: nowrap;
-          padding: 0.45rem 0.95rem;
+          padding: 0.38rem 0.85rem;
           border-radius: 9999px;
           border: 1.5px solid #E8DFD1;
           background: #ffffff;
           color: #073327;
-          font-size: 0.825rem;
+          font-size: 0.8rem;
           font-weight: 600;
           cursor: pointer;
           transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -2476,11 +2517,11 @@ export default function CatalogPage(): React.ReactElement {
         @media (max-width: 768px) {
           #main-content,
           .catalog-main-content {
-            padding-bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)) !important;
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
           }
 
           .catalog-header-container {
-            padding: 0.85rem 1rem 0.35rem !important;
+            padding: 0.35rem 0.85rem 0.15rem !important;
           }
 
           .catalog-content-container {
@@ -2488,31 +2529,111 @@ export default function CatalogPage(): React.ReactElement {
           }
 
           .catalog-header-section {
-            margin-bottom: 0.75rem !important;
-          }
-
-          .catalog-intro-banner {
-            padding: 0.25rem 0 0.4rem !important;
-          }
-
-          .catalog-title {
-            font-size: 1.5rem !important;
             margin-bottom: 0.25rem !important;
           }
 
+          .catalog-nav-row {
+            gap: 0.4rem !important;
+            margin-bottom: 0.1rem !important;
+          }
+
+          .btn-back-nav {
+            padding: 0.2rem 0.5rem !important;
+            font-size: 0.72rem !important;
+            height: 28px !important;
+          }
+
+          .catalog-intro-banner {
+            padding: 0.05rem 0 0.15rem !important;
+          }
+
+          .catalog-title {
+            font-size: 1.25rem !important;
+            margin-bottom: 0.1rem !important;
+            line-height: 1.15 !important;
+          }
+
           .catalog-subtitle {
-            font-size: 0.85rem !important;
-            line-height: 1.4 !important;
+            font-size: 0.76rem !important;
+            line-height: 1.3 !important;
           }
 
           .catalog-toolbar {
-            margin-bottom: 0.75rem !important;
-            padding: 0.65rem 0.85rem !important;
+            margin-bottom: 0.45rem !important;
+            padding: 0.45rem 0.6rem !important;
+            gap: 0.35rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            border-radius: 12px !important;
+          }
+
+          .catalog-search-wrapper {
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+
+          .catalog-search-input {
+            height: 36px !important;
+            padding: 0.35rem 1.8rem 0.35rem 2.1rem !important;
+            font-size: 0.8rem !important;
+            border-radius: 8px !important;
+          }
+
+          .catalog-toolbar-actions {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.4rem !important;
+            width: 100% !important;
+            align-items: stretch !important;
+            flex-wrap: nowrap !important;
+          }
+
+          .btn-mobile-filter-trigger {
+            display: inline-flex !important;
+            width: 100% !important;
+            height: 36px !important;
+            padding: 0.35rem 0.5rem !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+          }
+
+          .sort-dropdown-container {
+            display: flex !important;
+            width: 100% !important;
+            height: 36px !important;
+            gap: 0.25rem !important;
+            align-items: center !important;
+            box-sizing: border-box !important;
+          }
+
+          .sort-label {
+            display: none !important;
+          }
+
+          .catalog-sort-select {
+            flex: 1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 36px !important;
+            padding: 0.35rem 1.4rem 0.35rem 0.5rem !important;
+            font-size: 0.78rem !important;
+            border-radius: 8px !important;
+            box-sizing: border-box !important;
           }
 
           .catalog-quick-chips-bar {
-            margin-bottom: 0.75rem !important;
-            padding: 0.15rem 0.15rem 0.5rem !important;
+            margin-bottom: 0.45rem !important;
+            padding: 0.05rem 0 0.3rem !important;
+            gap: 0.35rem !important;
+          }
+
+          .quick-chip-btn {
+            padding: 0.25rem 0.65rem !important;
+            font-size: 0.74rem !important;
+            height: 30px !important;
           }
         }
 
@@ -2585,19 +2706,6 @@ export default function CatalogPage(): React.ReactElement {
             white-space: nowrap !important;
             text-align: center !important;
           }
-
-          .catalog-toolbar {
-            padding: 0.75rem;
-          }
-
-          .catalog-search-wrapper {
-            min-width: 100%;
-          }
-
-          .catalog-toolbar-actions {
-            width: 100%;
-            justify-content: space-between;
-          }
         }
 
         @media (max-width: 480px) {
@@ -2641,13 +2749,51 @@ export default function CatalogPage(): React.ReactElement {
             min-height: 32px !important;
           }
 
+          .catalog-title {
+            font-size: 1.15rem !important;
+          }
+
+          .catalog-subtitle {
+            font-size: 0.72rem !important;
+            line-height: 1.25 !important;
+          }
+
+          .catalog-toolbar {
+            padding: 0.35rem 0.45rem !important;
+            gap: 0.3rem !important;
+          }
+
+          .catalog-search-input {
+            height: 35px !important;
+            font-size: 0.78rem !important;
+          }
+
           .catalog-toolbar-actions {
-            flex-wrap: wrap;
-            gap: 0.5rem;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+            flex-wrap: nowrap !important;
+          }
+
+          .btn-mobile-filter-trigger {
+            height: 35px !important;
+            font-size: 0.76rem !important;
+            padding: 0.3rem 0.4rem !important;
+          }
+
+          .sort-dropdown-container {
+            height: 35px !important;
+          }
+
+          .sort-label {
+            display: none !important;
           }
 
           .catalog-sort-select {
-            width: 100%;
+            width: 100% !important;
+            height: 35px !important;
+            font-size: 0.76rem !important;
           }
 
           .catalog-pagination-nav {

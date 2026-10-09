@@ -286,3 +286,47 @@ input[type="date"], input[type="url"], select, textarea {
   }
 }
 
+/* ── 20. PRODUCT DETAIL PAGE MOBILE LUXURY REFINEMENT ── */
+@media (max-width: 640px) {
+  #pdp-about-product-section,
+  #pdp-uses-features-section {
+    padding: 0.85rem 1rem !important;
+    margin-bottom: 0.75rem !important;
+    border-radius: 12px !important;
+  }
+
+  #pdp-about-product-section h2,
+  #pdp-uses-features-section h2 {
+    font-size: 0.875rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  #pdp-about-product-section p {
+    font-size: 0.8rem !important;
+    line-height: 1.5 !important;
+  }
+
+  #pdp-uses-features-section li {
+    font-size: 0.8rem !important;
+    gap: 0.4rem !important;
+  }
+
+  #pdp-delivery-estimator,
+  #pdp-weather-advisory {
+    padding: 0.75rem 0.9rem !important;
+    margin-top: 0.65rem !important;
+    margin-bottom: 0.75rem !important;
+    border-radius: 12px !important;
+  }
+
+  #pdp-delivery-estimator input {
+    font-size: 0.825rem !important;
+    padding: 0.45rem 0.65rem !important;
+  }
+
+  #pdp-delivery-estimator button[type="submit"] {
+    font-size: 0.78rem !important;
+    padding: 0.45rem 0.85rem !important;
+  }
+}
+

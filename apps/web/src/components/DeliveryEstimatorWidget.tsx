@@ -87,32 +87,32 @@ export default function DeliveryEstimatorWidget({
       className={`delivery-estimator-widget ${className}`}
       id="pdp-delivery-estimator"
       style={{
-        backgroundColor: '#fbfbf8',
-        border: '1px solid #e7ede8',
-        borderRadius: 'var(--radius-xl, 1rem)',
-        padding: '1.25rem 1.5rem',
-        marginTop: '1.25rem',
-        marginBottom: '1.5rem',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+        backgroundColor: '#FAF8F4',
+        border: '1px solid #E8DFD1',
+        borderRadius: '14px',
+        padding: '0.9rem 1.15rem',
+        marginTop: '0.85rem',
+        marginBottom: '1rem',
+        boxShadow: '0 1px 3px rgba(7, 51, 39, 0.03)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{ fontSize: '1.15rem' }}>📍</span>
-          <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#073327' }}>
-            Delivery &amp; Serviceability Check
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.65rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <span style={{ fontSize: '1rem' }}>📍</span>
+          <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#073327' }}>
+            Delivery &amp; Serviceability
           </span>
         </div>
         {estimate?.isServiceable && (
           <span
             style={{
-              backgroundColor: '#ecfdf5',
-              color: '#065f46',
-              fontSize: '0.75rem',
+              backgroundColor: '#ECFDF5',
+              color: '#065F46',
+              fontSize: '0.72rem',
               fontWeight: 700,
-              padding: '0.2rem 0.6rem',
+              padding: '0.15rem 0.55rem',
               borderRadius: '9999px',
-              border: '1px solid #a7f3d0',
+              border: '1px solid #A7F3D0',
             }}
           >
             ✓ Serviceable
@@ -320,17 +320,17 @@ export default function DeliveryEstimatorWidget({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.5rem',
-            backgroundColor: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            padding: '0.5rem 0.75rem',
+            gap: '0.45rem',
+            backgroundColor: '#FAF8F4',
+            border: '1px solid #E8DFD1',
+            padding: '0.45rem 0.75rem',
             borderRadius: '0.5rem',
             marginTop: '0.25rem',
           }}
         >
-          <span style={{ fontSize: '0.9rem' }}>🛡️</span>
-          <span style={{ fontSize: '0.75rem', color: '#475569' }}>
-            <strong>100% Online Payment | Secure Prepaid Delivery</strong> • Fast dispatch via Delhivery, Blue Dart &amp; India Post
+          <span style={{ fontSize: '0.85rem' }}>🛡️</span>
+          <span style={{ fontSize: '0.725rem', color: '#5C554D' }}>
+            <strong style={{ color: '#073327' }}>100% Prepaid Delivery</strong> • Tracked Dispatch via Delhivery &amp; Blue Dart
           </span>
         </div>
       )}

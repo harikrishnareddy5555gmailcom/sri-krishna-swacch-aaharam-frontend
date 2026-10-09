@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Button } from '../../components/Button.js';
 import {
   getAdminContent,
   saveAdminDraft,
@@ -13,11 +12,10 @@ import type {
   PolicyDocument,
   StorefrontPolicies,
   TrustItem,
-  ProcessStep,
 } from '@vishkaraa/types';
-import { ArtisanalFoliageCorner } from '../../components/ArtisanalIcons.js';
 
-type TabKey =
+// ─── Types ────────────────────────────────────────────────────────────────────
+type SectionKey =
   | 'announcement'
   | 'hero'
   | 'categories'
@@ -29,213 +27,133 @@ type TabKey =
   | 'policies'
   | 'media';
 
-// ─── Curated Authentic Brand Image Presets ────────────────────────────────────
-interface ImagePreset {
-  name: string;
-  url: string;
-  icon: string;
-}
+// ─── Styles helpers ───────────────────────────────────────────────────────────
+const G = '#073327';
+const GOLD = '#C48B28';
+const BORDER = '#E2D9C9';
+const BG = '#FAF7F2';
 
-const ARTISANAL_IMAGE_PRESETS: ImagePreset[] = [
-  { name: 'Cold-Pressed Golden Oil', url: '/hero-oil.jpg', icon: '🌟' },
-  { name: 'Natural Harvest Seeds', url: '/hero-natural-foods.jpg', icon: '🌾' },
-  { name: 'Groundnut Oil Pure', url: '/category-groundnut.jpg', icon: '🥜' },
-  { name: 'Sesame Gingelly Pure', url: '/category-sesame.jpg', icon: '🌿' },
-  { name: 'Botanical Cold Extraction', url: '/auth-botanical.jpg', icon: '🍃' },
-  { name: 'Natural Whole Foods', url: '/category-natural-foods.jpg', icon: '🍯' },
-  { name: 'Chekku Wooden Press', url: '/chekku-press.jpg', icon: '🪵' },
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '0.55rem 0.75rem',
+  borderRadius: '0.45rem',
+  border: `1px solid ${BORDER}`,
+  fontSize: '0.875rem',
+  color: '#1A1713',
+  background: '#FFFFFF',
+  boxSizing: 'border-box',
+  outline: 'none',
+  fontFamily: 'inherit',
+};
+
+const labelStyle: React.CSSProperties = {
+  display: 'block',
+  fontWeight: 600,
+  fontSize: '0.8rem',
+  color: '#4A4540',
+  marginBottom: '0.3rem',
+};
+
+const fieldStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0.2rem',
+};
+
+// ─── Image Uploader ───────────────────────────────────────────────────────────
+const IMAGE_PRESETS = [
+  { label: 'Golden Oil', url: '/hero-oil.jpg', icon: '🌟' },
+  { label: 'Harvest Seeds', url: '/hero-natural-foods.jpg', icon: '🌾' },
+  { label: 'Groundnut', url: '/category-groundnut.jpg', icon: '🥜' },
+  { label: 'Sesame', url: '/category-sesame.jpg', icon: '🌿' },
+  { label: 'Botanical', url: '/auth-botanical.jpg', icon: '🍃' },
+  { label: 'Natural Foods', url: '/category-natural-foods.jpg', icon: '🍯' },
 ];
 
-// ─── Reusable Fast Image Uploader & Selector ──────────────────────────────────
-function ImageUploaderControl({
-  id,
+function ImageUploader({
   label,
   value,
   onChange,
   altValue,
   onAltChange,
-  helperText,
 }: {
-  id: string;
   label: string;
   value: string;
   onChange: (url: string) => void;
   altValue?: string;
-  onAltChange?: (alt: string) => void;
-  helperText?: string;
+  onAltChange?: (v: string) => void;
 }) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onChange(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
+  const fileRef = useRef<HTMLInputElement | null>(null);
   return (
-    <div
-      style={{
-        padding: '1.25rem',
-        borderRadius: '0.75rem',
-        border: '1.5px solid #E8DFD1',
-        background: '#FAF8F4',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.85rem',
-      }}
-    >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-        <div>
-          <label style={{ fontWeight: 700, fontSize: '0.9rem', color: '#073327' }}>
-            {label}
-          </label>
-          {helperText && (
-            <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: '#7C7267' }}>
-              {helperText}
-            </p>
-          )}
-        </div>
-        <div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            style={{ display: 'none' }}
-            id={`file-upload-${id}`}
-            onChange={handleFileChange}
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            style={{
-              padding: '0.45rem 0.9rem',
-              fontSize: '0.8rem',
-              fontWeight: 700,
-              backgroundColor: '#073327',
-              color: '#FFFFFF',
-              border: 'none',
-              borderRadius: '0.5rem',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              boxShadow: '0 2px 6px rgba(7, 51, 39, 0.15)',
-            }}
-          >
-            <span>📁</span>
-            <span>Upload Photo from Device</span>
-          </button>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '1rem', alignItems: 'center' }}>
-        <div
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <span style={labelStyle}>{label}</span>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
           style={{
-            height: '110px',
-            borderRadius: '0.5rem',
-            border: '1px solid #D4C8B0',
-            overflow: 'hidden',
-            backgroundColor: '#F5EFE6',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'relative',
+            padding: '0.35rem 0.85rem',
+            fontSize: '0.78rem',
+            fontWeight: 700,
+            backgroundColor: G,
+            color: '#FFF',
+            border: 'none',
+            borderRadius: '0.4rem',
+            cursor: 'pointer',
           }}
         >
-          {value ? (
-            <img
-              src={value}
-              alt={altValue || 'Preview'}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <span style={{ fontSize: '0.8rem', color: '#8A8275' }}>No image chosen</span>
-          )}
+          📁 Upload from Device
+        </button>
+        <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = () => { if (typeof r.result === 'string') onChange(r.result); };
+            r.readAsDataURL(file);
+          }}
+        />
+      </div>
+
+      {/* Presets */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+        {IMAGE_PRESETS.map((p) => (
+          <button key={p.url} type="button" onClick={() => onChange(p.url)}
+            style={{
+              padding: '0.25rem 0.6rem',
+              fontSize: '0.72rem',
+              borderRadius: '9999px',
+              border: value === p.url ? `1.5px solid ${G}` : `1px solid ${BORDER}`,
+              backgroundColor: value === p.url ? '#EBF5EE' : '#FFFFFF',
+              color: value === p.url ? G : '#5C554D',
+              cursor: 'pointer',
+              fontWeight: value === p.url ? 700 : 400,
+            }}
+          >
+            {p.icon} {p.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Preview + URL */}
+      <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '0.75rem', alignItems: 'center' }}>
+        <div style={{
+          height: '80px', borderRadius: '0.4rem', border: `1px solid ${BORDER}`,
+          overflow: 'hidden', backgroundColor: '#F5EFE6',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          {value
+            ? <img src={value} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+            : <span style={{ fontSize: '0.7rem', color: '#9A9080' }}>No image</span>
+          }
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-          <div>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5C554D', display: 'block', marginBottom: '0.25rem' }}>
-              ⚡ 1-Tap Brand Presets:
-            </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-              {ARTISANAL_IMAGE_PRESETS.map((preset) => (
-                <button
-                  key={preset.url}
-                  type="button"
-                  onClick={() => onChange(preset.url)}
-                  style={{
-                    padding: '0.25rem 0.55rem',
-                    fontSize: '0.72rem',
-                    borderRadius: '9999px',
-                    border: value === preset.url ? '1.5px solid #073327' : '1px solid #D4C8B0',
-                    backgroundColor: value === preset.url ? '#EBF5EE' : '#FFFFFF',
-                    color: value === preset.url ? '#073327' : '#5C554D',
-                    cursor: 'pointer',
-                    fontWeight: value === preset.url ? 700 : 500,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                  }}
-                >
-                  <span>{preset.icon}</span>
-                  <span>{preset.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#5C554D', display: 'block', marginBottom: '0.2rem' }}>
-              Direct URL / CDN Link:
-            </label>
-            <input
-              type="text"
-              value={value}
-              onChange={(e) => onChange(e.target.value)}
-              placeholder="e.g. /hero-oil.jpg or https://..."
-              style={{
-                width: '100%',
-                padding: '0.45rem 0.65rem',
-                borderRadius: '0.375rem',
-                border: '1px solid #D4C8B0',
-                fontSize: '0.8rem',
-                color: '#2A2521',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
-
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+          <input type="text" value={value} onChange={(e) => onChange(e.target.value)}
+            placeholder="/image.jpg or https://..." style={inputStyle} />
           {onAltChange && (
-            <div>
-              <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#5C554D', display: 'block', marginBottom: '0.2rem' }}>
-                Image Alt Text:
-              </label>
-              <input
-                type="text"
-                value={altValue || ''}
-                onChange={(e) => onAltChange(e.target.value)}
-                placeholder="Accessibility description"
-                style={{
-                  width: '100%',
-                  padding: '0.45rem 0.65rem',
-                  borderRadius: '0.375rem',
-                  border: '1px solid #D4C8B0',
-                  fontSize: '0.8rem',
-                  color: '#2A2521',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
+            <input type="text" value={altValue || ''} onChange={(e) => onAltChange(e.target.value)}
+              placeholder="Alt text for accessibility" style={{ ...inputStyle, fontSize: '0.78rem' }} />
           )}
         </div>
       </div>
@@ -243,1492 +161,959 @@ function ImageUploaderControl({
   );
 }
 
+// ─── Section Definitions ──────────────────────────────────────────────────────
+const SECTIONS: { key: SectionKey; icon: string; label: string; desc: string }[] = [
+  { key: 'hero', icon: '🌟', label: 'Hero Banner', desc: 'Main homepage banner' },
+  { key: 'announcement', icon: '📢', label: 'Announcement Bar', desc: 'Top scrolling notice' },
+  { key: 'categories', icon: '📦', label: 'Categories', desc: 'Product category grid' },
+  { key: 'featured', icon: '🔥', label: 'Bestsellers', desc: 'Featured products section' },
+  { key: 'process', icon: '🪵', label: 'Chekku Process', desc: 'Traditional extraction story' },
+  { key: 'story', icon: '🌱', label: 'Brand Philosophy', desc: 'Heritage & values' },
+  { key: 'faqs', icon: '❓', label: 'FAQs', desc: 'Customer questions' },
+  { key: 'trust', icon: '🛡️', label: 'Trust Badges', desc: 'Quality guarantees' },
+  { key: 'policies', icon: '📜', label: 'Policies', desc: 'Terms, returns, shipping' },
+  { key: 'media', icon: '🖼️', label: 'Media Assets', desc: 'Upload photos & images' },
+];
+
+// ─── Field Helpers ────────────────────────────────────────────────────────────
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div style={fieldStyle}>
+      <label style={labelStyle}>{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function Toggle({
+  label, checked, onChange,
+}: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label style={{
+      display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer',
+      padding: '0.6rem 0.85rem', borderRadius: '0.5rem',
+      backgroundColor: checked ? '#EBF5EE' : '#F5F0EA',
+      border: `1px solid ${checked ? '#A5D4BB' : BORDER}`,
+    }}>
+      <div style={{
+        width: '36px', height: '20px', borderRadius: '10px',
+        backgroundColor: checked ? G : '#C8C0B5',
+        position: 'relative', transition: 'background 0.2s',
+        flexShrink: 0,
+      }}>
+        <div style={{
+          position: 'absolute', top: '3px',
+          left: checked ? '19px' : '3px',
+          width: '14px', height: '14px', borderRadius: '50%',
+          backgroundColor: '#FFFFFF', transition: 'left 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+        }} />
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)}
+          style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }} />
+      </div>
+      <span style={{ fontWeight: 600, fontSize: '0.875rem', color: checked ? G : '#6B6358' }}>
+        {label}
+      </span>
+    </label>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AdminContentPage(): React.ReactElement {
   const [data, setData] = useState<StorefrontDraftDto | null>(null);
   const [draft, setDraft] = useState<StorefrontContentDto | null>(null);
-  const [activeTab, setActiveTab] = useState<TabKey>('hero');
+  const [activeSection, setActiveSection] = useState<SectionKey>('hero');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewTab, setPreviewTab] = useState<TabKey | 'full'>('hero');
-  const [policyPreviewKey, setPolicyPreviewKey] = useState<keyof StorefrontPolicies>('shippingDelivery');
+  const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const fetchContent = async () => {
-    try {
-      setLoading(true);
-      const res = await getAdminContent();
-      setData(res);
-      setDraft(JSON.parse(JSON.stringify(res.draft)) as StorefrontContentDto);
-    } catch {
-      setStatusMessage({ text: 'Failed to load content configuration.', type: 'error' });
-    } finally {
-      setLoading(false);
-    }
+  const showToast = (text: string, ok = true) => {
+    setToast({ text, ok });
+    setTimeout(() => setToast(null), 4500);
   };
 
   useEffect(() => {
-    void fetchContent();
+    (async () => {
+      try {
+        const res = await getAdminContent();
+        setData(res);
+        setDraft(JSON.parse(JSON.stringify(res.draft)) as StorefrontContentDto);
+      } catch {
+        showToast('Failed to load content settings.', false);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  const handleSaveDraft = async () => {
+  const handleSave = async () => {
     if (!draft) return;
     try {
       setSaving(true);
       const res = await saveAdminDraft(draft);
       setData(res);
       setDraft(JSON.parse(JSON.stringify(res.draft)) as StorefrontContentDto);
-      setStatusMessage({ text: 'Draft saved successfully. Live storefront remains unchanged until published.', type: 'success' });
-      setTimeout(() => setStatusMessage(null), 4000);
+      showToast('✅ Draft saved. Storefront unchanged until you Publish.');
     } catch {
-      setStatusMessage({ text: 'Failed to save draft.', type: 'error' });
+      showToast('❌ Failed to save draft.', false);
     } finally {
       setSaving(false);
     }
   };
 
   const handlePublish = async () => {
-    if (!window.confirm('Are you sure you want to publish this draft to the live storefront? Customers will see the new content immediately.')) {
-      return;
-    }
+    if (!window.confirm('Publish this draft to the live storefront? Customers will see changes immediately.')) return;
     try {
       setPublishing(true);
       const res = await publishAdminDraft();
       setData(res);
       setDraft(JSON.parse(JSON.stringify(res.draft)) as StorefrontContentDto);
-      setStatusMessage({
-        text: `Version ${res.published.version} successfully published to production storefront!`,
-        type: 'success',
-      });
-      setTimeout(() => setStatusMessage(null), 5000);
+      showToast(`🚀 Published successfully! (v${res.published.version})`);
     } catch {
-      setStatusMessage({ text: 'Failed to publish draft to production.', type: 'error' });
+      showToast('❌ Failed to publish.', false);
     } finally {
       setPublishing(false);
     }
   };
 
   const handleRevert = async () => {
-    if (!window.confirm('Revert all unsaved and unreleased changes to match the current published version?')) {
-      return;
-    }
+    if (!window.confirm('Revert all unsaved changes to the last published version?')) return;
     try {
       setSaving(true);
       const res = await revertAdminDraft();
       setData(res);
       setDraft(JSON.parse(JSON.stringify(res.draft)) as StorefrontContentDto);
-      setStatusMessage({ text: 'Draft successfully reverted to published version.', type: 'success' });
-      setTimeout(() => setStatusMessage(null), 4000);
+      showToast('↺ Draft reverted to published version.');
     } catch {
-      setStatusMessage({ text: 'Failed to revert draft.', type: 'error' });
+      showToast('❌ Failed to revert.', false);
     } finally {
       setSaving(false);
     }
   };
 
-  const openPreview = (tab: TabKey | 'full' = activeTab) => {
-    setPreviewTab(tab);
-    setPreviewOpen(true);
-  };
-
   if (loading || !draft) {
     return (
-      <div style={{ padding: '4rem 1rem', textAlign: 'center' }}>
-        <h2>Loading Storefront Content Management...</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '4rem 1rem', gap: '1rem' }}>
+        <div style={{ fontSize: '2.5rem' }}>⚙️</div>
+        <p style={{ color: '#7C7267', fontWeight: 600 }}>Loading content settings…</p>
       </div>
     );
   }
 
-  const tabLabels: Record<TabKey, string> = {
-    hero: '1. Hero Section',
-    announcement: '2. Announcement Bar',
-    categories: '3. Categories',
-    featured: '4. Bestsellers',
-    process: '5. Chekku Process',
-    story: '6. Brand Philosophy',
-    faqs: '7. Customer FAQs',
-    trust: '8. Trust Guarantees',
-    policies: '9. Customer Policies',
-    media: '10. Media Manager',
-  };
-
   return (
-    <div
-      id="admin-content-page"
-      style={{
-        maxWidth: '1100px',
-        margin: '0 auto',
-        fontFamily: 'var(--font-family-sans)',
-      }}
-    >
-      <div className="container" style={{ maxWidth: '1100px', padding: 0 }}>
-        {/* Header & Status Bar */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '1rem',
-            marginBottom: '1.5rem',
-          }}
-        >
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'var(--font-family-sans, system-ui, sans-serif)' }}>
+
+      {/* ─── Toast ─── */}
+      {toast && (
+        <div style={{
+          position: 'fixed', top: '1rem', right: '1rem', zIndex: 9999,
+          padding: '0.75rem 1.25rem',
+          borderRadius: '0.65rem',
+          backgroundColor: toast.ok ? '#EBF5EE' : '#FBECEB',
+          color: toast.ok ? '#0F5132' : '#8A2525',
+          border: `1px solid ${toast.ok ? '#B8DEC8' : '#F1BCB9'}`,
+          fontWeight: 600, fontSize: '0.875rem',
+          boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+          maxWidth: '380px',
+        }}>
+          {toast.text}
+        </div>
+      )}
+
+      {/* ─── Page Header ─── */}
+      <div style={{
+        padding: '1rem 1.25rem 0.85rem',
+        borderBottom: `1px solid ${BORDER}`,
+        backgroundColor: '#FFFFFF',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '0.75rem',
+        flexWrap: 'wrap',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {/* Mobile hamburger */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            style={{
+              display: 'none',
+              padding: '0.4rem 0.6rem',
+              fontSize: '1rem',
+              background: 'none',
+              border: `1px solid ${BORDER}`,
+              borderRadius: '0.4rem',
+              cursor: 'pointer',
+              color: G,
+            }}
+            className="content-mobile-menu-btn"
+          >
+            ☰
+          </button>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <h1
-                style={{
-                  fontFamily: 'var(--font-family-display)',
-                  fontSize: '1.75rem',
-                  fontWeight: 800,
-                  color: '#073327',
-                  margin: 0,
-                }}
-              >
-                Storefront Content Management
-              </h1>
-              <span
-                style={{
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  padding: '0.25rem 0.7rem',
-                  borderRadius: '9999px',
-                  backgroundColor: data?.hasUnpublishedChanges ? '#FBF5E8' : '#EBF5EE',
-                  color: data?.hasUnpublishedChanges ? '#9A6A15' : '#0F5132',
-                  border: `1px solid ${data?.hasUnpublishedChanges ? '#F1E3CD' : '#B8DEC8'}`,
-                }}
-              >
-                {data?.hasUnpublishedChanges ? '● Unpublished Draft Changes' : '✓ Live & Published'} (v{data?.published.version})
-              </span>
-            </div>
-            <p style={{ margin: '0.25rem 0 0', color: '#7C7267', fontSize: '0.85rem' }}>
-              Configure homepage copy, authentic process storytelling, verified categories, and customer policy documents.
+            <h1 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: G }}>
+              🏪 Storefront Content
+            </h1>
+            <p style={{ margin: 0, fontSize: '0.78rem', color: '#8A8275' }}>
+              Editing: <strong style={{ color: G }}>
+                {SECTIONS.find(s => s.key === activeSection)?.icon}{' '}
+                {SECTIONS.find(s => s.key === activeSection)?.label}
+              </strong>
             </p>
           </div>
-
-          {/* Top Actions */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <Button variant="ghost" size="sm" onClick={() => openPreview(activeTab)}>
-              👁️ Preview Current Section
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => openPreview('full')}>
-              🌐 Full Storefront
-            </Button>
-            {data?.hasUnpublishedChanges && (
-              <Button variant="outline" size="sm" onClick={() => void handleRevert()} disabled={saving || publishing}>
-                ↺ Revert
-              </Button>
-            )}
-            <Button variant="secondary" size="sm" onClick={() => void handleSaveDraft()} disabled={saving || publishing}>
-              {saving ? 'Saving...' : '💾 Save Draft'}
-            </Button>
-            <Button variant="primary" size="sm" onClick={() => void handlePublish()} disabled={saving || publishing}>
-              {publishing ? 'Publishing...' : '🚀 Publish'}
-            </Button>
-          </div>
+          {/* Publish status badge */}
+          <span style={{
+            fontSize: '0.72rem', fontWeight: 700,
+            padding: '0.2rem 0.65rem', borderRadius: '9999px',
+            backgroundColor: data?.hasUnpublishedChanges ? '#FBF5E8' : '#EBF5EE',
+            color: data?.hasUnpublishedChanges ? '#9A6A15' : '#0F5132',
+            border: `1px solid ${data?.hasUnpublishedChanges ? '#F1E3CD' : '#B8DEC8'}`,
+          }}>
+            {data?.hasUnpublishedChanges ? '● Unpublished Changes' : '✓ Live & Published'} · v{data?.published.version ?? '—'}
+          </span>
         </div>
 
-        {/* Feedback message banner */}
-        {statusMessage && (
-          <div
-            style={{
-              padding: '0.85rem 1.25rem',
-              borderRadius: '0.625rem',
-              marginBottom: '1.5rem',
-              fontSize: '0.9rem',
-              fontWeight: 600,
-              backgroundColor: statusMessage.type === 'success' ? '#EBF5EE' : '#FBECEB',
-              color: statusMessage.type === 'success' ? '#0F5132' : '#8A2525',
-              border: `1px solid ${statusMessage.type === 'success' ? '#B8DEC8' : '#F1BCB9'}`,
-            }}
-          >
-            {statusMessage.text}
-          </div>
-        )}
-
-        {/* Navigation Tabs */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            overflowX: 'auto',
-            borderBottom: '1px solid #E8DFD1',
-            paddingBottom: '0.75rem',
-            marginBottom: '2rem',
-          }}
-        >
-          {(Object.keys(tabLabels) as TabKey[]).map((tabKey) => (
-            <button
-              key={tabKey}
-              type="button"
-              onClick={() => setActiveTab(tabKey)}
-              style={{
-                padding: '0.55rem 1rem',
-                borderRadius: '0.5rem',
-                border: activeTab === tabKey ? 'none' : '1px solid #E8DFD1',
-                background: activeTab === tabKey ? 'linear-gradient(135deg, #073327 0%, #0D4E3A 100%)' : '#FAF8F4',
-                color: activeTab === tabKey ? '#ffffff' : '#5C554D',
-                fontWeight: activeTab === tabKey ? 700 : 600,
-                fontSize: '0.875rem',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-                boxShadow: activeTab === tabKey ? '0 2px 6px rgba(7, 51, 39, 0.15)' : 'none',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              {tabLabels[tabKey]}
+        {/* Action buttons */}
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {data?.hasUnpublishedChanges && (
+            <button type="button" onClick={() => void handleRevert()} disabled={saving || publishing}
+              style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem', fontWeight: 600, backgroundColor: '#F5F0EA', color: '#6B6358', border: `1px solid ${BORDER}`, borderRadius: '0.4rem', cursor: 'pointer' }}>
+              ↺ Revert
             </button>
-          ))}
-        </div>
-
-        {/* Form Panel */}
-        <div
-          style={{
-            position: 'relative',
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-            borderRadius: '1rem',
-            border: '1px solid #E8DFD1',
-            padding: '2rem',
-            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
-            overflow: 'hidden',
-          }}
-        >
-          <ArtisanalFoliageCorner size={28} opacity={0.2} />
-
-          {/* ── 1. Hero Tab ──────────────────────────────────────────────── */}
-          {activeTab === 'hero' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Hero Banner Configuration</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('hero')}>
-                    👁️ Preview Hero Section
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.hero.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, hero: { ...draft.hero, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Hero Section</span>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                  Badge Tagline
-                </label>
-                <input
-                  type="text"
-                  value={draft.hero.badgeText}
-                  onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, badgeText: e.target.value } })}
-                  style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Primary Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.hero.heading}
-                    onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, heading: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Highlight Accent Phrase
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.hero.highlightText}
-                    onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, highlightText: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={draft.hero.description}
-                  onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, description: e.target.value } })}
-                  style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'inherit' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Primary CTA Text
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.hero.ctaText}
-                    onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, ctaText: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Primary CTA Link
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.hero.ctaLink}
-                    onChange={(e) => setDraft({ ...draft, hero: { ...draft.hero, ctaLink: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-
-              {/* Fast Hero Image Uploader & Presets */}
-              <ImageUploaderControl
-                id="hero-image"
-                label="Hero Banner Image Asset"
-                value={draft.hero.imageUrl}
-                onChange={(url) => setDraft({ ...draft, hero: { ...draft.hero, imageUrl: url } })}
-                altValue={draft.hero.imageAlt}
-                onAltChange={(alt) => setDraft({ ...draft, hero: { ...draft.hero, imageAlt: alt } })}
-                helperText="Upload any high-res banner photo from your device, pick an authentic brand preset, or enter a direct URL."
-              />
-            </div>
           )}
-
-          {/* ── 2. Announcement Bar Tab ──────────────────────────────────── */}
-          {activeTab === 'announcement' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Top Announcement Bar</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('announcement')}>
-                    👁️ Preview Announcement Bar
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.announcement.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, announcement: { ...draft.announcement, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Announcement Bar</span>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                  Banner Message Text
-                </label>
-                <input
-                  type="text"
-                  value={draft.announcement.text}
-                  onChange={(e) =>
-                    setDraft({ ...draft, announcement: { ...draft.announcement, text: e.target.value } })
-                  }
-                  style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Action Link Text (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.announcement.linkText ?? ''}
-                    onChange={(e) =>
-                      setDraft({ ...draft, announcement: { ...draft.announcement, linkText: e.target.value } })
-                    }
-                    placeholder="e.g. Shop Now →"
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Action Target Link (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.announcement.linkUrl ?? ''}
-                    onChange={(e) =>
-                      setDraft({ ...draft, announcement: { ...draft.announcement, linkUrl: e.target.value } })
-                    }
-                    placeholder="e.g. /catalog"
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── 3. Categories Tab ────────────────────────────────────────── */}
-          {activeTab === 'categories' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Product Categories &amp; Availability</h3>
-                <Button variant="outline" size="sm" onClick={() => openPreview('categories')}>
-                  👁️ Preview Categories
-                </Button>
-              </div>
-
-              <p style={{ margin: 0, color: 'var(--color-text-subtle)', fontSize: '0.85rem' }}>
-                Only available cold-pressed oil categories are enabled initially. Future categories (e.g. Raw Honey, Natural Foods) are addable without code edits.
-              </p>
-
-              <div
-                style={{
-                  padding: '1rem',
-                  borderRadius: 'var(--radius-md)',
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                }}
-              >
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={draft.categories.onlyAvailableOils}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        categories: { ...draft.categories, onlyAvailableOils: e.target.checked },
-                      })
-                    }
-                  />
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>Restrict Storefront to Available Oils</div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                      Hides empty categories until actual products are seeded in the database.
-                    </div>
-                  </div>
-                </label>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Section Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.categories.heading}
-                    onChange={(e) =>
-                      setDraft({ ...draft, categories: { ...draft.categories, heading: e.target.value } })
-                    }
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Subheading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.categories.subheading}
-                    onChange={(e) =>
-                      setDraft({ ...draft, categories: { ...draft.categories, subheading: e.target.value } })
-                    }
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── 4. Featured / Bestsellers Tab ────────────────────────────── */}
-          {activeTab === 'featured' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Artisanal Bestsellers Section</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('featured')}>
-                    👁️ Preview Bestsellers
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.featured.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, featured: { ...draft.featured, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Section</span>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                  Badge Text
-                </label>
-                <input
-                  type="text"
-                  value={draft.featured.badgeText}
-                  onChange={(e) => setDraft({ ...draft, featured: { ...draft.featured, badgeText: e.target.value } })}
-                  style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.featured.heading}
-                    onChange={(e) => setDraft({ ...draft, featured: { ...draft.featured, heading: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Subheading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.featured.subheading}
-                    onChange={(e) => setDraft({ ...draft, featured: { ...draft.featured, subheading: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ── 5. Process & Storytelling Tab ────────────────────────────── */}
-          {activeTab === 'process' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Traditional Chekku Process Storytelling</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('process')}>
-                    👁️ Preview Process
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.process.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, process: { ...draft.process, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Section</span>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Section Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.process.heading}
-                    onChange={(e) =>
-                      setDraft({ ...draft, process: { ...draft.process, heading: e.target.value } })
-                    }
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Temperature Process Note
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.process.temperatureNote}
-                    onChange={(e) =>
-                      setDraft({ ...draft, process: { ...draft.process, temperatureNote: e.target.value } })
-                    }
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                  Process Description
-                </label>
-                <textarea
-                  rows={3}
-                  value={draft.process.cardDescription}
-                  onChange={(e) =>
-                    setDraft({ ...draft, process: { ...draft.process, cardDescription: e.target.value } })
-                  }
-                  style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', fontFamily: 'inherit' }}
-                />
-              </div>
-
-              <ImageUploaderControl
-                id="process-image"
-                label="Chekku Process Production Image"
-                value={draft.process.imageUrl ?? '/chekku-press.jpg'}
-                onChange={(url) => setDraft({ ...draft, process: { ...draft.process, imageUrl: url } })}
-                helperText="Authentic image of wood cold-press mortar & pestle extraction."
-              />
-            </div>
-          )}
-
-          {/* ── 6. Brand Philosophy / Story Tab ──────────────────────────── */}
-          {activeTab === 'story' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Brand Philosophy &amp; Heritage</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('story')}>
-                    👁️ Preview Philosophy
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.story.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, story: { ...draft.story, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Section</span>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Tag / Badge
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.story.tag}
-                    onChange={(e) => setDraft({ ...draft, story: { ...draft.story, tag: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontWeight: 600, fontSize: '0.85rem', marginBottom: '0.35rem' }}>
-                    Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={draft.story.heading}
-                    onChange={(e) => setDraft({ ...draft, story: { ...draft.story, heading: e.target.value } })}
-                    style={{ width: '100%', padding: '0.6rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  />
-                </div>
-              </div>
-
-              <ImageUploaderControl
-                id="story-image"
-                label="Story Heritage Image"
-                value={draft.story.imageUrl}
-                onChange={(url) => setDraft({ ...draft, story: { ...draft.story, imageUrl: url } })}
-                helperText="Visual showing the artisanal heritage and natural farm purity."
-              />
-            </div>
-          )}
-
-          {/* ── 7. Customer FAQs Tab ─────────────────────────────────────── */}
-          {activeTab === 'faqs' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Frequently Asked Questions</h3>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('faqs')}>
-                    👁️ Preview FAQs
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      const updatedFaqs = [...draft.faqs.faqs, { q: 'New question', a: 'Detailed answer' }];
-                      setDraft({ ...draft, faqs: { ...draft.faqs, faqs: updatedFaqs } });
-                    }}
-                  >
-                    + Add Question
-                  </Button>
-                </div>
-              </div>
-
-              {draft.faqs.faqs.map((faq: FaqItem, idx: number) => (
-                <div
-                  key={idx}
-                  style={{
-                    padding: '1.25rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: '#faf8f4',
-                    border: '1px solid var(--color-border)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.75rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#073327' }}>Question #{idx + 1}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updatedFaqs = draft.faqs.faqs.filter((_, i) => i !== idx);
-                        setDraft({ ...draft, faqs: { ...draft.faqs, faqs: updatedFaqs } });
-                      }}
-                      style={{ border: 'none', background: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 600 }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={faq.q}
-                    onChange={(e) => {
-                      const updated = [...draft.faqs.faqs];
-                      updated[idx] = { ...updated[idx]!, q: e.target.value };
-                      setDraft({ ...draft, faqs: { ...draft.faqs, faqs: updated } });
-                    }}
-                    placeholder="Question"
-                    style={{ padding: '0.5rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)' }}
-                  />
-                  <textarea
-                    rows={2}
-                    value={faq.a}
-                    onChange={(e) => {
-                      const updated = [...draft.faqs.faqs];
-                      updated[idx] = { ...updated[idx]!, a: e.target.value };
-                      setDraft({ ...draft, faqs: { ...draft.faqs, faqs: updated } });
-                    }}
-                    placeholder="Answer"
-                    style={{ padding: '0.5rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-border)', fontFamily: 'inherit' }}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* ── 8. Trust Guarantees Tab ──────────────────────────────────── */}
-          {activeTab === 'trust' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Trust &amp; Quality Guarantees</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                  <Button variant="outline" size="sm" onClick={() => openPreview('trust')}>
-                    👁️ Preview Trust Badges
-                  </Button>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={draft.trust.enabled}
-                      onChange={(e) =>
-                        setDraft({ ...draft, trust: { ...draft.trust, enabled: e.target.checked } })
-                      }
-                    />
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Enable Section</span>
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-                {draft.trust.items.map((item: TrustItem, idx: number) => (
-                  <div
-                    key={idx}
-                    style={{
-                      padding: '1rem',
-                      borderRadius: '0.75rem',
-                      border: '1px solid #E8DFD1',
-                      background: '#FAF8F4',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.5rem',
-                    }}
-                  >
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#073327' }}>Badge #{idx + 1}</span>
-                    <input
-                      type="text"
-                      value={item.title}
-                      onChange={(e) => {
-                        const updated = [...draft.trust.items];
-                        updated[idx] = { ...updated[idx]!, title: e.target.value };
-                        setDraft({ ...draft, trust: { ...draft.trust, items: updated } });
-                      }}
-                      placeholder="Title"
-                      style={{ padding: '0.45rem', borderRadius: '4px', border: '1px solid #D4C8B0', fontSize: '0.85rem' }}
-                    />
-                    <input
-                      type="text"
-                      value={item.sub}
-                      onChange={(e) => {
-                        const updated = [...draft.trust.items];
-                        updated[idx] = { ...updated[idx]!, sub: e.target.value };
-                        setDraft({ ...draft, trust: { ...draft.trust, items: updated } });
-                      }}
-                      placeholder="Subtitle"
-                      style={{ padding: '0.45rem', borderRadius: '4px', border: '1px solid #D4C8B0', fontSize: '0.8rem' }}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ── 9. Policies Tab ──────────────────────────────────────────── */}
-          {activeTab === 'policies' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Customer Policy Documents</h3>
-                <Button variant="outline" size="sm" onClick={() => openPreview('policies')}>
-                  👁️ Preview Policies
-                </Button>
-              </div>
-
-              <p style={{ margin: 0, color: 'var(--color-text-subtle)', fontSize: '0.85rem' }}>
-                Manage delivery, returns, refunds, cancellations, and terms.
-              </p>
-
-              {(Object.keys(draft.policies) as (keyof StorefrontPolicies)[]).map((polKey) => {
-                const policy: PolicyDocument = draft.policies[polKey];
-                return (
-                  <div
-                    key={polKey}
-                    style={{
-                      padding: '1.25rem',
-                      borderRadius: 'var(--radius-lg)',
-                      background: '#faf8f4',
-                      border: '1px solid var(--color-border)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.85rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span style={{ fontWeight: 700, fontSize: '1rem', color: '#073327' }}>{policy.title}</span>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={policy.isPublished}
-                          onChange={(e) => {
-                            const updatedPolicies = {
-                              ...draft.policies,
-                              [polKey]: { ...policy, isPublished: e.target.checked },
-                            };
-                            setDraft({ ...draft, policies: updatedPolicies });
-                          }}
-                        />
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                            color: policy.isPublished ? '#047857' : '#b45309',
-                          }}
-                        >
-                          {policy.isPublished ? '● Published' : '○ Draft'}
-                        </span>
-                      </label>
-                    </div>
-
-                    <textarea
-                      rows={4}
-                      value={policy.content}
-                      onChange={(e) => {
-                        const updatedPolicies = {
-                          ...draft.policies,
-                          [polKey]: { ...policy, content: e.target.value, lastUpdated: new Date().toISOString() },
-                        };
-                        setDraft({ ...draft, policies: updatedPolicies });
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '0.6rem',
-                        borderRadius: 'var(--radius-sm)',
-                        border: '1px solid var(--color-border)',
-                        fontFamily: 'inherit',
-                        fontSize: '0.9rem',
-                        lineHeight: 1.5,
-                      }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* ── 10. Media Manager Tab ────────────────────────────────────── */}
-          {activeTab === 'media' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#073327' }}>Storefront Media &amp; Visual Assets</h3>
-                <Button variant="outline" size="sm" onClick={() => openPreview('media')}>
-                  👁️ Preview Media Gallery
-                </Button>
-              </div>
-
-              <p style={{ margin: 0, color: 'var(--color-text-subtle)', fontSize: '0.85rem' }}>
-                Update and upload photography directly from your computer or phone. Changes immediately reflect in draft and can be previewed.
-              </p>
-
-              <ImageUploaderControl
-                id="media-hero"
-                label="1. Hero Banner Main Image"
-                value={draft.hero.imageUrl}
-                onChange={(url) => setDraft({ ...draft, hero: { ...draft.hero, imageUrl: url } })}
-                altValue={draft.hero.imageAlt}
-                onAltChange={(alt) => setDraft({ ...draft, hero: { ...draft.hero, imageAlt: alt } })}
-                helperText="Primary showcase banner image on the homepage."
-              />
-
-              <ImageUploaderControl
-                id="media-process"
-                label="2. Traditional Chekku Press Image"
-                value={draft.process.imageUrl ?? '/chekku-press.jpg'}
-                onChange={(url) => setDraft({ ...draft, process: { ...draft.process, imageUrl: url } })}
-                helperText="Authentic process photo showing cold-pressed oil extraction."
-              />
-
-              <ImageUploaderControl
-                id="media-story"
-                label="3. Heritage Philosophy Image"
-                value={draft.story.imageUrl}
-                onChange={(url) => setDraft({ ...draft, story: { ...draft.story, imageUrl: url } })}
-                helperText="Brand story photo representing traditional Telugu oil-pressing purity."
-              />
-            </div>
-          )}
+          <button type="button" onClick={() => void handleSave()} disabled={saving || publishing}
+            style={{ padding: '0.45rem 1rem', fontSize: '0.8rem', fontWeight: 700, backgroundColor: '#FFFFFF', color: G, border: `1.5px solid ${G}`, borderRadius: '0.4rem', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
+            {saving ? 'Saving…' : '💾 Save Draft'}
+          </button>
+          <button type="button" onClick={() => void handlePublish()} disabled={saving || publishing}
+            style={{ padding: '0.45rem 1rem', fontSize: '0.8rem', fontWeight: 700, backgroundColor: G, color: '#FFFFFF', border: 'none', borderRadius: '0.4rem', cursor: 'pointer', opacity: publishing ? 0.6 : 1, boxShadow: '0 2px 8px rgba(7,51,39,0.25)' }}>
+            {publishing ? 'Publishing…' : '🚀 Publish Live'}
+          </button>
         </div>
       </div>
 
-      {/* ── High-Fidelity Comprehensive Live Preview Modal ── */}
-      {previewOpen && (
-        <div
+      {/* ─── Body: Sidebar + Editor ─── */}
+      <div style={{ display: 'flex', flex: 1, overflow: 'hidden', position: 'relative' }}>
+
+        {/* Sidebar Navigation */}
+        <nav
           style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(7, 51, 39, 0.55)',
-            backdropFilter: 'blur(5px)',
-            zIndex: 1000,
+            width: '220px',
+            minWidth: '220px',
+            backgroundColor: '#FFFFFF',
+            borderRight: `1px solid ${BORDER}`,
+            overflowY: 'auto',
+            padding: '0.75rem 0',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '1rem',
+            flexDirection: 'column',
+            gap: '0.15rem',
           }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setPreviewOpen(false);
-          }}
+          className="content-sidebar"
         >
+          {SECTIONS.map((s) => {
+            const isActive = activeSection === s.key;
+            return (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => { setActiveSection(s.key); setSidebarOpen(false); }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '0.65rem',
+                  padding: '0.65rem 1rem',
+                  background: isActive ? `linear-gradient(135deg, ${G}, #0D4E3A)` : 'transparent',
+                  color: isActive ? '#FFFFFF' : '#4A4540',
+                  border: 'none', cursor: 'pointer', textAlign: 'left',
+                  borderRadius: '0', fontFamily: 'inherit',
+                  borderLeft: isActive ? `3px solid ${GOLD}` : '3px solid transparent',
+                  transition: 'all 0.15s',
+                }}
+              >
+                <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>{s.icon}</span>
+                <div>
+                  <div style={{ fontWeight: isActive ? 700 : 600, fontSize: '0.825rem', lineHeight: 1.2 }}>{s.label}</div>
+                  <div style={{ fontSize: '0.7rem', opacity: 0.7, lineHeight: 1.2 }}>{s.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Mobile overlay sidebar */}
+        {sidebarOpen && (
           <div
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid #E8DFD1',
-              borderRadius: '1.25rem',
-              maxWidth: '920px',
-              width: '100%',
-              maxHeight: '92vh',
-              overflowY: 'auto',
-              padding: '1.75rem',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.3)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1rem',
-            }}
+            style={{ position: 'fixed', inset: 0, zIndex: 500, backgroundColor: 'rgba(0,0,0,0.4)' }}
+            onClick={() => setSidebarOpen(false)}
           >
-            {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div>
-                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#C48B28', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Live Section Visualizer
-                </span>
-                <h2 style={{ margin: 0, fontSize: '1.35rem', color: '#073327', fontFamily: 'serif' }}>
-                  Preview: {previewTab === 'full' ? 'Complete Storefront Homepage' : tabLabels[previewTab as TabKey]}
-                </h2>
+            <nav
+              style={{
+                width: '260px', height: '100%', backgroundColor: '#FFFFFF',
+                overflowY: 'auto', padding: '0.75rem 0',
+                display: 'flex', flexDirection: 'column', gap: '0.15rem',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ padding: '0.5rem 1rem 0.75rem', borderBottom: `1px solid ${BORDER}`, fontSize: '0.8rem', fontWeight: 700, color: G }}>
+                📄 Select Section
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setPreviewOpen(false)}>
-                ✕ Close Preview
-              </Button>
-            </div>
-
-            {/* Section Switcher Tabs */}
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.35rem',
-                overflowX: 'auto',
-                paddingBottom: '0.5rem',
-                borderBottom: '1px solid #E8DFD1',
-              }}
-            >
-              {[
-                { key: 'announcement', label: '📢 Announcement' },
-                { key: 'hero', label: '🌟 Hero Banner' },
-                { key: 'categories', label: '📦 Categories' },
-                { key: 'featured', label: '🔥 Bestsellers' },
-                { key: 'process', label: '🪵 Process' },
-                { key: 'story', label: '🌱 Philosophy' },
-                { key: 'faqs', label: '❓ FAQs' },
-                { key: 'trust', label: '🛡️ Trust Badges' },
-                { key: 'policies', label: '📜 Policies' },
-                { key: 'media', label: '🖼️ Media' },
-                { key: 'full', label: '🌐 Full Storefront' },
-              ].map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setPreviewTab(item.key as any)}
-                  style={{
-                    padding: '0.35rem 0.75rem',
-                    borderRadius: '0.5rem',
-                    border: previewTab === item.key ? 'none' : '1px solid #D4C8B0',
-                    backgroundColor: previewTab === item.key ? '#073327' : '#FAF8F4',
-                    color: previewTab === item.key ? '#FFFFFF' : '#5C554D',
-                    fontWeight: previewTab === item.key ? 700 : 500,
-                    fontSize: '0.78rem',
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    boxShadow: previewTab === item.key ? '0 2px 6px rgba(7, 51, 39, 0.2)' : 'none',
-                  }}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {/* PREVIEW CONTAINER */}
-            <div
-              style={{
-                border: '1px solid #E8DFD1',
-                borderRadius: '0.85rem',
-                padding: '1.25rem',
-                backgroundColor: '#FAF8F4',
-                overflow: 'hidden',
-              }}
-            >
-              {/* 1. ANNOUNCEMENT BAR PREVIEW */}
-              {(previewTab === 'announcement' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1rem' : '0' }}>
-                  <div
+              {SECTIONS.map((s) => {
+                const isActive = activeSection === s.key;
+                return (
+                  <button key={s.key} type="button"
+                    onClick={() => { setActiveSection(s.key); setSidebarOpen(false); }}
                     style={{
-                      background: '#073327',
-                      color: '#FAF6ED',
-                      padding: '0.65rem 1rem',
-                      borderRadius: '0.5rem',
-                      fontSize: '0.825rem',
-                      textAlign: 'center',
-                      fontWeight: 600,
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      gap: '0.65rem',
-                      flexWrap: 'wrap',
-                      boxShadow: '0 2px 8px rgba(7, 51, 39, 0.15)',
+                      display: 'flex', alignItems: 'center', gap: '0.65rem',
+                      padding: '0.7rem 1rem',
+                      background: isActive ? `linear-gradient(135deg, ${G}, #0D4E3A)` : 'transparent',
+                      color: isActive ? '#FFFFFF' : '#4A4540',
+                      border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+                      borderLeft: isActive ? `3px solid ${GOLD}` : '3px solid transparent',
                     }}
                   >
-                    <span>{draft.announcement.text}</span>
-                    {draft.announcement.linkText && (
-                      <span
-                        style={{
-                          color: '#F4D389',
-                          textDecoration: 'underline',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {draft.announcement.linkText}
-                      </span>
-                    )}
-                  </div>
-                  {previewTab === 'announcement' && (
-                    <div style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: '#7C7267', textAlign: 'center' }}>
-                      Status: {draft.announcement.enabled ? '✅ Active on top of Storefront' : '⚠️ Disabled (Hidden from customers)'}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* 2. HERO SECTION PREVIEW */}
-              {(previewTab === 'hero' || previewTab === 'full') && (
-                <div
-                  style={{
-                    padding: '2rem 1.5rem',
-                    background: 'linear-gradient(135deg, #FFFFFF 0%, #FAF6ED 100%)',
-                    borderRadius: '0.75rem',
-                    border: '1px solid #E8DFD1',
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                    gap: '1.5rem',
-                    alignItems: 'center',
-                    marginBottom: previewTab === 'full' ? '1.5rem' : '0',
-                  }}
-                >
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        color: '#0F5132',
-                        background: '#EBF5EE',
-                        border: '1px solid #B8DEC8',
-                        padding: '0.2rem 0.65rem',
-                        borderRadius: '9999px',
-                        display: 'inline-block',
-                        marginBottom: '0.75rem',
-                      }}
-                    >
-                      {draft.hero.badgeText}
-                    </span>
-                    <h1
-                      style={{
-                        fontFamily: 'serif',
-                        fontSize: 'clamp(1.5rem, 3vw, 2.2rem)',
-                        color: '#073327',
-                        margin: '0 0 0.75rem',
-                        lineHeight: 1.25,
-                      }}
-                    >
-                      {draft.hero.heading}{' '}
-                      <span style={{ color: '#C48B28' }}>{draft.hero.highlightText}</span>
-                    </h1>
-                    <p style={{ color: '#5C554D', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 1.25rem' }}>
-                      {draft.hero.description}
-                    </p>
-                    <button
-                      type="button"
-                      style={{
-                        background: 'linear-gradient(135deg, #073327 0%, #0D4E3A 100%)',
-                        color: '#FFFFFF',
-                        border: 'none',
-                        padding: '0.65rem 1.5rem',
-                        borderRadius: '9999px',
-                        fontWeight: 700,
-                        fontSize: '0.875rem',
-                        cursor: 'pointer',
-                        boxShadow: '0 3px 8px rgba(7, 51, 39, 0.25)',
-                      }}
-                    >
-                      {draft.hero.ctaText}
-                    </button>
-                  </div>
-
-                  <div
-                    style={{
-                      borderRadius: '0.75rem',
-                      overflow: 'hidden',
-                      height: '240px',
-                      border: '2px solid #E8DFD1',
-                      boxShadow: '0 8px 24px rgba(7, 51, 39, 0.1)',
-                    }}
-                  >
-                    <img
-                      src={draft.hero.imageUrl}
-                      alt={draft.hero.imageAlt}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = '/hero-oil.jpg';
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* 3. CATEGORIES PREVIEW */}
-              {(previewTab === 'categories' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-                    <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#073327', fontFamily: 'serif' }}>
-                      {draft.categories.heading}
-                    </h3>
-                    <p style={{ margin: '0.25rem 0 0', color: '#7C7267', fontSize: '0.85rem' }}>
-                      {draft.categories.subheading}
-                    </p>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.85rem' }}>
-                    {[
-                      { name: 'Groundnut Oil', telugu: 'వేరుశనగ నూనె', img: '/category-groundnut.jpg' },
-                      { name: 'Sesame Gingelly', telugu: 'నువ్వుల నూనె', img: '/category-sesame.jpg' },
-                      { name: 'Pure Coconut Oil', telugu: 'కొబ్బరి నూనె', img: '/hero-oil.jpg' },
-                      { name: 'Whole Natural Foods', telugu: 'సేంద్రియ ఆహారాలు', img: '/category-natural-foods.jpg' },
-                    ].map((cat) => (
-                      <div
-                        key={cat.name}
-                        style={{
-                          backgroundColor: '#FFFFFF',
-                          borderRadius: '0.75rem',
-                          border: '1px solid #E8DFD1',
-                          overflow: 'hidden',
-                          boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
-                        }}
-                      >
-                        <div style={{ height: '95px', overflow: 'hidden' }}>
-                          <img src={cat.img} alt={cat.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        </div>
-                        <div style={{ padding: '0.65rem', textAlign: 'center' }}>
-                          <div style={{ fontWeight: 700, fontSize: '0.825rem', color: '#073327' }}>{cat.name}</div>
-                          <div style={{ fontSize: '0.72rem', color: '#8A7050' }}>{cat.telugu}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 4. BESTSELLERS PREVIEW */}
-              {(previewTab === 'featured' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C48B28', textTransform: 'uppercase' }}>
-                      {draft.featured.badgeText}
-                    </span>
-                    <h3 style={{ margin: '0.2rem 0', fontSize: '1.3rem', color: '#073327', fontFamily: 'serif' }}>
-                      {draft.featured.heading}
-                    </h3>
-                    <p style={{ margin: 0, color: '#7C7267', fontSize: '0.85rem' }}>
-                      {draft.featured.subheading}
-                    </p>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-                    {[
-                      { name: 'Wood-Pressed Groundnut Oil 1L', price: '₹340.00', icon: '🥜' },
-                      { name: 'Cold-Pressed Sesame Oil 1L', price: '₹480.00', icon: '🌾' },
-                      { name: 'Traditional Coconut Oil 1L', price: '₹420.00', icon: '🥥' },
-                    ].map((item) => (
-                      <div
-                        key={item.name}
-                        style={{
-                          backgroundColor: '#FFFFFF',
-                          borderRadius: '0.75rem',
-                          border: '1px solid #E8DFD1',
-                          padding: '1rem',
-                          boxShadow: '0 2px 8px rgba(7, 51, 39, 0.04)',
-                        }}
-                      >
-                        <div style={{ fontSize: '2rem', textAlign: 'center', marginBottom: '0.5rem' }}>{item.icon}</div>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#073327' }}>{item.name}</div>
-                        <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F5132', margin: '0.4rem 0' }}>{item.price}</div>
-                        <button
-                          type="button"
-                          style={{
-                            width: '100%',
-                            padding: '0.45rem',
-                            borderRadius: '0.4rem',
-                            border: '1px solid #073327',
-                            backgroundColor: '#F4FBF7',
-                            color: '#073327',
-                            fontWeight: 700,
-                            fontSize: '0.78rem',
-                          }}
-                        >
-                          Add to Cart
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 5. CHEKKU PROCESS PREVIEW */}
-              {(previewTab === 'process' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0F5132', background: '#EBF5EE', padding: '0.2rem 0.6rem', borderRadius: '9999px' }}>
-                      {draft.process.badgeText}
-                    </span>
-                    <h3 style={{ margin: '0.35rem 0', fontSize: '1.3rem', color: '#073327', fontFamily: 'serif' }}>
-                      {draft.process.heading}
-                    </h3>
-                    <div style={{ fontSize: '0.8rem', color: '#8A2525', fontWeight: 700, marginTop: '0.25rem' }}>
-                      🌡️ {draft.process.temperatureNote}
-                    </div>
-                  </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem', alignItems: 'center' }}>
-                    <div style={{ height: '200px', borderRadius: '0.75rem', overflow: 'hidden', border: '1px solid #E8DFD1' }}>
-                      <img
-                        src={draft.process.imageUrl ?? '/chekku-press.jpg'}
-                        alt="Chekku process"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    </div>
+                    <span style={{ fontSize: '1.1rem' }}>{s.icon}</span>
                     <div>
-                      <h4 style={{ margin: '0 0 0.5rem', color: '#073327', fontSize: '1rem' }}>
-                        {draft.process.cardTitle}
-                      </h4>
-                      <p style={{ color: '#5C554D', fontSize: '0.85rem', lineHeight: 1.6, margin: '0 0 1rem' }}>
-                        {draft.process.cardDescription}
-                      </p>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-                        {[
-                          '1. Handpicked Native Seeds',
-                          '2. Vaagai Wood Chekku Press',
-                          '3. Zero Chemical / Low Temp',
-                          '4. Sun Sedimentation & Filter',
-                        ].map((st, i) => (
-                          <div key={i} style={{ padding: '0.45rem', backgroundColor: '#FFFFFF', borderRadius: '0.35rem', border: '1px solid #E8DFD1', fontSize: '0.72rem', fontWeight: 600, color: '#073327' }}>
-                            ✓ {st}
-                          </div>
-                        ))}
-                      </div>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>{s.label}</div>
+                      <div style={{ fontSize: '0.7rem', opacity: 0.7 }}>{s.desc}</div>
                     </div>
-                  </div>
-                </div>
-              )}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        )}
 
-              {/* 6. BRAND PHILOSOPHY PREVIEW */}
-              {(previewTab === 'story' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ padding: '1.5rem', backgroundColor: '#FFFFFF', borderRadius: '0.75rem', border: '1px solid #E8DFD1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem', alignItems: 'center' }}>
-                    <div>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C48B28' }}>
-                        {draft.story.tag}
-                      </span>
-                      <h3 style={{ margin: '0.25rem 0 0.75rem', fontSize: '1.25rem', color: '#073327', fontFamily: 'serif' }}>
-                        {draft.story.heading}
-                      </h3>
-                      <p style={{ color: '#5C554D', fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
-                        {draft.story.paragraphs?.[0] || 'At Sri Krishna Swacch Aaharam, our sacred mission is preserving the pristine wisdom of ancestral culinary health.'}
-                      </p>
-                    </div>
-                    <div style={{ height: '170px', borderRadius: '0.65rem', overflow: 'hidden', border: '1px solid #E8DFD1' }}>
-                      <img src={draft.story.imageUrl} alt="Heritage" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </div>
-                  </div>
-                </div>
-              )}
+        {/* ─── Editor Panel ─── */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '1.5rem', backgroundColor: BG }}>
+          <SectionEditor
+            section={activeSection}
+            draft={draft}
+            setDraft={setDraft}
+          />
+        </div>
+      </div>
 
-              {/* 7. CUSTOMER FAQS PREVIEW */}
-              {(previewTab === 'faqs' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#0F5132' }}>
-                      {draft.faqs.badgeText}
-                    </span>
-                    <h3 style={{ margin: '0.2rem 0', fontSize: '1.25rem', color: '#073327', fontFamily: 'serif' }}>
-                      {draft.faqs.heading}
-                    </h3>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    {draft.faqs.faqs.map((faq, i) => (
-                      <div key={i} style={{ padding: '0.85rem 1rem', backgroundColor: '#FFFFFF', borderRadius: '0.5rem', border: '1px solid #E8DFD1' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#073327' }}>
-                          ❓ {faq.q}
-                        </div>
-                        <div style={{ fontSize: '0.8rem', color: '#5C554D', marginTop: '0.35rem', lineHeight: 1.5 }}>
-                          {faq.a}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+      {/* ─── Mobile CSS ─── */}
+      <style>{`
+        @media (max-width: 680px) {
+          .content-sidebar { display: none !important; }
+          .content-mobile-menu-btn { display: flex !important; }
+        }
+      `}</style>
+    </div>
+  );
+}
 
-              {/* 8. TRUST GUARANTEES PREVIEW */}
-              {(previewTab === 'trust' || previewTab === 'full') && (
-                <div style={{ marginBottom: previewTab === 'full' ? '1.5rem' : '0' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
-                    {draft.trust.items.map((tr, i) => (
-                      <div
-                        key={i}
-                        style={{
-                          padding: '1rem',
-                          backgroundColor: '#FFFFFF',
-                          borderRadius: '0.65rem',
-                          border: '1px solid #E8DFD1',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <div style={{ fontSize: '1.5rem', marginBottom: '0.35rem' }}>
-                          {['🪵', '🧪', '📜', '🚜'][i % 4]}
-                        </div>
-                        <div style={{ fontWeight: 700, fontSize: '0.825rem', color: '#073327' }}>
-                          {tr.title}
-                        </div>
-                        <div style={{ fontSize: '0.72rem', color: '#7C7267', marginTop: '0.2rem' }}>
-                          {tr.sub}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+// ─── Section Editor ───────────────────────────────────────────────────────────
+function SectionEditor({
+  section,
+  draft,
+  setDraft,
+}: {
+  section: SectionKey;
+  draft: StorefrontContentDto;
+  setDraft: React.Dispatch<React.SetStateAction<StorefrontContentDto | null>>;
+}) {
+  const upd = (patch: Partial<StorefrontContentDto>) =>
+    setDraft((prev) => prev ? { ...prev, ...patch } : prev);
 
-              {/* 9. POLICIES PREVIEW */}
-              {previewTab === 'policies' && (
-                <div>
-                  <div style={{ display: 'flex', gap: '0.35rem', overflowX: 'auto', marginBottom: '1rem', paddingBottom: '0.35rem' }}>
-                    {(Object.keys(draft.policies) as (keyof StorefrontPolicies)[]).map((polKey) => (
-                      <button
-                        key={polKey}
-                        type="button"
-                        onClick={() => setPolicyPreviewKey(polKey)}
-                        style={{
-                          padding: '0.35rem 0.65rem',
-                          borderRadius: '0.35rem',
-                          border: policyPreviewKey === polKey ? 'none' : '1px solid #D4C8B0',
-                          backgroundColor: policyPreviewKey === polKey ? '#073327' : '#FFFFFF',
-                          color: policyPreviewKey === polKey ? '#FFFFFF' : '#5C554D',
-                          fontSize: '0.75rem',
-                          fontWeight: policyPreviewKey === polKey ? 700 : 500,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {draft.policies[polKey].title}
-                      </button>
-                    ))}
-                  </div>
+  const cardStyle: React.CSSProperties = {
+    backgroundColor: '#FFFFFF',
+    borderRadius: '0.85rem',
+    border: `1px solid ${BORDER}`,
+    padding: '1.5rem',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1.25rem',
+    boxShadow: '0 2px 8px rgba(7,51,39,0.04)',
+  };
 
-                  <div style={{ backgroundColor: '#FFFFFF', padding: '1.25rem', borderRadius: '0.75rem', border: '1px solid #E8DFD1' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                      <h4 style={{ margin: 0, color: '#073327', fontSize: '1.1rem', fontFamily: 'serif' }}>
-                        {draft.policies[policyPreviewKey].title}
-                      </h4>
-                      <span
-                        style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 700,
-                          color: draft.policies[policyPreviewKey].isPublished ? '#0F5132' : '#B07000',
-                          backgroundColor: draft.policies[policyPreviewKey].isPublished ? '#EBF5EE' : '#FFF3CD',
-                          padding: '0.15rem 0.5rem',
-                          borderRadius: '9999px',
-                        }}
-                      >
-                        {draft.policies[policyPreviewKey].isPublished ? '● Published' : '○ Draft'}
-                      </span>
-                    </div>
-                    <p style={{ color: '#5C554D', fontSize: '0.85rem', lineHeight: 1.6, margin: 0, whiteSpace: 'pre-wrap' }}>
-                      {draft.policies[policyPreviewKey].content}
-                    </p>
-                  </div>
-                </div>
-              )}
+  const sectionHeader = (title: string, subtitle?: string) => (
+    <div style={{ borderBottom: `1px solid ${BORDER}`, paddingBottom: '0.85rem' }}>
+      <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: G }}>{title}</h2>
+      {subtitle && <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#8A8275' }}>{subtitle}</p>}
+    </div>
+  );
 
-              {/* 10. MEDIA ASSETS PREVIEW */}
-              {previewTab === 'media' && (
-                <div>
-                  <h4 style={{ margin: '0 0 1rem', color: '#073327' }}>Active Storefront Visual Media Assets</h4>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-                    {[
-                      { title: 'Hero Banner Image', src: draft.hero.imageUrl },
-                      { title: 'Chekku Process Image', src: draft.process.imageUrl ?? '/chekku-press.jpg' },
-                      { title: 'Brand Story Image', src: draft.story.imageUrl },
-                    ].map((m) => (
-                      <div key={m.title} style={{ backgroundColor: '#FFFFFF', borderRadius: '0.5rem', border: '1px solid #E8DFD1', padding: '0.75rem' }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.8rem', color: '#073327', marginBottom: '0.5rem' }}>{m.title}</div>
-                        <div style={{ height: '140px', borderRadius: '0.35rem', overflow: 'hidden', border: '1px solid #D4C8B0' }}>
-                          <img src={m.src} alt={m.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+  // ── 1. Hero Banner ──
+  if (section === 'hero') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🌟 Hero Banner', 'Main homepage banner — first thing customers see')}
+          <Toggle label="Show Hero Banner on storefront" checked={draft.hero.enabled}
+            onChange={(v) => upd({ hero: { ...draft.hero, enabled: v } })} />
+          <Field label="Badge Text (small pill above heading)">
+            <input style={inputStyle} type="text" value={draft.hero.badgeText}
+              onChange={(e) => upd({ hero: { ...draft.hero, badgeText: e.target.value } })} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Main Heading">
+              <input style={inputStyle} type="text" value={draft.hero.heading}
+                onChange={(e) => upd({ hero: { ...draft.hero, heading: e.target.value } })} />
+            </Field>
+            <Field label="Highlight Accent (shown in gold)">
+              <input style={inputStyle} type="text" value={draft.hero.highlightText}
+                onChange={(e) => upd({ hero: { ...draft.hero, highlightText: e.target.value } })} />
+            </Field>
+          </div>
+          <Field label="Description">
+            <textarea rows={3} style={{ ...inputStyle, resize: 'vertical' }} value={draft.hero.description}
+              onChange={(e) => upd({ hero: { ...draft.hero, description: e.target.value } })} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Button Text">
+              <input style={inputStyle} type="text" value={draft.hero.ctaText}
+                onChange={(e) => upd({ hero: { ...draft.hero, ctaText: e.target.value } })} />
+            </Field>
+            <Field label="Button Link">
+              <input style={inputStyle} type="text" value={draft.hero.ctaLink}
+                onChange={(e) => upd({ hero: { ...draft.hero, ctaLink: e.target.value } })} />
+            </Field>
+          </div>
+          <ImageUploader label="Hero Banner Image"
+            value={draft.hero.imageUrl}
+            onChange={(url) => upd({ hero: { ...draft.hero, imageUrl: url } })}
+            altValue={draft.hero.imageAlt}
+            onAltChange={(alt) => upd({ hero: { ...draft.hero, imageAlt: alt } })}
+          />
+        </div>
+
+        {/* Live Preview */}
+        <LivePreview label="Hero Section Preview">
+          <div style={{ padding: '1.5rem', background: 'linear-gradient(135deg, #FFF 0%, #FAF6ED 100%)', borderRadius: '0.65rem', display: 'grid', gridTemplateColumns: '1fr auto', gap: '1rem', alignItems: 'center' }}>
+            <div>
+              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0F5132', background: '#EBF5EE', padding: '0.15rem 0.6rem', borderRadius: '9999px' }}>{draft.hero.badgeText}</span>
+              <h2 style={{ margin: '0.65rem 0 0.5rem', fontSize: '1.5rem', color: G, fontFamily: 'serif', lineHeight: 1.2 }}>
+                {draft.hero.heading} <span style={{ color: GOLD }}>{draft.hero.highlightText}</span>
+              </h2>
+              <p style={{ margin: '0 0 1rem', color: '#5C554D', fontSize: '0.85rem', lineHeight: 1.6 }}>{draft.hero.description}</p>
+              <button type="button" style={{ padding: '0.55rem 1.25rem', background: G, color: '#FFF', border: 'none', borderRadius: '9999px', fontWeight: 700, fontSize: '0.85rem', cursor: 'default' }}>{draft.hero.ctaText}</button>
             </div>
+            {draft.hero.imageUrl && (
+              <div style={{ width: '160px', height: '120px', borderRadius: '0.5rem', overflow: 'hidden', border: `1px solid ${BORDER}` }}>
+                <img src={draft.hero.imageUrl} alt={draft.hero.imageAlt} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              </div>
+            )}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 2. Announcement Bar ──
+  if (section === 'announcement') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('📢 Announcement Bar', 'Top banner strip shown to all visitors')}
+          <Toggle label="Show Announcement Bar" checked={draft.announcement.enabled}
+            onChange={(v) => upd({ announcement: { ...draft.announcement, enabled: v } })} />
+          <Field label="Announcement Message">
+            <input style={inputStyle} type="text" value={draft.announcement.text}
+              onChange={(e) => upd({ announcement: { ...draft.announcement, text: e.target.value } })} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Link Text (optional, e.g. Shop Now →)">
+              <input style={inputStyle} type="text" value={draft.announcement.linkText ?? ''}
+                onChange={(e) => upd({ announcement: { ...draft.announcement, linkText: e.target.value } })} />
+            </Field>
+            <Field label="Link URL (optional, e.g. /catalog)">
+              <input style={inputStyle} type="text" value={draft.announcement.linkUrl ?? ''}
+                onChange={(e) => upd({ announcement: { ...draft.announcement, linkUrl: e.target.value } })} />
+            </Field>
           </div>
         </div>
-      )}
+
+        <LivePreview label="Announcement Bar Preview">
+          <div style={{ background: G, color: '#FAF6ED', padding: '0.6rem 1rem', borderRadius: '0.4rem', textAlign: 'center', fontSize: '0.85rem', fontWeight: 600, display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <span>{draft.announcement.text}</span>
+            {draft.announcement.linkText && <span style={{ color: '#F4D389', textDecoration: 'underline' }}>{draft.announcement.linkText}</span>}
+          </div>
+          {!draft.announcement.enabled && (
+            <p style={{ margin: '0.5rem 0 0', fontSize: '0.75rem', color: '#B07000', textAlign: 'center' }}>⚠️ Currently hidden from customers (disabled)</p>
+          )}
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 3. Categories ──
+  if (section === 'categories') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('📦 Product Categories', 'The oil category grid shown on homepage')}
+          <div style={{ padding: '0.75rem', background: '#F5F0EA', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, fontSize: '0.8rem', color: '#6B6358' }}>
+            ℹ️ Categories are managed from the <strong>Products</strong> section. These settings control the section heading and visibility options.
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Section Heading">
+              <input style={inputStyle} type="text" value={draft.categories.heading}
+                onChange={(e) => upd({ categories: { ...draft.categories, heading: e.target.value } })} />
+            </Field>
+            <Field label="Subheading">
+              <input style={inputStyle} type="text" value={draft.categories.subheading}
+                onChange={(e) => upd({ categories: { ...draft.categories, subheading: e.target.value } })} />
+            </Field>
+          </div>
+          <Toggle label="Show only currently available oil categories"
+            checked={draft.categories.onlyAvailableOils}
+            onChange={(v) => upd({ categories: { ...draft.categories, onlyAvailableOils: v } })} />
+        </div>
+
+        <LivePreview label="Categories Section Preview">
+          <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+            <h3 style={{ margin: 0, fontSize: '1.2rem', color: G, fontFamily: 'serif' }}>{draft.categories.heading}</h3>
+            <p style={{ margin: '0.3rem 0 0', color: '#7C7267', fontSize: '0.82rem' }}>{draft.categories.subheading}</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.65rem' }}>
+            {[
+              { name: 'Groundnut Oil', telugu: 'వేరుశనగ నూనె', img: '/category-groundnut.jpg' },
+              { name: 'Sesame Gingelly', telugu: 'నువ్వుల నూనె', img: '/category-sesame.jpg' },
+              { name: 'Coconut Oil', telugu: 'కొబ్బరి నూనె', img: '/hero-oil.jpg' },
+              { name: 'Natural Foods', telugu: 'సేంద్రియ ఆహారాలు', img: '/category-natural-foods.jpg' },
+            ].map((c) => (
+              <div key={c.name} style={{ backgroundColor: '#FFF', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, overflow: 'hidden' }}>
+                <div style={{ height: '70px', overflow: 'hidden' }}>
+                  <img src={c.img} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+                <div style={{ padding: '0.4rem', textAlign: 'center' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.72rem', color: G }}>{c.name}</div>
+                  <div style={{ fontSize: '0.65rem', color: '#8A7050' }}>{c.telugu}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 4. Bestsellers / Featured ──
+  if (section === 'featured') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🔥 Bestsellers Section', 'Featured products showcased on the homepage')}
+          <Toggle label="Show Bestsellers Section" checked={draft.featured.enabled}
+            onChange={(v) => upd({ featured: { ...draft.featured, enabled: v } })} />
+          <Field label="Badge Text (shown above heading)">
+            <input style={inputStyle} type="text" value={draft.featured.badgeText}
+              onChange={(e) => upd({ featured: { ...draft.featured, badgeText: e.target.value } })} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Section Heading">
+              <input style={inputStyle} type="text" value={draft.featured.heading}
+                onChange={(e) => upd({ featured: { ...draft.featured, heading: e.target.value } })} />
+            </Field>
+            <Field label="Subheading">
+              <input style={inputStyle} type="text" value={draft.featured.subheading}
+                onChange={(e) => upd({ featured: { ...draft.featured, subheading: e.target.value } })} />
+            </Field>
+          </div>
+          <div style={{ padding: '0.75rem', background: '#F5F0EA', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, fontSize: '0.8rem', color: '#6B6358' }}>
+            🛍️ Products shown here are pulled from <strong>actual product data</strong>. Mark products as "Featured" in the Products section.
+          </div>
+        </div>
+
+        <LivePreview label="Bestsellers Preview">
+          <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: GOLD, textTransform: 'uppercase' }}>{draft.featured.badgeText}</span>
+            <h3 style={{ margin: '0.2rem 0', fontSize: '1.1rem', color: G, fontFamily: 'serif' }}>{draft.featured.heading}</h3>
+            <p style={{ margin: 0, color: '#7C7267', fontSize: '0.8rem' }}>{draft.featured.subheading}</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
+            {[
+              { name: 'Wood-Pressed Groundnut Oil 1L', price: '₹340', icon: '🥜' },
+              { name: 'Cold-Pressed Sesame Oil 1L', price: '₹480', icon: '🌾' },
+              { name: 'Traditional Coconut Oil 1L', price: '₹420', icon: '🥥' },
+            ].map((p) => (
+              <div key={p.name} style={{ backgroundColor: '#FFF', borderRadius: '0.6rem', border: `1px solid ${BORDER}`, padding: '0.75rem', textAlign: 'center' }}>
+                <div style={{ fontSize: '1.75rem', marginBottom: '0.35rem' }}>{p.icon}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.75rem', color: G, lineHeight: 1.3 }}>{p.name}</div>
+                <div style={{ fontWeight: 800, color: '#0F5132', margin: '0.25rem 0', fontSize: '0.9rem' }}>{p.price}</div>
+              </div>
+            ))}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 5. Chekku Process ──
+  if (section === 'process') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🪵 Traditional Chekku Process', 'Explain the artisanal cold-press oil extraction to customers')}
+          <Toggle label="Show Process Section" checked={draft.process.enabled}
+            onChange={(v) => upd({ process: { ...draft.process, enabled: v } })} />
+          <Field label="Badge Text">
+            <input style={inputStyle} type="text" value={draft.process.badgeText}
+              onChange={(e) => upd({ process: { ...draft.process, badgeText: e.target.value } })} />
+          </Field>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Section Heading">
+              <input style={inputStyle} type="text" value={draft.process.heading}
+                onChange={(e) => upd({ process: { ...draft.process, heading: e.target.value } })} />
+            </Field>
+            <Field label="Temperature Note (safety claim)">
+              <input style={inputStyle} type="text" value={draft.process.temperatureNote}
+                onChange={(e) => upd({ process: { ...draft.process, temperatureNote: e.target.value } })} />
+            </Field>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Card Title">
+              <input style={inputStyle} type="text" value={draft.process.cardTitle}
+                onChange={(e) => upd({ process: { ...draft.process, cardTitle: e.target.value } })} />
+            </Field>
+            <Field label="Card Description">
+              <textarea rows={3} style={{ ...inputStyle, resize: 'vertical' }} value={draft.process.cardDescription}
+                onChange={(e) => upd({ process: { ...draft.process, cardDescription: e.target.value } })} />
+            </Field>
+          </div>
+          <ImageUploader label="Chekku Press Process Photo"
+            value={draft.process.imageUrl ?? '/hero-oil.jpg'}
+            onChange={(url) => upd({ process: { ...draft.process, imageUrl: url } })}
+          />
+        </div>
+
+        <LivePreview label="Process Section Preview">
+          <div style={{ textAlign: 'center', marginBottom: '0.85rem' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0F5132', background: '#EBF5EE', padding: '0.15rem 0.6rem', borderRadius: '9999px' }}>{draft.process.badgeText}</span>
+            <h3 style={{ margin: '0.35rem 0 0.15rem', fontSize: '1.1rem', color: G, fontFamily: 'serif' }}>{draft.process.heading}</h3>
+            <div style={{ fontSize: '0.75rem', color: '#8A2525', fontWeight: 700 }}>🌡️ {draft.process.temperatureNote}</div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', alignItems: 'center' }}>
+            <div style={{ height: '130px', borderRadius: '0.5rem', overflow: 'hidden', border: `1px solid ${BORDER}` }}>
+              <img src={draft.process.imageUrl ?? '/hero-oil.jpg'} alt="Chekku process" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+            <div>
+              <h4 style={{ margin: '0 0 0.4rem', color: G, fontSize: '0.9rem' }}>{draft.process.cardTitle}</h4>
+              <p style={{ margin: '0 0 0.65rem', color: '#5C554D', fontSize: '0.78rem', lineHeight: 1.5 }}>{draft.process.cardDescription}</p>
+            </div>
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 6. Brand Philosophy / Story ──
+  if (section === 'story') {
+    const paras = draft.story.paragraphs ?? [''];
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🌱 Brand Philosophy & Heritage', 'Tell the story of Sri Krishna Swacch Aaharam')}
+          <Toggle label="Show Brand Philosophy Section" checked={draft.story.enabled}
+            onChange={(v) => upd({ story: { ...draft.story, enabled: v } })} />
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Tag / Badge Label">
+              <input style={inputStyle} type="text" value={draft.story.tag}
+                onChange={(e) => upd({ story: { ...draft.story, tag: e.target.value } })} />
+            </Field>
+            <Field label="Section Heading">
+              <input style={inputStyle} type="text" value={draft.story.heading}
+                onChange={(e) => upd({ story: { ...draft.story, heading: e.target.value } })} />
+            </Field>
+          </div>
+
+          {/* Paragraphs editor */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+              <label style={labelStyle}>Story Paragraphs</label>
+              <button type="button"
+                onClick={() => upd({ story: { ...draft.story, paragraphs: [...paras, ''] } })}
+                style={{ fontSize: '0.75rem', fontWeight: 700, color: G, background: 'none', border: `1px solid ${G}`, borderRadius: '0.35rem', padding: '0.2rem 0.65rem', cursor: 'pointer' }}>
+                + Add Paragraph
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {paras.map((p, i) => (
+                <div key={i} style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8A8275', paddingTop: '0.5rem', minWidth: '20px' }}>{i + 1}.</span>
+                  <textarea rows={2} style={{ ...inputStyle, flex: 1, resize: 'vertical' }} value={p}
+                    onChange={(e) => {
+                      const updated = [...paras];
+                      updated[i] = e.target.value;
+                      upd({ story: { ...draft.story, paragraphs: updated } });
+                    }} />
+                  {paras.length > 1 && (
+                    <button type="button"
+                      onClick={() => upd({ story: { ...draft.story, paragraphs: paras.filter((_, j) => j !== i) } })}
+                      style={{ fontSize: '0.75rem', color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', paddingTop: '0.4rem' }}>✕</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <ImageUploader label="Heritage / Story Image"
+            value={draft.story.imageUrl}
+            onChange={(url) => upd({ story: { ...draft.story, imageUrl: url } })}
+          />
+        </div>
+
+        <LivePreview label="Philosophy Section Preview">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '1.25rem', alignItems: 'center' }}>
+            <div>
+              <span style={{ fontSize: '0.7rem', fontWeight: 700, color: GOLD }}>{draft.story.tag}</span>
+              <h3 style={{ margin: '0.2rem 0 0.65rem', fontSize: '1.1rem', color: G, fontFamily: 'serif' }}>{draft.story.heading}</h3>
+              {paras.slice(0, 2).map((p, i) => (
+                <p key={i} style={{ margin: i > 0 ? '0.5rem 0 0' : 0, color: '#5C554D', fontSize: '0.82rem', lineHeight: 1.6 }}>{p}</p>
+              ))}
+            </div>
+            {draft.story.imageUrl && (
+              <div style={{ width: '150px', height: '110px', borderRadius: '0.5rem', overflow: 'hidden', border: `1px solid ${BORDER}`, flexShrink: 0 }}>
+                <img src={draft.story.imageUrl} alt="Heritage" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </div>
+            )}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 7. FAQs ──
+  if (section === 'faqs') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('❓ Customer FAQs', 'Frequently asked questions displayed on the homepage')}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <Field label="Badge Text">
+              <input style={inputStyle} type="text" value={draft.faqs.badgeText}
+                onChange={(e) => upd({ faqs: { ...draft.faqs, badgeText: e.target.value } })} />
+            </Field>
+            <Field label="Section Heading">
+              <input style={inputStyle} type="text" value={draft.faqs.heading}
+                onChange={(e) => upd({ faqs: { ...draft.faqs, heading: e.target.value } })} />
+            </Field>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontWeight: 700, fontSize: '0.875rem', color: G }}>Questions ({draft.faqs.faqs.length})</span>
+            <button type="button"
+              onClick={() => upd({ faqs: { ...draft.faqs, faqs: [...draft.faqs.faqs, { q: 'New question?', a: 'Write the answer here.' }] } })}
+              style={{ fontSize: '0.78rem', fontWeight: 700, color: G, background: '#EBF5EE', border: `1px solid #A5D4BB`, borderRadius: '0.4rem', padding: '0.3rem 0.75rem', cursor: 'pointer' }}>
+              + Add Question
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            {draft.faqs.faqs.map((faq: FaqItem, idx: number) => (
+              <div key={idx} style={{ padding: '1rem', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, background: '#FAF8F4', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8A8275' }}>Q{idx + 1}</span>
+                  <button type="button"
+                    onClick={() => upd({ faqs: { ...draft.faqs, faqs: draft.faqs.faqs.filter((_, i) => i !== idx) } })}
+                    style={{ fontSize: '0.72rem', color: '#dc2626', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>
+                    Remove
+                  </button>
+                </div>
+                <input type="text" value={faq.q} placeholder="Question"
+                  style={{ ...inputStyle, fontWeight: 600 }}
+                  onChange={(e) => {
+                    const updated = [...draft.faqs.faqs];
+                    updated[idx] = { ...updated[idx]!, q: e.target.value };
+                    upd({ faqs: { ...draft.faqs, faqs: updated } });
+                  }} />
+                <textarea rows={2} value={faq.a} placeholder="Answer"
+                  style={{ ...inputStyle, resize: 'vertical', color: '#5C554D' }}
+                  onChange={(e) => {
+                    const updated = [...draft.faqs.faqs];
+                    updated[idx] = { ...updated[idx]!, a: e.target.value };
+                    upd({ faqs: { ...draft.faqs, faqs: updated } });
+                  }} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <LivePreview label="FAQ Section Preview">
+          <div style={{ textAlign: 'center', marginBottom: '0.85rem' }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#0F5132' }}>{draft.faqs.badgeText}</span>
+            <h3 style={{ margin: '0.2rem 0 0', fontSize: '1.05rem', color: G, fontFamily: 'serif' }}>{draft.faqs.heading}</h3>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {draft.faqs.faqs.slice(0, 4).map((faq, i) => (
+              <div key={i} style={{ padding: '0.7rem 0.9rem', backgroundColor: '#FFF', borderRadius: '0.45rem', border: `1px solid ${BORDER}` }}>
+                <div style={{ fontWeight: 700, fontSize: '0.8rem', color: G }}>❓ {faq.q}</div>
+                <div style={{ fontSize: '0.75rem', color: '#5C554D', marginTop: '0.25rem', lineHeight: 1.5 }}>{faq.a}</div>
+              </div>
+            ))}
+            {draft.faqs.faqs.length > 4 && (
+              <div style={{ textAlign: 'center', fontSize: '0.75rem', color: '#8A8275' }}>+{draft.faqs.faqs.length - 4} more FAQs on the storefront…</div>
+            )}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 8. Trust Badges ──
+  if (section === 'trust') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🛡️ Trust & Quality Guarantees', 'The trust badges strip shown on the storefront')}
+          <Toggle label="Show Trust Badges Section" checked={draft.trust.enabled}
+            onChange={(v) => upd({ trust: { ...draft.trust, enabled: v } })} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.85rem' }}>
+            {draft.trust.items.map((item: TrustItem, idx: number) => (
+              <div key={idx} style={{ padding: '0.85rem', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, background: '#FAF8F4', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#8A8275' }}>Badge {idx + 1}</span>
+                  <span style={{ fontSize: '1.1rem' }}>{['🪵', '🧪', '📜', '🚜'][idx % 4]}</span>
+                </div>
+                <input type="text" value={item.title} placeholder="Title"
+                  style={{ ...inputStyle, fontWeight: 600 }}
+                  onChange={(e) => {
+                    const updated = [...draft.trust.items];
+                    updated[idx] = { ...updated[idx]!, title: e.target.value };
+                    upd({ trust: { ...draft.trust, items: updated } });
+                  }} />
+                <input type="text" value={item.sub} placeholder="Subtitle / description"
+                  style={{ ...inputStyle, fontSize: '0.8rem' }}
+                  onChange={(e) => {
+                    const updated = [...draft.trust.items];
+                    updated[idx] = { ...updated[idx]!, sub: e.target.value };
+                    upd({ trust: { ...draft.trust, items: updated } });
+                  }} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <LivePreview label="Trust Badges Preview">
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(draft.trust.items.length, 4)}, 1fr)`, gap: '0.75rem' }}>
+            {draft.trust.items.map((tr, i) => (
+              <div key={i} style={{ padding: '0.85rem', backgroundColor: '#FFF', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, textAlign: 'center' }}>
+                <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>{['🪵', '🧪', '📜', '🚜'][i % 4]}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.78rem', color: G }}>{tr.title}</div>
+                <div style={{ fontSize: '0.68rem', color: '#7C7267', marginTop: '0.15rem' }}>{tr.sub}</div>
+              </div>
+            ))}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  // ── 9. Policies ──
+  if (section === 'policies') {
+    const policyKeys = Object.keys(draft.policies) as (keyof StorefrontPolicies)[];
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('📜 Customer Policy Documents', 'Manage shipping, returns, privacy, and terms documents')}
+          <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B6358' }}>
+            Each policy can be published or kept as draft. Draft policies are not shown to customers.
+          </p>
+        </div>
+
+        {policyKeys.map((polKey) => {
+          const policy: PolicyDocument = draft.policies[polKey];
+          return (
+            <div key={polKey} style={{ ...cardStyle, gap: '0.85rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span style={{ fontWeight: 700, fontSize: '0.95rem', color: G }}>{policy.title}</span>
+                <Toggle
+                  label={policy.isPublished ? '● Published — visible to customers' : '○ Draft — hidden from customers'}
+                  checked={policy.isPublished}
+                  onChange={(v) => upd({ policies: { ...draft.policies, [polKey]: { ...policy, isPublished: v } } })}
+                />
+              </div>
+              <textarea rows={5} value={policy.content}
+                style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.6 }}
+                onChange={(e) => upd({
+                  policies: { ...draft.policies, [polKey]: { ...policy, content: e.target.value, lastUpdated: new Date().toISOString() } },
+                })} />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // ── 10. Media Assets ──
+  if (section === 'media') {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+        <div style={cardStyle}>
+          {sectionHeader('🖼️ Media Assets', 'Upload or update photos used across the storefront')}
+          <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B6358' }}>
+            Changes here update the same images used in Hero, Process and Story sections. Save Draft → Publish to go live.
+          </p>
+        </div>
+
+        <div style={cardStyle}>
+          <ImageUploader label="1. Hero Banner Image"
+            value={draft.hero.imageUrl}
+            onChange={(url) => upd({ hero: { ...draft.hero, imageUrl: url } })}
+            altValue={draft.hero.imageAlt}
+            onAltChange={(alt) => upd({ hero: { ...draft.hero, imageAlt: alt } })}
+          />
+        </div>
+        <div style={cardStyle}>
+          <ImageUploader label="2. Traditional Chekku Press Image"
+            value={draft.process.imageUrl ?? '/hero-oil.jpg'}
+            onChange={(url) => upd({ process: { ...draft.process, imageUrl: url } })}
+          />
+        </div>
+        <div style={cardStyle}>
+          <ImageUploader label="3. Brand Heritage / Story Image"
+            value={draft.story.imageUrl}
+            onChange={(url) => upd({ story: { ...draft.story, imageUrl: url } })}
+          />
+        </div>
+
+        {/* Quick Gallery */}
+        <LivePreview label="Current Media Gallery">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.85rem' }}>
+            {[
+              { title: 'Hero Banner', src: draft.hero.imageUrl },
+              { title: 'Chekku Process', src: draft.process.imageUrl ?? '/hero-oil.jpg' },
+              { title: 'Brand Story', src: draft.story.imageUrl },
+            ].map((m) => (
+              <div key={m.title} style={{ backgroundColor: '#FFF', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, overflow: 'hidden' }}>
+                <div style={{ height: '110px' }}>
+                  <img src={m.src} alt={m.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = '0'; }} />
+                </div>
+                <div style={{ padding: '0.45rem', textAlign: 'center', fontSize: '0.72rem', fontWeight: 700, color: G }}>{m.title}</div>
+              </div>
+            ))}
+          </div>
+        </LivePreview>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+// ─── Live Preview Wrapper ─────────────────────────────────────────────────────
+function LivePreview({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div style={{
+      borderRadius: '0.85rem',
+      border: `1.5px dashed ${BORDER}`,
+      backgroundColor: '#FDFCF9',
+      overflow: 'hidden',
+    }}>
+      <div style={{
+        padding: '0.5rem 1rem',
+        backgroundColor: '#F5EFE6',
+        borderBottom: `1px solid ${BORDER}`,
+        display: 'flex', alignItems: 'center', gap: '0.5rem',
+      }}>
+        <span style={{ fontSize: '0.65rem', fontWeight: 800, color: '#8A7050', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          👁️ Live Preview — {label}
+        </span>
+      </div>
+      <div style={{ padding: '1.25rem' }}>
+        {children}
+      </div>
     </div>
   );
 }

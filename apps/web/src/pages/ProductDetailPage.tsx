@@ -280,9 +280,9 @@ export default function ProductDetailPage(): React.ReactElement {
       <Header />
 
       <main id="main-content" style={{ flex: 1, paddingBottom: '5rem' }}>
-        <div className="container" style={{ paddingTop: '1.5rem' }}>
+        <div className="container pdp-content-container">
           {/* Breadcrumb & Cart Badge Bar */}
-          <div className="breadcrumb-cart-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <div className="breadcrumb-cart-row">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
               <button
                 type="button"
@@ -340,15 +340,7 @@ export default function ProductDetailPage(): React.ReactElement {
           </div>
 
           {/* ── Main Two-Column Product Layout ── */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.05fr 0.95fr',
-              gap: '3rem',
-              alignItems: 'start',
-            }}
-            className="pdp-grid"
-          >
+          <div className="pdp-grid">
             {/* ── Left Column: Multi-Image Gallery ── */}
             <section className="pdp-gallery-section" aria-label="Product Media Gallery" style={{ position: 'sticky', top: '5rem' }}>
               <div
@@ -1009,6 +1001,102 @@ export default function ProductDetailPage(): React.ReactElement {
               </div>
 
               {/* Multi-Carrier Delivery Estimator & Prepaid-Only Routing Widget (Phase 20D.9) */}
+              {/* 1. About this product Section (Top) */}
+              {product.description && (
+                <div
+                  id="pdp-about-product-section"
+                  style={{
+                    marginBottom: '1rem',
+                    padding: '1rem 1.25rem',
+                    backgroundColor: '#FAF8F4',
+                    borderRadius: '14px',
+                    border: '1px solid #E8DFD1',
+                    boxShadow: '0 1px 3px rgba(7, 51, 39, 0.02)',
+                  }}
+                >
+                  <h2
+                    style={{
+                      fontSize: '0.95rem',
+                      fontWeight: 800,
+                      color: '#073327',
+                      margin: '0 0 0.4rem 0',
+                      letterSpacing: '0.01em',
+                    }}
+                  >
+                    About this product
+                  </h2>
+                  <p
+                    style={{
+                      color: '#4A5550',
+                      lineHeight: 1.6,
+                      margin: 0,
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    {product.description}
+                  </p>
+                </div>
+              )}
+
+              {/* 2. Uses & Features Section */}
+              {Array.isArray(product.metadata?.['usesAndFeatures']) &&
+                (product.metadata['usesAndFeatures'] as string[]).length > 0 && (
+                  <div
+                    className="detail-uses-features"
+                    id="pdp-uses-features-section"
+                    style={{
+                      marginBottom: '1rem',
+                      padding: '1rem 1.25rem',
+                      background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%)',
+                      borderRadius: '14px',
+                      border: '1px solid #E8DFD1',
+                      boxShadow: '0 1px 3px rgba(7, 51, 39, 0.02)',
+                    }}
+                  >
+                    <h2
+                      style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 800,
+                        color: '#073327',
+                        margin: '0 0 0.55rem 0',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.45rem',
+                      }}
+                    >
+                      <VishkaraaBrandMark size={18} /> Uses &amp; Features
+                    </h2>
+                    <ul
+                      style={{
+                        margin: 0,
+                        padding: 0,
+                        listStyle: 'none',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.45rem',
+                      }}
+                    >
+                      {(product.metadata['usesAndFeatures'] as string[]).map((point, idx) => (
+                        <li
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.5rem',
+                            color: '#2C3E35',
+                            fontSize: '0.85rem',
+                            lineHeight: '1.45',
+                          }}
+                        >
+                          <span style={{ color: '#C48B28', fontWeight: 'bold' }}>✓</span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              {/* 3. Multi-Carrier Delivery Estimator & Prepaid-Only Routing Widget (Moved Down) */}
               <DeliveryEstimatorWidget
                 weightGrams={
                   ((selectedVariant as { weightGrams?: number })?.weightGrams ?? 1000) * quantity
@@ -1020,78 +1108,8 @@ export default function ProductDetailPage(): React.ReactElement {
                 }
               />
 
-              {/* Ambient Weather & Purity Storage Advisory (Open-Meteo Free Public API) */}
+              {/* 4. Ambient Weather & Purity Storage Advisory (Moved Down) */}
               <ColdPressedAdvisoryWidget productName={product.name} />
-
-              {/* Uses & Features Section */}
-              {Array.isArray(product.metadata?.['usesAndFeatures']) &&
-                (product.metadata['usesAndFeatures'] as string[]).length > 0 && (
-                  <div
-                    className="detail-uses-features"
-                    id="pdp-uses-features-section"
-                    style={{
-                      marginBottom: '2rem',
-                      padding: '1.35rem 1.6rem',
-                      background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-                      borderRadius: '16px',
-                      border: '1.5px solid #E8DFD1',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                    }}
-                  >
-                    <h2
-                      style={{
-                        fontSize: '1.15rem',
-                        fontWeight: 800,
-                        color: '#073327',
-                        margin: '0 0 0.85rem 0',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                      }}
-                    >
-                      <VishkaraaBrandMark size={22} /> Uses &amp; Features
-                    </h2>
-                    <ul
-                      style={{
-                        margin: 0,
-                        padding: 0,
-                        listStyle: 'none',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.65rem',
-                      }}
-                    >
-                      {(product.metadata['usesAndFeatures'] as string[]).map((point, idx) => (
-                        <li
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '0.6rem',
-                            color: '#2C3E35',
-                            fontSize: '0.925rem',
-                            lineHeight: '1.5',
-                          }}
-                        >
-                          <span style={{ color: '#C48B28', fontWeight: 'bold' }}>✓</span>
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-              {/* Description */}
-              {product.description && (
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#073327', marginBottom: '0.5rem' }}>
-                    About this product
-                  </h2>
-                  <p style={{ color: 'var(--color-text-subtle)', lineHeight: 1.7, margin: 0, fontSize: '0.95rem' }}>
-                    {product.description}
-                  </p>
-                </div>
-              )}
             </section>
           </div>
 
@@ -1325,6 +1343,23 @@ export default function ProductDetailPage(): React.ReactElement {
       <Footer />
 
       <style>{`
+        .pdp-content-container {
+          padding-top: 1.25rem;
+        }
+        .breadcrumb-cart-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 1.25rem;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+        }
+        .pdp-grid {
+          display: grid;
+          grid-template-columns: 1.05fr 0.95fr;
+          gap: 3rem;
+          align-items: start;
+        }
         .pdp-actions-row {
           display: flex;
           align-items: center;
@@ -1344,9 +1379,15 @@ export default function ProductDetailPage(): React.ReactElement {
         }
 
         @media (max-width: 840px) {
+          .pdp-content-container {
+            padding-top: 0.75rem !important;
+          }
+          .breadcrumb-cart-row {
+            margin-bottom: 0.75rem !important;
+          }
           .pdp-grid {
             grid-template-columns: 1fr !important;
-            gap: 2rem !important;
+            gap: 1.75rem !important;
           }
           .pdp-gallery-section {
             position: static !important;
@@ -1361,6 +1402,20 @@ export default function ProductDetailPage(): React.ReactElement {
         }
 
         @media (max-width: 640px) {
+          .pdp-content-container {
+            padding-top: 0.5rem !important;
+          }
+          .breadcrumb-cart-row {
+            margin-bottom: 0.55rem !important;
+            gap: 0.5rem !important;
+          }
+          .btn-pdp-back {
+            padding: 0.25rem 0.55rem !important;
+            font-size: 0.75rem !important;
+          }
+          .pdp-grid {
+            gap: 1.25rem !important;
+          }
           .pdp-actions-row {
             flex-direction: column !important;
             align-items: stretch !important;
@@ -1398,6 +1453,12 @@ export default function ProductDetailPage(): React.ReactElement {
         }
 
         @media (max-width: 480px) {
+          .pdp-content-container {
+            padding-top: 0.35rem !important;
+          }
+          .breadcrumb-cart-row {
+            margin-bottom: 0.45rem !important;
+          }
           .pdp-actions-cta-group {
             flex-direction: column !important;
           }
