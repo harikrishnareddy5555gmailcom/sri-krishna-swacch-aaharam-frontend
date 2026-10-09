@@ -561,12 +561,105 @@ function ProductsPanel(): React.ReactElement {
 
 // ─── Categories Panel ──────────────────────────────────────────────────────────
 
+export interface PredefinedCategoryDef {
+  name: string;
+  slug: string;
+  description: string;
+  imageUrl: string;
+  sortOrder: number;
+  subcategories?: Array<{
+    name: string;
+    slug: string;
+    description: string;
+    imageUrl: string;
+    sortOrder: number;
+  }>;
+}
+
+export const PREDEFINED_MARKETPLACE_CATEGORIES: PredefinedCategoryDef[] = [
+  {
+    name: 'Cold-Pressed Oils',
+    slug: 'cold-pressed-oils',
+    description: '100% Traditional wood-pressed oils (Chekku/Ghani), unheated & chemical-free.',
+    imageUrl: '/hero-oil.jpg',
+    sortOrder: 1,
+    subcategories: [
+      { name: 'Groundnut Oil', slug: 'ground-nut-oil', description: 'Pure wood-pressed groundnut oil for healthy daily cooking.', imageUrl: '/category-groundnut.jpg', sortOrder: 1 },
+      { name: 'Sesame Gingelly Oil', slug: 'sesame-oil', description: 'Traditional cold-pressed sesame oil with authentic aroma.', imageUrl: '/category-sesame.jpg', sortOrder: 2 },
+      { name: 'Pure Coconut Oil', slug: 'coconut-oil', description: 'Pure wood-pressed coconut oil extracted from fresh dried copra.', imageUrl: '/hero-oil.jpg', sortOrder: 3 },
+      { name: 'Mustard Oil', slug: 'mustard-oil', description: 'Cold-pressed pungent kachi ghani mustard oil for authentic flavor.', imageUrl: '/hero-oil.jpg', sortOrder: 4 },
+      { name: 'Safflower & Sunflower Oil', slug: 'safflower-oil', description: 'Unrefined natural wood-pressed safflower and sunflower oil.', imageUrl: '/hero-oil.jpg', sortOrder: 5 },
+    ],
+  },
+  {
+    name: 'Natural Foods',
+    slug: 'natural-foods',
+    description: 'Wholesome natural snacks, homemade dry fruit treats, traditional crisps & seeds.',
+    imageUrl: '/category-natural-foods.jpg',
+    sortOrder: 2,
+    subcategories: [
+      { name: 'Healthy Traditional Snacks', slug: 'healthy-snacks', description: 'Wood-pressed oil fried snacks & native crispy treats.', imageUrl: '/category-natural-foods.jpg', sortOrder: 1 },
+      { name: 'Natural Jaggery & Sweeteners', slug: 'natural-jaggery', description: 'Unrefined bellam palm jaggery, liquid jaggery & natural sweeteners.', imageUrl: '/category-natural-foods.jpg', sortOrder: 2 },
+      { name: 'Dry Fruits & Energy Seeds', slug: 'dry-fruits-nuts', description: 'Sun-dried native almonds, cashews, raisins and chia seeds.', imageUrl: '/category-natural-foods.jpg', sortOrder: 3 },
+    ],
+  },
+  {
+    name: 'Raw Honey',
+    slug: 'raw-honey',
+    description: '100% Unpasteurized wild forest honey and raw tribal apiary honey.',
+    imageUrl: '/auth-botanical.jpg',
+    sortOrder: 3,
+    subcategories: [
+      { name: 'Wild Forest Honey', slug: 'wild-forest-honey', description: 'Multi-flora raw forest honey collected by indigenous gatherers.', imageUrl: '/auth-botanical.jpg', sortOrder: 1 },
+      { name: 'Raw Honeycomb & Infusions', slug: 'honeycomb-infusions', description: 'Raw ginger honey, tulsi honey, and unheated honeycomb jars.', imageUrl: '/auth-botanical.jpg', sortOrder: 2 },
+    ],
+  },
+  {
+    name: 'Traditional Rice & Millets',
+    slug: 'traditional-rice-millets',
+    description: 'Heritage unpolished rice, medicinal paddy, and native nutritional millets.',
+    imageUrl: '/hero-natural-foods.jpg',
+    sortOrder: 4,
+    subcategories: [
+      { name: 'Unpolished Sona Masoori', slug: 'sona-masoori-rice', description: 'Aged single-origin hand-pounded Sona Masoori rice.', imageUrl: '/hero-natural-foods.jpg', sortOrder: 1 },
+      { name: 'Brown & Black Heritage Rice', slug: 'black-rice', description: 'Nutrient-dense black kavuni and red matta rice.', imageUrl: '/hero-natural-foods.jpg', sortOrder: 2 },
+      { name: 'Siridhanya Native Millets', slug: 'native-millets', description: 'Foxtail, Barnyard, Little and Kodo millets from rainfed farms.', imageUrl: '/hero-natural-foods.jpg', sortOrder: 3 },
+    ],
+  },
+  {
+    name: 'Organic Pulses & Dals',
+    slug: 'organic-pulses',
+    description: 'Pesticide-free unpolished protein pulses, country dals, and whole grains.',
+    imageUrl: '/category-groundnut.jpg',
+    sortOrder: 5,
+    subcategories: [
+      { name: 'Country Toor Dal', slug: 'toor-dal', description: 'Traditional unpolished split pigeon peas (Kandi Pappu).', imageUrl: '/category-groundnut.jpg', sortOrder: 1 },
+      { name: 'Native Green Moong Dal', slug: 'moong-dal', description: 'Whole and split unpolished green gram (Pesara Pappu).', imageUrl: '/category-groundnut.jpg', sortOrder: 2 },
+      { name: 'Unpolished Urad Dal', slug: 'urad-dal', description: 'Whole black and split white urad for traditional batters (Minapa Pappu).', imageUrl: '/category-groundnut.jpg', sortOrder: 3 },
+    ],
+  },
+  {
+    name: 'Native Spices & Masalas',
+    slug: 'native-spices',
+    description: 'Pure sun-dried whole spices, high-curcumin Lakadong turmeric, and stone-ground masalas.',
+    imageUrl: '/category-sesame.jpg',
+    sortOrder: 6,
+    subcategories: [
+      { name: 'Lakadong High-Curcumin Turmeric', slug: 'turmeric', description: 'Single-origin 7%+ curcumin stone-ground natural turmeric.', imageUrl: '/category-sesame.jpg', sortOrder: 1 },
+      { name: 'Sun-Dried Whole Spices', slug: 'whole-spices', description: 'Guntur red chillies, Malabar black pepper, and green cardamom.', imageUrl: '/category-sesame.jpg', sortOrder: 2 },
+      { name: 'Stone-Ground Masala Blends', slug: 'masala-blends', description: 'Handmade sambar powder, rasam powder & garam masala.', imageUrl: '/category-sesame.jpg', sortOrder: 3 },
+    ],
+  },
+];
+
 function CategoriesPanel(): React.ReactElement {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSeedingCategories, setIsSeedingCategories] = useState(false);
+  const [seedStatus, setSeedStatus] = useState<string | null>(null);
 
   const initialForm = {
     name: '',
@@ -595,6 +688,63 @@ function CategoriesPanel(): React.ReactElement {
   }, []);
 
   useEffect(() => { void loadData(); }, [loadData]);
+
+  const handleSeedPredefinedCategories = async () => {
+    if (!window.confirm('Initialize all predefined Indian marketplace categories & subcategories?\n\nThis will safely create Cold-Pressed Oils, Natural Foods, Raw Honey, Rice, Pulses, and Spices along with their respective subcategories.')) {
+      return;
+    }
+    setIsSeedingCategories(true);
+    setSeedStatus('Seeding categories...');
+    try {
+      const currentCats = (await getAdminCategories({ includeArchived: false })) as Category[];
+      let createdCount = 0;
+
+      for (const mainCat of PREDEFINED_MARKETPLACE_CATEGORIES) {
+        let parentId: string | undefined;
+        const existingMain = currentCats.find((c) => c.slug === mainCat.slug);
+        if (!existingMain) {
+          const res = (await createCategory({
+            name: mainCat.name,
+            slug: mainCat.slug,
+            description: mainCat.description,
+            imageUrl: mainCat.imageUrl,
+            sortOrder: mainCat.sortOrder,
+            status: CategoryStatus.ACTIVE,
+          })) as { id?: string };
+          parentId = res?.id;
+          createdCount++;
+        } else {
+          parentId = existingMain.id;
+        }
+
+        if (mainCat.subcategories && parentId) {
+          for (const sub of mainCat.subcategories) {
+            const existingSub = currentCats.find((c) => c.slug === sub.slug);
+            if (!existingSub) {
+              await createCategory({
+                name: sub.name,
+                slug: sub.slug,
+                description: sub.description,
+                imageUrl: sub.imageUrl,
+                parentId,
+                sortOrder: sub.sortOrder,
+                status: CategoryStatus.ACTIVE,
+              });
+              createdCount++;
+            }
+          }
+        }
+      }
+
+      setSeedStatus(`Successfully initialized ${createdCount} categories & subcategories!`);
+      setTimeout(() => setSeedStatus(null), 4000);
+      await loadData();
+    } catch (err) {
+      alert((err as Error).message || 'Failed to seed categories');
+    } finally {
+      setIsSeedingCategories(false);
+    }
+  };
 
   const handleNameChange = (name: string) => {
     setForm((f) => ({ ...f, name, slug: editingId ? f.slug : nameToSlug(name) }));
@@ -699,14 +849,45 @@ function CategoriesPanel(): React.ReactElement {
           <h2 className="panel-title">Categories</h2>
           <p className="panel-meta">{categories.length} active categories</p>
         </div>
-        <button
-          id="create-category-btn"
-          className="btn-create"
-          onClick={showForm ? handleCancelForm : handleOpenCreate}
-        >
-          {showForm ? '✕ Cancel' : '+ New Category'}
-        </button>
+        <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            id="seed-categories-btn"
+            type="button"
+            onClick={() => void handleSeedPredefinedCategories()}
+            disabled={isSeedingCategories}
+            style={{
+              padding: '0.55rem 1rem',
+              backgroundColor: '#FFFDF9',
+              color: '#073327',
+              border: '1.5px solid #C48B28',
+              borderRadius: '9999px',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              cursor: isSeedingCategories ? 'wait' : 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              boxShadow: '0 2px 6px rgba(196, 139, 40, 0.15)',
+            }}
+          >
+            <span>{isSeedingCategories ? '⏳' : '⚡'}</span>
+            <span>{isSeedingCategories ? 'Seeding Categories...' : 'Seed Indian Marketplace Categories'}</span>
+          </button>
+          <button
+            id="create-category-btn"
+            className="btn-create"
+            onClick={showForm ? handleCancelForm : handleOpenCreate}
+          >
+            {showForm ? '✕ Cancel' : '+ New Category'}
+          </button>
+        </div>
       </div>
+
+      {seedStatus && (
+        <div style={{ padding: '0.75rem 1rem', background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', borderRadius: '8px', marginBottom: '1rem', fontWeight: 600, fontSize: '0.85rem' }}>
+          ✅ {seedStatus}
+        </div>
+      )}
 
       {showForm && (
         <form className="create-form" onSubmit={(e) => void handleSave(e)}>
@@ -714,6 +895,45 @@ function CategoriesPanel(): React.ReactElement {
             {editingId ? 'Edit Category' : 'Create New Category'}
           </h3>
           {saveError && <div className="form-error" role="alert">{saveError}</div>}
+
+          {/* 1-Tap Category Presets */}
+          <div style={{ marginBottom: '1.25rem', padding: '0.85rem', background: '#FAF8F4', borderRadius: '12px', border: '1px solid #E8DFD1' }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#7A5210', display: 'block', marginBottom: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              ⚡ 1-Tap Predefined Category Presets:
+            </span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+              {PREDEFINED_MARKETPLACE_CATEGORIES.map((preset) => (
+                <button
+                  key={preset.slug}
+                  type="button"
+                  onClick={() => {
+                    setForm({
+                      name: preset.name,
+                      slug: preset.slug,
+                      description: preset.description,
+                      imageUrl: preset.imageUrl,
+                      parentId: '',
+                      status: CategoryStatus.ACTIVE,
+                      sortOrder: preset.sortOrder,
+                    });
+                  }}
+                  style={{
+                    padding: '0.35rem 0.75rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    borderRadius: '9999px',
+                    border: '1px solid #D4C8B0',
+                    backgroundColor: '#FFFFFF',
+                    color: '#073327',
+                    cursor: 'pointer',
+                  }}
+                >
+                  📁 {preset.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="cat-name">Category Name *</label>

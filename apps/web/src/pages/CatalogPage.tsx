@@ -80,12 +80,24 @@ export default function CatalogPage(): React.ReactElement {
           (c) => c.slug === legacyCategory || c.name.toLowerCase() === legacyCategory.toLowerCase()
         );
         if (found) {
-          initialCats = [found.id];
+          const childIds = flatCategories
+            .filter((c) => (c as { parentId?: string | null }).parentId === found.id)
+            .map((c) => c.id);
+          initialCats = [found.id, ...childIds];
         } else if (flatCategories.length > 0) {
           const fuzzy = flatCategories.find(
             (c) => c.slug.includes(legacyCategory) || legacyCategory.includes(c.slug)
           );
-          if (fuzzy) initialCats = [fuzzy.id];
+          if (fuzzy) {
+            const childIds = flatCategories
+              .filter((c) => (c as { parentId?: string | null }).parentId === fuzzy.id)
+              .map((c) => c.id);
+            initialCats = [fuzzy.id, ...childIds];
+          } else {
+            initialCats = [legacyCategory];
+          }
+        } else {
+          initialCats = [legacyCategory];
         }
       }
     }
@@ -247,12 +259,14 @@ export default function CatalogPage(): React.ReactElement {
       setTrendingProducts([]);
     }
 
-    // When category filter has 0 products
-    if (!loading && products.length === 0 && selectedCategoryIds.length > 0 && !debouncedSearch.trim()) {
-      getPublicProducts({ page: 1, limit: 6 })
+    // When category filter is active (selectedCategoryIds.length > 0):
+    // Fetch remaining products from other categories to display below the selected category items (Indian marketplace experience)
+    if (!loading && selectedCategoryIds.length > 0 && !debouncedSearch.trim()) {
+      getPublicProducts({ page: 1, limit: 12 })
         .then((res) => {
           if (res?.data) {
-            const others = res.data.filter((p) => !selectedCategoryIds.includes(p.categoryId));
+            const matchedIds = new Set(products.map((p) => p.id));
+            const others = res.data.filter((p) => !matchedIds.has(p.id));
             setOtherProducts(others);
           }
         })
@@ -422,6 +436,22 @@ export default function CatalogPage(): React.ReactElement {
     return map;
   }, [flatCategories]);
 
+  // Active selected category display title
+  const activeCategoryTitle = useMemo(() => {
+    if (selectedCategoryIds.length === 0) return 'All Categories';
+    const names = selectedCategoryIds
+      .map((id) => {
+        const mapped = categoryMap.get(id);
+        if (mapped) return mapped;
+        return id
+          .split('-')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ');
+      })
+      .filter((v, i, a) => a.indexOf(v) === i);
+    return names.join(', ');
+  }, [selectedCategoryIds, categoryMap]);
+
   const hasActiveFilters = selectedCategoryIds.length > 0 || Boolean(debouncedSearch);
 
   // ─── Render Category Hierarchy Node ──────────────────────────────────────────
@@ -523,7 +553,26 @@ export default function CatalogPage(): React.ReactElement {
         id={`product-card-${product.id}`}
       >
         <ArtisanalFoliageCorner size={24} opacity={0.25} />
-        {/* Card Header: Wishlist Button & Discount Tag */}
+        {/* Product Image Link */}
+        <Link
+          to={`/products/${product.slug}`}
+          className="product-card-image-link"
+          id={`product-link-${product.id}`}
+          aria-label={`View details for ${product.name}`}
+        >
+          <div className="card-image-wrapper">
+            <SmartProductImage
+              src={product.primaryImage?.url}
+              alt={product.primaryImage?.altText ?? product.name}
+              category={categoryName || 'Cold-Pressed Oil'}
+              objectFit="contain"
+              className="product-card-img"
+              loading="lazy"
+            />
+          </div>
+        </Link>
+
+        {/* Card Header: Wishlist Button & Discount Tag (Rendered after image for rock-solid z-index layering) */}
         <div className="card-top-overlay">
           <div className="card-badges-stack">
             {hasDiscount && (
@@ -575,25 +624,6 @@ export default function CatalogPage(): React.ReactElement {
             />
           </button>
         </div>
-
-        {/* Product Image Link */}
-        <Link
-          to={`/products/${product.slug}`}
-          className="product-card-image-link"
-          id={`product-link-${product.id}`}
-          aria-label={`View details for ${product.name}`}
-        >
-          <div className="card-image-wrapper">
-            <SmartProductImage
-              src={product.primaryImage?.url}
-              alt={product.primaryImage?.altText ?? product.name}
-              category={categoryName || 'Cold-Pressed Oil'}
-              objectFit="contain"
-              className="product-card-img"
-              loading="lazy"
-            />
-          </div>
-        </Link>
 
         {/* Product Info Body */}
         <div className="product-card-body">
@@ -717,17 +747,6 @@ export default function CatalogPage(): React.ReactElement {
         <div className="catalog-header-section">
           <div className="container catalog-header-container">
             <div className="catalog-nav-row">
-              <button
-                type="button"
-                onClick={() => window.history.length > 1 ? window.history.back() : window.location.assign('/')}
-                className="btn-back-nav"
-                aria-label="Back to home"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M19 12H5M12 19l-7-7 7-7"/>
-                </svg>
-                <span>Back</span>
-              </button>
               <Breadcrumbs
                 items={[
                   { label: 'Home', to: '/' },
@@ -1877,18 +1896,19 @@ export default function CatalogPage(): React.ReactElement {
           left: 0.6rem;
           right: 0.6rem;
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
-          z-index: 2;
+          z-index: 10 !important;
           pointer-events: none;
         }
 
         .card-badges-stack {
           display: flex;
-          align-items: center;
-          gap: 0.3rem;
-          flex-wrap: wrap;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.25rem;
           max-width: calc(100% - 36px);
+          z-index: 10;
         }
 
         .badge-discount-percent {
@@ -1902,6 +1922,7 @@ export default function CatalogPage(): React.ReactElement {
           letter-spacing: 0.02em;
           white-space: nowrap;
           line-height: 1.2;
+          z-index: 10;
         }
 
         .badge-wood-pressed {
@@ -1910,14 +1931,14 @@ export default function CatalogPage(): React.ReactElement {
           font-size: 0.62rem;
           font-weight: 700;
           color: #073327;
-          background: rgba(255, 253, 249, 0.94);
-          border: 1px solid rgba(196, 139, 40, 0.3);
+          background: #FFFDF9;
+          border: 1px solid rgba(196, 139, 40, 0.4);
           padding: 0.14rem 0.45rem;
           border-radius: 9999px;
-          backdrop-filter: blur(4px);
-          box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+          box-shadow: 0 1px 4px rgba(0,0,0,0.08);
           white-space: nowrap;
           line-height: 1.2;
+          z-index: 10;
         }
 
         .btn-wishlist-toggle {
@@ -2652,23 +2673,30 @@ export default function CatalogPage(): React.ReactElement {
             top: 0.4rem !important;
             left: 0.4rem !important;
             right: 0.4rem !important;
+            align-items: flex-start !important;
+            z-index: 10 !important;
           }
 
           .card-badges-stack {
+            flex-direction: column !important;
+            align-items: flex-start !important;
             gap: 0.2rem !important;
             max-width: calc(100% - 30px) !important;
+            z-index: 10 !important;
           }
 
           .badge-discount-percent {
             font-size: 0.58rem !important;
             padding: 0.12rem 0.38rem !important;
             white-space: nowrap !important;
+            z-index: 10 !important;
           }
 
           .badge-wood-pressed {
             font-size: 0.56rem !important;
             padding: 0.1rem 0.35rem !important;
             white-space: nowrap !important;
+            z-index: 10 !important;
           }
 
           .btn-wishlist-toggle {

@@ -60,71 +60,132 @@ function getCategoryIcon(slug: string, name: string): string | null {
   return null;
 }
 
+interface MainMarketplaceCategory {
+  id: string;
+  name: string;
+  teluguName: string;
+  slug: string;
+  badge: string;
+  description: string;
+  imageUrl: string;
+  iconSrc?: string;
+  productCount?: number;
+}
+
+const PRIMARY_MARKETPLACE_CATEGORIES: MainMarketplaceCategory[] = [
+  {
+    id: 'cat-cold-pressed-oils',
+    name: 'Cold-Pressed Oils',
+    teluguName: 'సాంప్రదాయ చెక్క నూనెలు',
+    slug: 'cold-pressed-oils',
+    badge: 'Vaagai Mara Chekku',
+    description: '100% Traditional wood-pressed groundnut, sesame, coconut & mustard cooking oils.',
+    imageUrl: '/hero-oil.jpg',
+    iconSrc: '/icons/icon-all.png',
+  },
+  {
+    id: 'cat-natural-foods',
+    name: 'Natural Foods',
+    teluguName: 'సేంద్రియ ఆహారాలు',
+    slug: 'natural-foods',
+    badge: 'Pure Farm Harvest',
+    description: 'Crispy healthy snacks, chemical-free palm jaggery, homemade crisps and seeds.',
+    imageUrl: '/category-natural-foods.jpg',
+    iconSrc: '/icons/icon-natural-foods.png',
+  },
+  {
+    id: 'cat-native-spices',
+    name: 'Native Spices & Masalas',
+    teluguName: 'దేశవాళీ సుగంధ ద్రవ్యాలు',
+    slug: 'native-spices',
+    badge: 'Sun-Dried & Stone-Ground',
+    description: 'High-curcumin Lakadong turmeric, whole aromatic spices, and traditional spice blends.',
+    imageUrl: '/category-sesame.jpg',
+    iconSrc: '/icons/icon-spices.png',
+  },
+  {
+    id: 'cat-raw-honey',
+    name: 'Raw Wild Honey',
+    teluguName: 'స్వచ్ఛమైన అటవీ తేనె',
+    slug: 'raw-honey',
+    badge: '100% Forest Apiary',
+    description: 'Unheated, unprocessed wild forest multi-flora honey harvested from tribal apiaries.',
+    imageUrl: '/auth-botanical.jpg',
+    iconSrc: '/icons/icon-honey.png',
+  },
+  {
+    id: 'cat-traditional-rice',
+    name: 'Traditional Rice & Millets',
+    teluguName: 'సాంప్రదాయ బియ్యం',
+    slug: 'traditional-rice-millets',
+    badge: 'Unpolished Heritage Paddy',
+    description: 'Hand-pounded Sona Masoori, nutrient-dense Black Rice, and rainfed native Siridhanya millets.',
+    imageUrl: '/hero-natural-foods.jpg',
+    iconSrc: '/icons/icon-millets.png',
+  },
+  {
+    id: 'cat-organic-pulses',
+    name: 'Organic Pulses & Dals',
+    teluguName: 'దేశవాళీ పప్పు దినుసులు',
+    slug: 'organic-pulses',
+    badge: 'Country Protein Dals',
+    description: 'Pesticide-free unpolished Toor Dal, Moong Dal, Chana Dal and Urad Dal from farm lands.',
+    imageUrl: '/category-groundnut.jpg',
+    iconSrc: '/icons/icon-pulses.png',
+  },
+];
+
 export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): React.ReactElement {
   const heading = categoriesConfig?.heading || 'Browse by Category';
   const subheading =
-    categoriesConfig?.subheading || 'Pure cold pressed cooking oils and wholesome natural foods';
+    categoriesConfig?.subheading || 'Pure cold-pressed cooking oils, natural foods, spices and farm staples';
 
-  const [categories, setCategories] = useState<PublicCategoryDto[]>([]);
+  const [categories, setCategories] = useState<MainMarketplaceCategory[]>(PRIMARY_MARKETPLACE_CATEGORIES);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     getPublicCategories(false)
       .then((data) => {
-        if (active) {
-          // Exclude root parent category if it only serves as a container and has subcategories, or show top categories
-          // Show active child or primary categories
-          const displayable = data.filter((c) => c.slug !== 'cold-pressed-oils' || data.length <= 2);
-          setCategories(displayable.length > 0 ? displayable : data);
-          setLoading(false);
-        }
+        if (!active) return;
+        // Merge real database counts and custom images into the curated main categories
+        const merged = PRIMARY_MARKETPLACE_CATEGORIES.map((main) => {
+          // Find matching category in API (by slug or partial match)
+          const matched = data.find(
+            (c) =>
+              c.slug === main.slug ||
+              c.slug.includes(main.slug.replace(/s$/, '')) ||
+              c.name.toLowerCase().includes(main.name.toLowerCase().split(' ')[0]!)
+          );
+          // If this is Cold-Pressed Oils, also sum counts of sub-oils (groundnut, sesame, coconut)
+          let count = matched?.productCount ?? 0;
+          if (main.slug === 'cold-pressed-oils') {
+            const oilCats = data.filter((c) => c.slug.includes('oil') || c.name.toLowerCase().includes('oil'));
+            const subCount = oilCats.reduce((acc, c) => acc + (c.productCount ?? 0), 0);
+            count = Math.max(count, subCount);
+          } else if (main.slug === 'natural-foods') {
+            const foodCats = data.filter((c) => c.slug.includes('food') || c.slug.includes('snack') || c.slug.includes('jaggery'));
+            const subCount = foodCats.reduce((acc, c) => acc + (c.productCount ?? 0), 0);
+            count = Math.max(count, subCount);
+          } else if (main.slug === 'native-spices') {
+            const spiceCats = data.filter((c) => c.slug.includes('spice') || c.slug.includes('masala') || c.slug.includes('turmeric'));
+            const subCount = spiceCats.reduce((acc, c) => acc + (c.productCount ?? 0), 0);
+            count = Math.max(count, subCount);
+          }
+
+          return {
+            ...main,
+            id: matched?.id || main.id,
+            imageUrl: matched?.imageUrl || main.imageUrl,
+            productCount: count,
+          };
+        });
+        setCategories(merged);
+        setLoading(false);
       })
       .catch(() => {
         if (active) {
-          // Graceful fallback to initial active categories
-          setCategories([
-            {
-              id: 'cat-cold-pressed-oils',
-              name: 'Cold-Pressed Oils',
-              slug: 'cold-pressed-oils',
-              description: 'Freshly extracted pure cold-pressed groundnut, sesame and coconut oils.',
-              imageUrl: '/category-groundnut.jpg',
-              sortOrder: 0,
-            },
-            {
-              id: 'cat-raw-honey',
-              name: 'Raw Honey',
-              slug: 'raw-honey',
-              description: 'Pure, unprocessed natural raw honey and healthy sweeteners.',
-              imageUrl: '/category-natural-foods.jpg',
-              sortOrder: 1,
-            },
-            {
-              id: '5202dc40-c1c6-4464-9cb0-4b3e9da86b68',
-              name: 'Groundnut Oil',
-              slug: 'ground-nut-oil',
-              description: 'Freshly extracted pure cold-pressed groundnut oil for healthy daily cooking.',
-              imageUrl: '/category-groundnut.jpg',
-              sortOrder: 2,
-            },
-            {
-              id: '1d8adceb-8d12-4fee-9e77-cb5eb4742250',
-              name: 'Sesame Oil',
-              slug: 'sesame-oil',
-              description: 'Traditional wood-pressed sesame gingelly oil with authentic aroma.',
-              imageUrl: '/category-sesame.jpg',
-              sortOrder: 3,
-            },
-            {
-              id: 'natural-foods-preview',
-              name: 'Natural Foods',
-              slug: 'natural-foods',
-              description: 'Wholesome grains, pulses, and traditional foods from Macherla.',
-              imageUrl: '/category-natural-foods.jpg',
-              sortOrder: 4,
-            },
-          ]);
+          setCategories(PRIMARY_MARKETPLACE_CATEGORIES);
           setLoading(false);
         }
       });
@@ -493,12 +554,31 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
                     }}
                   >
                     <div>
+                      {cat.badge && (
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            color: '#9E6815',
+                            backgroundColor: '#FFF9EE',
+                            border: '1px solid #F6DEB4',
+                            padding: '0.15rem 0.5rem',
+                            borderRadius: '9999px',
+                            display: 'inline-block',
+                            marginBottom: '0.35rem',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.04em',
+                          }}
+                        >
+                          ✦ {cat.badge}
+                        </span>
+                      )}
                       <h3
                         className="category-card-title"
                         style={{
                           fontFamily: 'var(--font-family-display)',
                           fontWeight: 700,
-                          margin: '0 0 0.35rem 0',
+                          margin: '0 0 0.2rem 0',
                         }}
                       >
                         <Link
@@ -508,6 +588,11 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
                           {cat.name}
                         </Link>
                       </h3>
+                      {cat.teluguName && (
+                        <div style={{ fontSize: '0.78rem', color: '#7A6B58', fontWeight: 600, marginBottom: '0.35rem' }}>
+                          {cat.teluguName}
+                        </div>
+                      )}
 
                       <p
                         className="category-card-desc"
