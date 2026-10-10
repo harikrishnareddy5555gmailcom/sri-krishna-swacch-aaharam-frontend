@@ -1025,6 +1025,23 @@ export default function AdminShipmentsPage(): React.ReactElement {
           </div>
         )}
       </div>
+
+      <style>{`
+        @media (max-width: 640px) {
+          #admin-shipments-page, main {
+            padding: 0.75rem 0.5rem !important;
+          }
+          #admin-shipments-table th,
+          #admin-shipments-table td {
+            padding: 0.65rem 0.75rem !important;
+          }
+          #filter-submit-btn,
+          #filter-reset-btn,
+          #create-shipment-open-btn {
+            min-height: 48px !important;
+          }
+        }
+      `}</style>
     </main>
   );
 }

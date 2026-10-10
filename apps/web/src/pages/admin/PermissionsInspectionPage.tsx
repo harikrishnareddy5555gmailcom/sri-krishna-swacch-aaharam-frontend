@@ -405,15 +405,20 @@ export const PermissionsInspectionPage: React.FC = () => {
           updatedAt: new Date().toISOString(),
         });
       }
-      SEED_STAFF_USERS.forEach((su) => mergedMap.set(su.id, su));
-      apiUsers.forEach((u) => mergedMap.set(u.id, u));
+      if (apiUsers.length > 0) {
+        apiUsers.forEach((u) => mergedMap.set(u.id, u));
+      } else {
+        SEED_STAFF_USERS.forEach((su) => mergedMap.set(su.id, su));
+      }
 
       const allList = Array.from(mergedMap.values());
       setStaffUsers(allList);
 
-      // Select first admin or current user by default
+      // Select first real admin or current user by default
       if (!selectedStaffId) {
         const defaultPick =
+          apiUsers.find((u) => u.id !== user?.id && u.role === UserRole.ADMIN)?.id ||
+          apiUsers.find((u) => u.role === UserRole.ADMIN)?.id ||
           allList.find((u) => u.id !== user?.id && u.role === UserRole.ADMIN)?.id ||
           allList[0]?.id ||
           user?.id ||

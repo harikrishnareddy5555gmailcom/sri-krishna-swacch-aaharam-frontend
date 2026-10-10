@@ -43,6 +43,7 @@ const AdminFinanceReportsPage = React.lazy(() => import('../pages/admin/AdminFin
 const AdminUsersPage = React.lazy(() => import('../pages/admin/AdminUsersPage'));
 const AdminContentPage = React.lazy(() => import('../pages/admin/AdminContentPage'));
 const AdminSettingsPage = React.lazy(() => import('../pages/admin/AdminSettingsPage'));
+const AdminNotificationsPage = React.lazy(() => import('../pages/admin/AdminNotificationsPage'));
 
 // Customer Information & Help Center (Phase 20D.3)
 const HelpCenterPage = React.lazy(() => import('../pages/HelpCenterPage'));
@@ -163,6 +164,7 @@ function AppRouter(): React.ReactElement {
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/content" element={<AdminContentPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
+          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
           <Route path="/admin/permissions" element={<PermissionsInspectionPage />} />
         </Route>
 

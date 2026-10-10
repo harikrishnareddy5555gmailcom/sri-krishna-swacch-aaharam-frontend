@@ -192,6 +192,30 @@ export async function getAdminProducts(params?: {
   return res.data;
 }
 
+export interface InventorySummaryDto {
+  count: number;
+  lowStockCount: number;
+  totalOnHand: number;
+  totalAvailable: number;
+  totalCommitted?: number;
+}
+
+/**
+ * GET /api/v1/admin/products/low-stock-count
+ * Returns the number of product variants with stock at or below their low-stock threshold.
+ * Used by the Dashboard Low Stock Alert card.
+ */
+export async function adminGetLowStockCount(): Promise<number> {
+  const res = await apiClient.get<{ count: number }>('/admin/products/low-stock-count');
+  return res.data.count;
+}
+
+export async function adminGetInventorySummary(): Promise<InventorySummaryDto> {
+  const res = await apiClient.get<InventorySummaryDto>('/admin/products/low-stock-count');
+  return res.data;
+}
+
+
 export async function getAdminProductById(id: string): Promise<unknown> {
   const res = await apiClient.get(`/admin/products/${id}`);
   return res.data;
@@ -210,6 +234,28 @@ export async function createProduct(data: {
   metadata?: Record<string, unknown>;
 }): Promise<unknown> {
   const res = await apiClient.post('/admin/products', data);
+  return res.data;
+}
+
+export interface QuickCreateProductInput {
+  name: string;
+  categoryId: string;
+  imageUrl?: string | undefined;
+  variants: Array<{
+    packageSize: string;
+    price: number;
+    compareAtPrice?: number | undefined;
+    stock?: number | undefined;
+  }>;
+}
+
+export async function quickCreateProduct(
+  data: QuickCreateProductInput,
+): Promise<{ id: string; name: string; slug: string }> {
+  const res = await apiClient.post<{ id: string; name: string; slug: string }>(
+    '/admin/products/quick-create',
+    data,
+  );
   return res.data;
 }
 
@@ -256,6 +302,33 @@ export async function adjustVariantStock(
     idempotencyKey: `inv-adj-${variantId}-${Date.now()}`,
   });
   return res.data;
+}
+
+export async function setVariantStock(
+  variantId: string,
+  quantity: number,
+  reason?: string,
+): Promise<{ onHand: number; available: number }> {
+  const res = await apiClient.post<{ onHand: number; available: number }>(
+    `/admin/inventory/${variantId}/set-stock`,
+    {
+      quantity,
+      reason: reason || (quantity === 0 ? 'Marked out of stock' : `Stock updated to ${quantity}`),
+      idempotencyKey: `inv-set-${variantId}-${Date.now()}`,
+    },
+  );
+  broadcastStockUpdate(variantId, quantity);
+  return res.data;
+}
+
+export function broadcastStockUpdate(variantId: string, quantity?: number, price?: number): void {
+  try {
+    const payload = { variantId, quantity, price, timestamp: Date.now() };
+    localStorage.setItem('sksa_stock_last_updated', JSON.stringify(payload));
+    window.dispatchEvent(new CustomEvent('catalog:stock-updated', { detail: payload }));
+  } catch {
+    // silent fallback for isolated environments
+  }
 }
 
 export async function updateProduct(id: string, data: Record<string, unknown>): Promise<unknown> {

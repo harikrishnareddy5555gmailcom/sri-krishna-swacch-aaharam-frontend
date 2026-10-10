@@ -12,6 +12,8 @@ import {
   nameToSlug,
 } from '../../api/catalog.js';
 import { VishkaraaBrandMark } from '../../components/BotanicalIcons.js';
+import { QuickAddProductDrawer } from '../../components/admin/QuickAddProductDrawer.js';
+import { QuickStockManagerModal } from '../../components/admin/QuickStockManagerModal.js';
 import { type Category, CategoryStatus } from '@vishkaraa/types';
 
 type ProductRow = {
@@ -267,9 +269,37 @@ function ProductsPanel(): React.ReactElement {
   const [error, setError] = useState<string | null>(null);
 
   // Filters
+  const [searchParams] = useSearchParams();
+  const [quickAddOpen, setQuickAddOpen] = useState<boolean>(searchParams.get('quickAdd') === 'true');
+  const [stockManagerOpen, setStockManagerOpen] = useState<boolean>(searchParams.get('filter') === 'low_stock' || searchParams.get('manageStock') === 'true');
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterCategoryId, setFilterCategoryId] = useState('');
-  const [filterStockStatus, setFilterStockStatus] = useState<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>('ALL');
+  const initialCategoryFilter = searchParams.get('categoryId') || '';
+  const [filterCategoryId, setFilterCategoryId] = useState(initialCategoryFilter);
+  const initialStockFilter = searchParams.get('filter') === 'low_stock' ? 'LOW_STOCK' : 'ALL';
+  const [filterStockStatus, setFilterStockStatus] = useState<'ALL' | 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK'>(initialStockFilter);
+
+  useEffect(() => {
+    const catFromUrl = searchParams.get('categoryId');
+    if (catFromUrl !== null) {
+      setFilterCategoryId(catFromUrl);
+    }
+    if (searchParams.get('filter') === 'low_stock') {
+      setFilterStockStatus('LOW_STOCK');
+      setStockManagerOpen(true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const handleStockUpdate = () => {
+      void loadData();
+    };
+    window.addEventListener('catalog:stock-updated', handleStockUpdate);
+    window.addEventListener('storage', handleStockUpdate);
+    return () => {
+      window.removeEventListener('catalog:stock-updated', handleStockUpdate);
+      window.removeEventListener('storage', handleStockUpdate);
+    };
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -349,14 +379,72 @@ function ProductsPanel(): React.ReactElement {
             {filteredProducts.length} of {total} products showing
           </p>
         </div>
-        <Link
-          to="/admin/catalog/products/new"
-          id="create-product-btn"
-          className="btn-create"
-          style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
-        >
-          <span>+ Add New Product</span>
-        </Link>
+        <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            id="manage-stock-modal-btn"
+            onClick={() => setStockManagerOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              background: '#FAF7F0',
+              color: '#073327',
+              border: '1.5px solid #E8DFD1',
+              fontWeight: 700,
+              fontSize: '0.875rem',
+              cursor: 'pointer',
+              borderRadius: '9999px',
+              padding: '0.6rem 1.25rem',
+              boxShadow: '0 2px 6px rgba(7, 51, 39, 0.05)',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <span>📊 Manage Stock &amp; Prices</span>
+          </button>
+          <button
+            type="button"
+            id="quick-add-product-btn"
+            onClick={() => setQuickAddOpen(true)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+              background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+              color: '#FFFDF9',
+              fontWeight: 700,
+              fontSize: '0.875rem',
+              cursor: 'pointer',
+              border: 'none',
+              borderRadius: '9999px',
+              padding: '0.6rem 1.25rem',
+              boxShadow: '0 2px 8px rgba(7, 51, 39, 0.15)',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <span>⚡ Quick Add</span>
+          </button>
+          <Link
+            to="/admin/catalog/products/new"
+            id="create-product-btn"
+            className="btn-create"
+            style={{
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              background: '#FFFFFF',
+              color: '#073327',
+              border: '1.5px solid #E8DFD1',
+              padding: '0.55rem 1rem',
+              borderRadius: '9999px',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+            }}
+          >
+            <span>+ Add New Product</span>
+          </Link>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -455,9 +543,12 @@ function ProductsPanel(): React.ReactElement {
                 const discountPct = mrpRupees && mrpRupees > sellingRupees ? Math.round(((mrpRupees - sellingRupees) / mrpRupees) * 100) : 0;
 
                 const totalOnHand = product.variants?.reduce((sum, v) => sum + (v.inventoryItem?.onHand ?? 0), 0) ?? 0;
-                const threshold = (product.metadata?.['lowStockThreshold'] as number) ?? primaryVariant?.inventoryItem?.lowStockThreshold ?? 10;
-                const isOutOfStock = totalOnHand <= 0;
-                const isLowStock = !isOutOfStock && totalOnHand <= threshold;
+                const totalCommitted = product.variants?.reduce((sum, v) => sum + (v.inventoryItem?.committed ?? 0), 0) ?? 0;
+                const totalReserved = product.variants?.reduce((sum, v) => sum + (v.inventoryItem?.reserved ?? 0), 0) ?? 0;
+                const totalAvailable = Math.max(0, totalOnHand - totalCommitted - totalReserved);
+                const threshold = (product.metadata?.['lowStockThreshold'] as number) ?? primaryVariant?.inventoryItem?.lowStockThreshold ?? 5;
+                const isOutOfStock = totalAvailable <= 0;
+                const isLowStock = !isOutOfStock && totalAvailable <= threshold;
 
                 return (
                   <tr key={product.id} id={`product-row-${product.id}`}>
@@ -513,11 +604,13 @@ function ProductsPanel(): React.ReactElement {
                         </span>
                       ) : isLowStock ? (
                         <span style={{ padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600, background: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' }}>
-                          ⚡ Low Stock ({totalOnHand})
+                          ⚡ Low Stock ({totalAvailable})
+                          {totalCommitted > 0 && <small style={{ marginLeft: '4px', opacity: 0.85 }}>({totalCommitted} in orders)</small>}
                         </span>
                       ) : (
                         <span style={{ padding: '0.15rem 0.5rem', borderRadius: 'var(--radius-full)', fontSize: '0.75rem', fontWeight: 600, background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }}>
-                          In Stock ({totalOnHand})
+                          In Stock ({totalAvailable})
+                          {totalCommitted > 0 && <small style={{ marginLeft: '4px', opacity: 0.85 }}>({totalCommitted} in orders)</small>}
                         </span>
                       )}
                     </td>
@@ -535,6 +628,24 @@ function ProductsPanel(): React.ReactElement {
                         >
                           Edit
                         </Link>
+                        <button
+                          type="button"
+                          className="btn-action"
+                          id={`quick-stock-btn-${product.id}`}
+                          onClick={() => setStockManagerOpen(true)}
+                          style={{
+                            background: '#FAF7F0',
+                            border: '1px solid #E8DFD1',
+                            color: '#073327',
+                            fontWeight: 700,
+                            padding: '0.35rem 0.65rem',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            fontSize: '0.75rem',
+                          }}
+                        >
+                          ⚡ Stock
+                        </button>
                         {product.status !== 'ARCHIVED' && (
                           <button
                             className="btn-action btn-action--danger"
@@ -553,6 +664,24 @@ function ProductsPanel(): React.ReactElement {
           </table>
         </div>
       )}
+
+      {/* Quick Add Product Drawer (Phase 5) */}
+      <QuickAddProductDrawer
+        open={quickAddOpen}
+        onClose={() => setQuickAddOpen(false)}
+        onSuccess={async () => {
+          await loadData();
+        }}
+        categories={categories.map((c) => ({ id: c.id, name: c.name }))}
+      />
+
+      {/* Quick Stock & Price Manager Modal */}
+      <QuickStockManagerModal
+        isOpen={stockManagerOpen}
+        onClose={() => setStockManagerOpen(false)}
+        initialFilter={filterStockStatus === 'LOW_STOCK' ? 'LOW_STOCK' : 'ALL'}
+        onStockUpdated={() => void loadData()}
+      />
 
       <style>{panelStyles}</style>
     </div>
@@ -653,6 +782,7 @@ export const PREDEFINED_MARKETPLACE_CATEGORIES: PredefinedCategoryDef[] = [
 ];
 
 function CategoriesPanel(): React.ReactElement {
+  const [, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -826,10 +956,28 @@ function CategoriesPanel(): React.ReactElement {
     }
   };
 
-  const handleDeletePermanent = async (id: string, name: string) => {
+  const handleDeletePermanent = async (id: string, name: string, productCount?: number) => {
+    if (productCount && productCount > 0) {
+      const wantToView = window.confirm(
+        `Cannot delete category "${name}" because it currently has ${productCount} product(s) assigned to it.\n\nEvery product must belong to a category.\n\nWould you like to view and reassign these products now?`
+      );
+      if (wantToView) {
+        setSearchParams({ categoryId: id });
+      }
+      return;
+    }
+
+    const hasChildren = categories.some((c) => (c as { parentId?: string | null }).parentId === id);
+    if (hasChildren) {
+      alert(
+        `Cannot delete category "${name}" because it has sub-categories under it. Please delete or reassign its sub-categories first.`
+      );
+      return;
+    }
+
     if (
       !window.confirm(
-        `Are you sure you want to permanently delete category "${name}"?\n\nThis cannot be undone. Any products assigned to this category must be reassigned or deleted first.`
+        `Are you sure you want to permanently delete category "${name}"?\n\nThis cannot be undone.`
       )
     ) {
       return;
@@ -1176,9 +1324,27 @@ function CategoriesPanel(): React.ReactElement {
                     <td><code className="slug-text">{cat.slug}</code></td>
                     <td>{parent?.name ?? '—'}</td>
                     <td>
-                      <span style={{ fontWeight: 600 }}>
-                        {cat.productCount != null ? cat.productCount : '—'}
-                      </span>
+                      {cat.productCount && cat.productCount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setSearchParams({ categoryId: cat.id })}
+                          title={`Click to view all ${cat.productCount} product(s) in ${cat.name}`}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#073327',
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                            padding: 0,
+                            fontSize: '0.85rem',
+                          }}
+                        >
+                          {cat.productCount} {cat.productCount === 1 ? 'product' : 'products'} →
+                        </button>
+                      ) : (
+                        <span style={{ color: '#9CA3AF', fontSize: '0.85rem' }}>0</span>
+                      )}
                     </td>
                     <td>{cat.sortOrder ?? 0}</td>
                     <td>
@@ -1223,13 +1389,18 @@ function CategoriesPanel(): React.ReactElement {
                         <button
                           className="btn-action btn-action--danger"
                           id={`delete-cat-${cat.id}`}
-                          onClick={() => void handleDeletePermanent(cat.id, cat.name)}
-                          title="Permanently delete category"
+                          onClick={() => void handleDeletePermanent(cat.id, cat.name, cat.productCount)}
+                          title={
+                            cat.productCount && cat.productCount > 0
+                              ? `Cannot delete: ${cat.productCount} product(s) assigned. Click to view products.`
+                              : 'Permanently delete category'
+                          }
                           style={{
                             padding: '0.3rem 0.6rem',
                             fontSize: '0.8rem',
                             borderRadius: '4px',
                             cursor: 'pointer',
+                            opacity: cat.productCount && cat.productCount > 0 ? 0.65 : 1,
                           }}
                         >
                           Delete
@@ -1318,6 +1489,32 @@ const panelStyles = `
   }
 
   @media (max-width: 640px) {
+    .panel { padding: 1rem 0.75rem !important; }
+    .panel-header {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.75rem !important;
+    }
+    .panel-header > div:last-child {
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.5rem !important;
+    }
+    .panel-header button,
+    .panel-header a {
+      width: 100% !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+    }
+    .admin-filters-bar { padding: 0.75rem !important; }
+    .table-wrapper {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
     .form-grid { grid-template-columns: 1fr; }
   }
 

@@ -437,7 +437,7 @@ export function AddressFormModal({
         </div>
 
         {/* City, State & PIN Code */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
+        <div className="address-form-modal-location-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
           <div>
             <label
               htmlFor="address-city"
@@ -636,6 +636,15 @@ export function AddressFormModal({
             {isSubmitting ? 'Saving Address...' : addressToEdit ? 'Update Address' : 'Save Address'}
           </button>
         </div>
+
+        <style>{`
+          @media (max-width: 640px) {
+            .address-form-modal-location-grid {
+              grid-template-columns: 1fr !important;
+              gap: 0.85rem !important;
+            }
+          }
+        `}</style>
       </form>
     </Modal>
   );

@@ -613,13 +613,13 @@ export default function AdminOrderDetailPage(): React.ReactElement {
                 id="admin-order-print-button"
                 onClick={() => window.print()}
                 style={{
-                  padding: '0.45rem 0.95rem',
-                  borderRadius: '0.5rem',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '9999px',
                   fontSize: '0.8125rem',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   backgroundColor: '#FAF7F0',
                   color: '#073327',
-                  border: '1px solid #E8DFD1',
+                  border: '1.5px solid #E8DFD1',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -627,7 +627,7 @@ export default function AdminOrderDetailPage(): React.ReactElement {
                   boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
                 }}
               >
-                🖨️ Print Slip
+                🖨️ Print Invoice
               </button>
               {linkedInvoiceId && (
                 <Link
@@ -2010,6 +2010,63 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           )}
         </div>
       </div>
+
+      <style>{`
+        @media print {
+          body {
+            background: #ffffff !important;
+            color: #000000 !important;
+          }
+          header,
+          aside,
+          nav,
+          footer,
+          .admin-topbar,
+          .admin-sidebar,
+          .admin-mobile-toggle,
+          #order-detail-back-to-orders,
+          #admin-order-back-link,
+          #admin-order-print-button,
+          #admin-order-view-invoice-link,
+          #admin-cancellation-review-card,
+          form,
+          button,
+          input,
+          select,
+          textarea {
+            display: none !important;
+          }
+          .admin-main-wrapper {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+          }
+        }
+
+        /* ── Mobile Polish (Phase 6) ── */
+        @media (max-width: 640px) {
+          #admin-order-detail-page {
+            padding: 0.5rem !important;
+          }
+          #admin-order-print-button,
+          #admin-order-view-invoice-link {
+            min-height: 48px !important;
+            padding: 0.6rem 1rem !important;
+            font-size: 0.875rem !important;
+          }
+          .admin-order-detail-grid {
+            grid-template-columns: 1fr !important;
+          }
+          button[id^="btn-order-advance-"],
+          button[id^="btn-order-ship-"],
+          button[id^="btn-order-deliver-"],
+          button[id^="btn-order-cancel-"] {
+            min-height: 48px !important;
+            width: 100% !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

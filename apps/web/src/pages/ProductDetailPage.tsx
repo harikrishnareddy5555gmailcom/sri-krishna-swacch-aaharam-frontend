@@ -130,6 +130,26 @@ export default function ProductDetailPage(): React.ReactElement {
     });
   };
 
+  // ─── Real-Time Stock & Price Sync ──────────────────────────────────────────
+  const [stockSyncVersion, setStockSyncVersion] = useState(0);
+
+  useEffect(() => {
+    const handleStockUpdate = () => {
+      setStockSyncVersion((v) => v + 1);
+    };
+    window.addEventListener('catalog:stock-updated', handleStockUpdate);
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'sksa_stock_last_updated') {
+        handleStockUpdate();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('catalog:stock-updated', handleStockUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
@@ -137,8 +157,14 @@ export default function ProductDetailPage(): React.ReactElement {
     getPublicProductBySlug(slug)
       .then((p) => {
         setProduct(p);
-        const defaultVar = p.variants.find((v) => v.isDefault) ?? p.variants[0] ?? null;
-        setSelectedVariant(defaultVar);
+        // Preserve currently selected variant id if already picked, otherwise default
+        setSelectedVariant((prev) => {
+          if (prev) {
+            const matched = p.variants.find((v) => v.id === prev.id);
+            if (matched) return matched;
+          }
+          return p.variants.find((v) => v.isDefault) ?? p.variants[0] ?? null;
+        });
         setActiveImageIndex(0);
 
         // Fetch similar / related products in category
@@ -164,7 +190,7 @@ export default function ProductDetailPage(): React.ReactElement {
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, stockSyncVersion]);
 
   // Dynamic multi-size gallery:
   // Slot 0: Selected variant container photo (if provided)
@@ -1262,6 +1288,9 @@ export default function ProductDetailPage(): React.ReactElement {
                             <img
                               src={rel.primaryImage.url}
                               alt={rel.primaryImage.altText || rel.name}
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = 'none';
+                              }}
                               style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '0.5rem' }}
                             />
                           ) : (
@@ -1348,6 +1377,9 @@ export default function ProductDetailPage(): React.ReactElement {
                 <img
                   src={currentImage.url}
                   alt=""
+                  onError={(e) => {
+                    (e.currentTarget as HTMLElement).style.display = 'none';
+                  }}
                   style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', border: '1.5px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FAF7F0' }}
                 />
               )}

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import { usePermissions } from '../permissions/PermissionContext.js';
 import { useTheme } from '../context/ThemeContext.js';
-import { NotificationBell } from '../notifications/NotificationBell.js';
+import { AdminNotificationBell } from './admin/AdminNotificationBell.js';
 import { BrandLogo } from './BrandLogo.js';
 import {
   ArtisanalDashboardIcon,
@@ -542,7 +542,7 @@ export function AdminShell({
             >
               {theme === 'dark' ? '☀️' : '🌙'}
             </button>
-            <NotificationBell />
+            <AdminNotificationBell />
             {user && (
               <span
                 style={{

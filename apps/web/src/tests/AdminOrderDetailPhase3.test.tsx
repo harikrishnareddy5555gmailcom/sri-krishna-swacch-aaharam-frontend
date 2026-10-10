@@ -273,7 +273,7 @@ describe('Phase 3: Order Detail Power Tool', () => {
       expect(screen.getByText(/Payment captured successfully/i)).toBeInTheDocument();
     });
 
-    const printBtn = screen.getByText('🖨️ Print Slip');
+    const printBtn = screen.getByText(/🖨️ Print (Slip|Invoice)/i);
     fireEvent.click(printBtn);
 
     expect(printSpy).toHaveBeenCalled();

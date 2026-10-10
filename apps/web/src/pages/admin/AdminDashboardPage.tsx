@@ -18,7 +18,9 @@ import {
 } from '../../components/ArtisanalIcons.js';
 import { Permissions, FeatureKey } from '@vishkaraa/types';
 import { AdminOrderCountCards } from '../../components/admin/AdminOrderCountCards.js';
+import { AdminLowStockCard } from '../../components/admin/AdminLowStockCard.js';
 import { AdminRecentOrdersFeed } from '../../components/admin/AdminRecentOrdersFeed.js';
+import { AdminNotificationBell } from '../../components/admin/AdminNotificationBell.js';
 
 interface AdminNavCardProps {
   to: string;
@@ -160,56 +162,74 @@ export default function AdminDashboardPage(): React.ReactElement {
         fontFamily: 'var(--font-family-sans)',
       }}
     >
-      {/* ── Page Title ── */}
-      <div style={{ marginBottom: '2rem' }}>
-        <h1
-          id="admin-heading"
-          style={{
-            fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
-            fontWeight: 700,
-            color: '#073327',
-            marginBottom: '0.35rem',
-            fontFamily: 'serif',
-            letterSpacing: '-0.02em',
-          }}
-        >
-          Admin Dashboard
-        </h1>
-        {user && (
-          <p
+      {/* ── Page Title & Controls ── */}
+      <div
+        style={{
+          marginBottom: '2rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          gap: '1rem',
+        }}
+      >
+        <div>
+          <h1
+            id="admin-heading"
             style={{
-              color: '#5C5549',
-              fontSize: '0.875rem',
-              margin: 0,
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
+              fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
+              fontWeight: 700,
+              color: '#073327',
+              marginBottom: '0.35rem',
+              fontFamily: 'serif',
+              letterSpacing: '-0.02em',
             }}
           >
-            <span>Logged in as <strong style={{ color: '#073327' }}>{user.email}</strong></span>
-            <span
+            Admin Dashboard
+          </h1>
+          {user && (
+            <p
               style={{
-                display: 'inline-flex',
+                color: '#5C5549',
+                fontSize: '0.875rem',
+                margin: 0,
+                display: 'flex',
                 alignItems: 'center',
-                padding: '0.15rem 0.65rem',
-                borderRadius: '9999px',
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-                color: '#073327',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                border: '1.5px solid #D1E5DA',
-                boxShadow: '0 2px 4px rgba(7, 51, 39, 0.04)',
+                flexWrap: 'wrap',
+                gap: '0.5rem',
               }}
             >
-              {user.role}
-            </span>
-          </p>
-        )}
+              <span>Logged in as <strong style={{ color: '#073327' }}>{user.email}</strong></span>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  padding: '0.15rem 0.65rem',
+                  borderRadius: '9999px',
+                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                  color: '#073327',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  border: '1.5px solid #D1E5DA',
+                  boxShadow: '0 2px 4px rgba(7, 51, 39, 0.04)',
+                }}
+              >
+                {user.role}
+              </span>
+            </p>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          {canViewOrders && <AdminNotificationBell />}
+        </div>
       </div>
 
       {/* ── Live Order Status Cards (Phase 1 Command Center) ── */}
       {isOrdersEnabled && canViewOrders && <AdminOrderCountCards />}
+
+      {/* ── Low Stock Alert Card (Phase 6) ── */}
+      {isProductsEnabled && canViewProducts && <AdminLowStockCard />}
 
       {/* ── Recent Orders Live Feed ── */}
       {isOrdersEnabled && canViewOrders && <AdminRecentOrdersFeed />}
@@ -253,7 +273,7 @@ export default function AdminDashboardPage(): React.ReactElement {
           <div className="admin-quick-actions-container">
             {isProductsEnabled && canCreateProduct && (
               <Link
-                to="/admin/catalog/products/new"
+                to="/admin/catalog?quickAdd=true"
                 id="shortcut-add-product"
                 className="admin-quick-action-btn admin-quick-action-btn--primary"
                 style={{

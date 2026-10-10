@@ -431,6 +431,9 @@ export default function CartPage(): React.ReactElement {
                             <img
                               src={item.product.primaryImage.url}
                               alt={item.product.primaryImage.altText ?? item.product.name}
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = 'none';
+                              }}
                             />
                           ) : (
                             <div className="item-thumb-placeholder">

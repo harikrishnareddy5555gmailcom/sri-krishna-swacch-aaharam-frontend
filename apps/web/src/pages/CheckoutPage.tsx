@@ -1399,6 +1399,9 @@ export default function CheckoutPage(): React.ReactElement {
                                 src={item.primaryImageUrl}
                                 alt={item.productName}
                                 className="item-thumbnail"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLElement).style.display = 'none';
+                                }}
                               />
                             )}
                             <div className="item-details">
@@ -1760,7 +1763,72 @@ export default function CheckoutPage(): React.ReactElement {
                         />
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+                      {/* Location: PIN Code first for auto-fill, followed by City & State */}
+                      <div className="checkout-pincode-section" style={{ marginBottom: '1rem' }}>
+                        <label htmlFor="address-pincode" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                          PIN Code * (6 digits)
+                        </label>
+                        <input
+                          id="address-pincode"
+                          type="text"
+                          className="text-input"
+                          value={shippingPostalCode}
+                          onChange={(e) => setShippingPostalCode(e.target.value)}
+                          placeholder="560001"
+                          maxLength={6}
+                          aria-invalid={!!addressErrors.postalCode}
+                          aria-describedby={addressErrors.postalCode ? 'address-postal-code-error' : undefined}
+                          style={{
+                            width: '100%',
+                            minHeight: '44px',
+                            padding: '0.65rem',
+                            borderRadius: '8px',
+                            border: addressErrors.postalCode ? '1px solid #dc2626' : '1px solid var(--color-border)',
+                            fontSize: '0.95rem',
+                          }}
+                        />
+                        {addressErrors.postalCode && (
+                          <span id="address-postal-code-error" role="alert" style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.2rem', display: 'block' }}>
+                            {addressErrors.postalCode}
+                          </span>
+                        )}
+                        {isDetectingCheckoutPincode && (
+                          <span style={{ color: '#C48B28', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
+                            Detecting location &amp; areas...
+                          </span>
+                        )}
+                        {detectedCheckoutPincodeInfo && !isDetectingCheckoutPincode && (
+                          <span style={{ color: '#073327', fontSize: '0.75rem', fontWeight: 600, marginTop: '0.25rem', display: 'block' }}>
+                            ✓ Auto-detected: {detectedCheckoutPincodeInfo}
+                          </span>
+                        )}
+                        {detectedCheckoutAreas.length > 1 && (
+                          <div style={{ marginTop: '0.35rem', display: 'flex', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'center' }}>
+                            <span style={{ fontSize: '0.7rem', color: '#6b7280' }}>Localities:</span>
+                            {detectedCheckoutAreas.slice(0, 4).map((area) => (
+                              <button
+                                key={area}
+                                type="button"
+                                onClick={() => setShippingLine2(area)}
+                                title={`Click to set ${area} as Area / Colony`}
+                                style={{
+                                  fontSize: '0.7rem',
+                                  padding: '0.15rem 0.45rem',
+                                  borderRadius: '4px',
+                                  backgroundColor: shippingLine2 === area ? '#d1fae5' : '#f3f4f6',
+                                  color: shippingLine2 === area ? '#065f46' : '#374151',
+                                  border: shippingLine2 === area ? '1px solid #10b981' : '1px solid #d1d5db',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                {area}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="checkout-address-city-state-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
                         <div>
                           <label htmlFor="address-city" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem' }}>
                             City / District *
@@ -1816,70 +1884,6 @@ export default function CheckoutPage(): React.ReactElement {
                             <span id="address-state-error" role="alert" style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.2rem', display: 'block' }}>
                               {addressErrors.state}
                             </span>
-                          )}
-                        </div>
-
-                        <div>
-                          <label htmlFor="address-pincode" style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.35rem' }}>
-                            PIN Code * (6 digits)
-                          </label>
-                          <input
-                            id="address-pincode"
-                            type="text"
-                            className="text-input"
-                            value={shippingPostalCode}
-                            onChange={(e) => setShippingPostalCode(e.target.value)}
-                            placeholder="560001"
-                            maxLength={6}
-                            aria-invalid={!!addressErrors.postalCode}
-                            aria-describedby={addressErrors.postalCode ? 'address-postal-code-error' : undefined}
-                            style={{
-                              width: '100%',
-                              minHeight: '44px',
-                              padding: '0.65rem',
-                              borderRadius: '8px',
-                              border: addressErrors.postalCode ? '1px solid #dc2626' : '1px solid var(--color-border)',
-                              fontSize: '0.95rem',
-                            }}
-                          />
-                          {addressErrors.postalCode && (
-                            <span id="address-postal-code-error" role="alert" style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.2rem', display: 'block' }}>
-                              {addressErrors.postalCode}
-                            </span>
-                          )}
-                          {isDetectingCheckoutPincode && (
-                            <span style={{ color: '#C48B28', fontSize: '0.75rem', marginTop: '0.25rem', display: 'block' }}>
-                              Detecting location &amp; areas...
-                            </span>
-                          )}
-                          {detectedCheckoutPincodeInfo && !isDetectingCheckoutPincode && (
-                            <span style={{ color: '#073327', fontSize: '0.75rem', fontWeight: 600, marginTop: '0.25rem', display: 'block' }}>
-                              ✓ Auto-detected: {detectedCheckoutPincodeInfo}
-                            </span>
-                          )}
-                          {detectedCheckoutAreas.length > 1 && (
-                            <div style={{ marginTop: '0.35rem', display: 'flex', flexWrap: 'wrap', gap: '0.3rem', alignItems: 'center' }}>
-                              <span style={{ fontSize: '0.7rem', color: '#6b7280' }}>Localities:</span>
-                              {detectedCheckoutAreas.slice(0, 4).map((area) => (
-                                <button
-                                  key={area}
-                                  type="button"
-                                  onClick={() => setShippingLine2(area)}
-                                  title={`Click to set ${area} as Area / Colony`}
-                                  style={{
-                                    fontSize: '0.7rem',
-                                    padding: '0.15rem 0.45rem',
-                                    borderRadius: '4px',
-                                    backgroundColor: shippingLine2 === area ? '#d1fae5' : '#f3f4f6',
-                                    color: shippingLine2 === area ? '#065f46' : '#374151',
-                                    border: shippingLine2 === area ? '1px solid #10b981' : '1px solid #d1d5db',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  {area}
-                                </button>
-                              ))}
-                            </div>
                           )}
                         </div>
                       </div>
@@ -2759,6 +2763,15 @@ export default function CheckoutPage(): React.ReactElement {
 
           .confirmed-actions-row {
             flex-direction: column !important;
+            width: 100% !important;
+          }
+
+          .checkout-address-city-state-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0.85rem !important;
+          }
+
+          .checkout-pincode-section {
             width: 100% !important;
           }
 

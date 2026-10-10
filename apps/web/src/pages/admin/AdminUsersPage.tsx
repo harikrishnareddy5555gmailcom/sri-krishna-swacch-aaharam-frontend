@@ -1073,6 +1073,28 @@ export default function AdminUsersPage(): React.ReactElement {
           </div>
         )}
       </div>
+
+      <style>{`
+        @media (max-width: 640px) {
+          #admin-users-page, main {
+            padding: 0.75rem 0.5rem !important;
+          }
+          [data-testid="users-table"] th,
+          [data-testid="users-table"] td {
+            padding: 0.65rem 0.75rem !important;
+          }
+          button[data-testid^="btn-view-user-"],
+          button[data-testid^="btn-deactivate-user-"] {
+            min-height: 40px !important;
+            padding: 0.45rem 0.85rem !important;
+          }
+          #search-users-input,
+          #role-filter-select,
+          #status-filter-select {
+            min-height: 48px !important;
+          }
+        }
+      `}</style>
     </main>
   );
 }

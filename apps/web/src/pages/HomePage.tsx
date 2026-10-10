@@ -122,6 +122,57 @@ export default function HomePage(): React.ReactElement {
     };
   }, []);
 
+  // ─── Real-Time Stock & Price Sync ──────────────────────────────────────────
+  useEffect(() => {
+    const handleStockUpdate = () => {
+      getPublicProducts({ limit: 8 })
+        .then((res) => {
+          if (res?.data && res.data.length > 0) {
+            const mapped: CarouselProduct[] = res.data.map((item) => {
+              const productObj: CarouselProduct = {
+                id: item.id,
+                name: item.name,
+                slug: item.slug,
+                tagline: item.shortDescription ?? '',
+                price: item.fromPrice != null ? Math.round(item.fromPrice / 100) : 0,
+                unit: '500ml',
+                variantId: item.id,
+              };
+              if (item.fromCompareAtPrice != null) {
+                productObj.compareAtPrice = Math.round(item.fromCompareAtPrice / 100);
+              }
+              const sLower = item.slug.toLowerCase();
+              if (sLower.includes('ground') || sLower.includes('peanut')) {
+                productObj.imageUrl = '/category-groundnut.jpg';
+              } else if (sLower.includes('sesame') || sLower.includes('gingelly')) {
+                productObj.imageUrl = '/category-sesame.jpg';
+              } else if (sLower.includes('coconut')) {
+                productObj.imageUrl = '/hero-natural-foods.jpg';
+              } else if (item.primaryImage?.url) {
+                productObj.imageUrl = item.primaryImage.url;
+              } else {
+                productObj.imageUrl = '/hero-oil.jpg';
+              }
+              return productObj;
+            });
+            setFeaturedProducts(mapped);
+          }
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('catalog:stock-updated', handleStockUpdate);
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'sksa_stock_last_updated') {
+        handleStockUpdate();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('catalog:stock-updated', handleStockUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   return (
     <div className="page-root">
       {/* 1. Announcement Bar & 2. Premium Responsive Header */}

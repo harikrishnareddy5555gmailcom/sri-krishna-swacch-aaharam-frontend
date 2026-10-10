@@ -186,6 +186,26 @@ export default function CatalogPage(): React.ReactElement {
     return () => clearTimeout(timer);
   }, [searchQuery, debouncedSearch, selectedCategoryIds, sortBy, updateUrlParams]);
 
+  // ─── Real-Time Stock & Price Sync ──────────────────────────────────────────
+  const [stockSyncVersion, setStockSyncVersion] = useState(0);
+
+  useEffect(() => {
+    const handleStockUpdate = () => {
+      setStockSyncVersion((v) => v + 1);
+    };
+    window.addEventListener('catalog:stock-updated', handleStockUpdate);
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'sksa_stock_last_updated') {
+        handleStockUpdate();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('catalog:stock-updated', handleStockUpdate);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   // ─── 5. Fetch Products (Server-Side Filter, Search & Sort) ───────────────────
   useEffect(() => {
     setLoading(true);
@@ -220,7 +240,7 @@ export default function CatalogPage(): React.ReactElement {
           setLoading(false);
         }
       });
-  }, [selectedCategoryIds, debouncedSearch, sortBy, page]);
+  }, [selectedCategoryIds, debouncedSearch, sortBy, page, stockSyncVersion]);
 
   // ─── 5b. Fetch Related & Trending Products (Flipkart / Amazon Discovery) ───
   useEffect(() => {
@@ -1911,6 +1931,8 @@ export default function CatalogPage(): React.ReactElement {
           flex-direction: column;
           position: relative;
           overflow: hidden;
+          min-width: 0;
+          box-sizing: border-box;
           box-shadow: 0 4px 18px rgba(7, 51, 39, 0.05);
           transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
@@ -2114,6 +2136,7 @@ export default function CatalogPage(): React.ReactElement {
           display: flex;
           align-items: baseline;
           gap: 0.5rem;
+          flex-wrap: wrap;
         }
 
         .current-price {
@@ -2796,16 +2819,35 @@ export default function CatalogPage(): React.ReactElement {
             font-size: 0.92rem !important;
           }
 
+          .product-card-actions {
+            flex-direction: column !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+            margin-top: 0.35rem !important;
+            padding-top: 0.5rem !important;
+          }
+
           .btn-card-add-cart {
-            font-size: 0.7rem !important;
-            padding: 0.38rem 0.2rem !important;
-            min-height: 32px !important;
+            width: 100% !important;
+            font-size: 0.72rem !important;
+            padding: 0.42rem 0.25rem !important;
+            min-height: 34px !important;
+            box-sizing: border-box !important;
+            white-space: normal !important;
+            word-break: keep-all !important;
+            text-align: center !important;
+            justify-content: center !important;
           }
 
           .btn-card-view-details {
-            font-size: 0.7rem !important;
-            padding: 0.38rem 0.25rem !important;
+            width: 100% !important;
+            font-size: 0.72rem !important;
+            padding: 0.4rem 0.25rem !important;
             min-height: 32px !important;
+            box-sizing: border-box !important;
+            white-space: normal !important;
+            text-align: center !important;
+            justify-content: center !important;
           }
 
           .catalog-title {

@@ -793,6 +793,9 @@ export default function OrderDetailPage(): React.ReactElement {
                       <img
                         src={item.primaryImageUrl}
                         alt={item.productName}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLElement).style.display = 'none';
+                        }}
                         style={{
                           width: '56px',
                           height: '56px',

@@ -708,6 +708,51 @@ export default function AdminOrdersPage(): React.ReactElement {
           background: linear-gradient(180deg, #0D2218 0%, #091A10 100%) !important;
           border-color: #1B3C2D !important;
         }
+
+        /* ── Mobile Polish (Phase 6) ── */
+        @media (max-width: 640px) {
+          #admin-orders-page {
+            padding: 0.5rem 0 !important;
+          }
+          #admin-orders-page .order-card {
+            padding: 1rem 0.85rem !important;
+            border-radius: 16px !important;
+          }
+          #admin-orders-page .order-card-header {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.5rem !important;
+          }
+          #admin-orders-page .order-card-actions {
+            flex-direction: column !important;
+            width: 100% !important;
+            gap: 0.5rem !important;
+          }
+          #admin-orders-page .order-card-actions a,
+          #admin-orders-page .order-card-actions button {
+            width: 100% !important;
+            min-height: 48px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-sizing: border-box !important;
+          }
+          #admin-orders-page button[id^="quick-advance-"] {
+            width: 100% !important;
+            min-height: 48px !important;
+          }
+          #admin-orders-page button[id^="status-tab-"] {
+            min-height: 44px !important;
+            padding: 0.5rem 0.85rem !important;
+          }
+          #orders-search-input {
+            min-height: 48px !important;
+            font-size: 0.85rem !important;
+          }
+          #orders-back-to-dashboard {
+            min-height: 44px !important;
+          }
+        }
       `}</style>
     </div>
   );
