@@ -22,8 +22,15 @@ const API_BASE: string =
 // ─── Public Helpers ────────────────────────────────────────────────────────────
 
 async function publicGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+  const separator = path.includes('?') ? '&' : '?';
+  const noCachePath = `${path}${separator}_t=${Date.now()}`;
+  const res = await fetch(`${API_BASE}${noCachePath}`, {
+    cache: 'no-store',
+    headers: {
+      'Content-Type': 'application/json',
+      'Pragma': 'no-cache',
+      'Cache-Control': 'no-cache',
+    },
   });
   if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
@@ -321,14 +328,66 @@ export async function setVariantStock(
   return res.data;
 }
 
+let catalogChannel: BroadcastChannel | null = null;
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    catalogChannel = new BroadcastChannel('sksa_catalog_channel');
+  }
+} catch {
+  // BroadcastChannel not available in isolated test environments
+}
+
 export function broadcastStockUpdate(variantId: string, quantity?: number, price?: number): void {
   try {
     const payload = { variantId, quantity, price, timestamp: Date.now() };
     localStorage.setItem('sksa_stock_last_updated', JSON.stringify(payload));
     window.dispatchEvent(new CustomEvent('catalog:stock-updated', { detail: payload }));
+    if (catalogChannel) {
+      catalogChannel.postMessage(payload);
+    }
   } catch {
     // silent fallback for isolated environments
   }
+}
+
+export function subscribeToStockUpdates(
+  callback: (payload: { variantId: string; quantity?: number; price?: number; timestamp: number }) => void,
+): () => void {
+  const handler = (e: Event) => {
+    const customEvent = e as CustomEvent<{ variantId: string; quantity?: number; price?: number; timestamp: number }>;
+    if (customEvent.detail) {
+      callback(customEvent.detail);
+    }
+  };
+
+  const storageHandler = (e: StorageEvent) => {
+    if (e.key === 'sksa_stock_last_updated' && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        callback(parsed);
+      } catch {}
+    }
+  };
+
+  const bcHandler = (e: MessageEvent) => {
+    if (e.data) {
+      callback(e.data);
+    }
+  };
+
+  window.addEventListener('catalog:stock-updated', handler);
+  window.addEventListener('storage', storageHandler);
+  if (catalogChannel) {
+    catalogChannel.addEventListener('message', bcHandler);
+  }
+
+  return () => {
+    window.removeEventListener('catalog:stock-updated', handler);
+    window.removeEventListener('storage', storageHandler);
+    if (catalogChannel) {
+      catalogChannel.removeEventListener('message', bcHandler);
+    }
+  };
 }
 
 export async function updateProduct(id: string, data: Record<string, unknown>): Promise<unknown> {

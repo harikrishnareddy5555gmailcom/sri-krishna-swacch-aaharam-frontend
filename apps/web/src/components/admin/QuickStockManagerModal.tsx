@@ -328,7 +328,22 @@ export function QuickStockManagerModal({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-            <span style={{ fontSize: '1.35rem', lineHeight: 1, flexShrink: 0 }}>⚡</span>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.16)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FDE68A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+            </div>
             <div style={{ minWidth: 0 }}>
               <h2
                 style={{
@@ -343,7 +358,7 @@ export function QuickStockManagerModal({
                   color: '#FFFDF9',
                 }}
               >
-                Quick Stock & Price Manager
+                Quick Stock &amp; Price Manager
               </h2>
               <p
                 style={{
@@ -355,7 +370,7 @@ export function QuickStockManagerModal({
                   textOverflow: 'ellipsis',
                 }}
               >
-                Adjust inventory & prices live across storefront
+                Adjust inventory &amp; prices live across storefront
               </p>
             </div>
           </div>
@@ -384,9 +399,58 @@ export function QuickStockManagerModal({
               lineHeight: 1,
             }}
           >
-            ✕
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
+
+        {/* Attention Drawer Banner for Stock Managers */}
+        {(tabCounts.lowStock > 0 || tabCounts.outOfStock > 0) && (
+          <div
+            id="stock-manager-attention-banner"
+            style={{
+              padding: '0.55rem clamp(0.85rem, 2vw, 1.4rem)',
+              background: 'linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%)',
+              borderBottom: '1.5px solid #FDE68A',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.65rem',
+              flexShrink: 0,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#92400E' }}>
+                Stock Attention: <strong>{tabCounts.lowStock + tabCounts.outOfStock}</strong> item(s) need restocking ({tabCounts.outOfStock} out of stock, {tabCounts.lowStock} low).
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFilterTab(tabCounts.outOfStock > 0 ? 'OUT_OF_STOCK' : 'LOW_STOCK')}
+              style={{
+                padding: '0.2rem 0.6rem',
+                borderRadius: '9999px',
+                border: '1px solid #F59E0B',
+                background: '#FFFFFF',
+                color: '#B45309',
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              Filter Needs Restock →
+            </button>
+          </div>
+        )}
 
         {/* Space-Saving Filter Bar & Search Toolbar */}
         <div
@@ -428,10 +492,18 @@ export function QuickStockManagerModal({
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
                 transition: 'all 0.15s ease',
               }}
             >
-              📦 All Products ({tabCounts.total})
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+              <span>All Products ({tabCounts.total})</span>
             </button>
             <button
               id="filter-low-stock"
@@ -448,10 +520,18 @@ export function QuickStockManagerModal({
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
                 transition: 'all 0.15s ease',
               }}
             >
-              ⚠️ Low Stock ({tabCounts.lowStock})
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span>Low Stock ({tabCounts.lowStock})</span>
             </button>
             <button
               id="filter-out-of-stock"
@@ -468,10 +548,17 @@ export function QuickStockManagerModal({
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
                 transition: 'all 0.15s ease',
               }}
             >
-              🛑 Out of Stock ({tabCounts.outOfStock})
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+              </svg>
+              <span>Out of Stock ({tabCounts.outOfStock})</span>
             </button>
             <button
               id="filter-in-stock"
@@ -488,10 +575,16 @@ export function QuickStockManagerModal({
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
                 transition: 'all 0.15s ease',
               }}
             >
-              ✓ In Stock ({tabCounts.inStock})
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>In Stock ({tabCounts.inStock})</span>
             </button>
           </div>
 
@@ -503,12 +596,16 @@ export function QuickStockManagerModal({
                 left: '0.75rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                fontSize: '0.82rem',
                 color: '#8A8275',
                 pointerEvents: 'none',
+                display: 'flex',
+                alignItems: 'center',
               }}
             >
-              🔍
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </span>
             <input
               id="stock-manager-search"
@@ -757,10 +854,14 @@ export function QuickStockManagerModal({
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '0.2rem',
+                                    gap: '0.25rem',
                                   }}
                                 >
-                                  🛑 Out of Stock (0)
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                  </svg>
+                                  <span>Out of Stock (0)</span>
                                 </span>
                               ) : isLow ? (
                                 <span
@@ -773,10 +874,15 @@ export function QuickStockManagerModal({
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '0.2rem',
+                                    gap: '0.25rem',
                                   }}
                                 >
-                                  ⚠️ Low Stock ({currentAvailable})
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                                    <line x1="12" y1="9" x2="12" y2="13" />
+                                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                                  </svg>
+                                  <span>Low Stock ({currentAvailable})</span>
                                 </span>
                               ) : (
                                 <span
@@ -789,10 +895,13 @@ export function QuickStockManagerModal({
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '0.2rem',
+                                    gap: '0.25rem',
                                   }}
                                 >
-                                  ✓ In Stock ({currentAvailable})
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                  <span>In Stock ({currentAvailable})</span>
                                 </span>
                               )}
                               {currentCommitted > 0 && (
@@ -803,9 +912,15 @@ export function QuickStockManagerModal({
                                     background: '#FEF3C7',
                                     padding: '0.08rem 0.35rem',
                                     borderRadius: '5px',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.2rem',
                                   }}
                                 >
-                                  📦 {currentCommitted} packing
+                                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                  </svg>
+                                  <span>{currentCommitted} packing</span>
                                 </span>
                               )}
                             </div>
@@ -961,7 +1076,7 @@ export function QuickStockManagerModal({
                                 title="Set stock immediately to 0"
                                 style={{
                                   height: '30px',
-                                  padding: '0.2rem 0.5rem',
+                                  padding: '0.2rem 0.55rem',
                                   borderRadius: '6px',
                                   border: '1px solid #FECACA',
                                   background: '#FEF2F2',
@@ -971,9 +1086,16 @@ export function QuickStockManagerModal({
                                   cursor: 'pointer',
                                   transition: 'all 0.15s ease',
                                   whiteSpace: 'nowrap',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '0.2rem',
                                 }}
                               >
-                                🛑 Out
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                                </svg>
+                                <span>Out</span>
                               </button>
 
                               {/* +10 Restock preset */}
@@ -1026,7 +1148,21 @@ export function QuickStockManagerModal({
                                   whiteSpace: 'nowrap',
                                 }}
                               >
-                                {draft.isSaving ? 'Saving...' : '✓ Save'}
+                                {draft.isSaving ? (
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'spin 1s infinite linear' }}>
+                                    <line x1="12" y1="2" x2="12" y2="6" />
+                                    <line x1="12" y1="18" x2="12" y2="22" />
+                                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76" />
+                                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07" />
+                                    <line x1="2" y1="12" x2="6" y2="12" />
+                                    <line x1="18" y1="12" x2="22" y2="12" />
+                                  </svg>
+                                ) : (
+                                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="20 6 9 17 4 12" />
+                                  </svg>
+                                )}
+                                <span>{draft.isSaving ? 'Saving...' : 'Save'}</span>
                               </button>
                             </div>
                           </div>

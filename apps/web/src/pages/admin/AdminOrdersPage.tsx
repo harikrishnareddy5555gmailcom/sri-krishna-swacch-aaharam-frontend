@@ -1,8 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { orderApi } from '../../api/orders.js';
 import { usePermissions } from '../../permissions/PermissionContext.js';
 import { Permissions, type OrderStatus, type AdminOrderListItemDto } from '@vishkaraa/types';
+import {
+  triggerNewOrderAlert,
+  playTwoSecondChime,
+  speakOrderAnnouncement,
+  getAudioNotifierSettings,
+  saveAudioNotifierSettings,
+  unlockAudioContext,
+} from '../../utils/orderAudioNotifier.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -37,7 +45,7 @@ function StatusBadge({ status }: { status: string }) {
     <span style={{
       background: s.bg,
       color: s.color,
-      padding: '0.2rem 0.65rem',
+      padding: '0.18rem 0.55rem',
       borderRadius: '9999px',
       fontSize: '0.72rem',
       fontWeight: 700,
@@ -88,7 +96,7 @@ function QuickStatusButton({ orderId, nextStatus, label, color, bg, onDone }: Qu
 
   if (err) {
     return (
-      <span style={{ fontSize: '0.75rem', color: '#DC2626', fontWeight: 600 }} title={err}>
+      <span style={{ fontSize: '0.72rem', color: '#DC2626', fontWeight: 600 }} title={err}>
         ⚠ Error
       </span>
     );
@@ -100,14 +108,14 @@ function QuickStatusButton({ orderId, nextStatus, label, color, bg, onDone }: Qu
       onClick={() => { void handleClick(); }}
       disabled={loading || done}
       style={{
-        padding: '0.5rem 1.05rem',
-        minHeight: '40px',
+        padding: '0.38rem 0.85rem',
+        minHeight: '34px',
         borderRadius: '9999px',
         border: `1.5px solid ${color}`,
         background: done ? '#D1FAE5' : bg,
         color: done ? '#065F46' : color,
         fontWeight: 700,
-        fontSize: '0.82rem',
+        fontSize: '0.78rem',
         cursor: loading ? 'wait' : done ? 'default' : 'pointer',
         transition: 'all 0.2s ease',
         whiteSpace: 'nowrap',
@@ -145,107 +153,167 @@ function OrderCard({ order, onStatusChanged }: OrderCardProps) {
       className="order-card"
       style={{
         background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-        border: isNew ? '2px solid #FECACA' : '1.5px solid #E8DFD1',
-        borderRadius: '16px',
-        padding: '1rem 1.15rem',
-        marginBottom: '0.75rem',
+        border: isNew ? '1.5px solid #FCA5A5' : '1.5px solid #E8DFD1',
+        borderRadius: '14px',
+        padding: '0.75rem 0.95rem',
+        marginBottom: '0.65rem',
         boxShadow: isNew
-          ? '0 4px 16px rgba(220, 38, 38, 0.08)'
-          : '0 2px 8px rgba(7, 51, 39, 0.04)',
+          ? '0 3px 12px rgba(220, 38, 38, 0.07)'
+          : '0 2px 6px rgba(7, 51, 39, 0.03)',
         transition: 'box-shadow 0.2s ease',
       }}
     >
-      {/* TOP ROW */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#073327', fontSize: '0.95rem' }}>
-            <span aria-hidden="true">#</span><span>{order.orderNumber}</span>
+      {/* TOP ROW: Order #, Status & Time */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem', flexWrap: 'wrap', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <span style={{
+            fontFamily: 'monospace',
+            fontWeight: 800,
+            color: '#073327',
+            fontSize: '0.85rem',
+            background: '#FAF7F0',
+            border: '1px solid #E8DFD1',
+            padding: '0.1rem 0.45rem',
+            borderRadius: '6px',
+          }}>
+            #{order.orderNumber}
           </span>
           <StatusBadge status={order.status} />
         </div>
-        <span style={{ fontSize: '0.75rem', color: '#8A8275' }}>{timeAgo(order.createdAt)}</span>
+        <span style={{ fontSize: '0.72rem', color: '#8A8275', fontWeight: 500 }}>{timeAgo(order.createdAt)}</span>
       </div>
 
       {/* CUSTOMER INFO ROW */}
-      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, color: '#1C1917', fontSize: '0.9rem' }}>
-          <span aria-hidden="true">👤 </span><span>{customerName}</span>
+      <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', marginBottom: '0.45rem', flexWrap: 'wrap', fontSize: '0.82rem' }}>
+        <span style={{ fontWeight: 700, color: '#1C1917' }}>
+          👤 {customerName}
         </span>
         {order.customer?.email && (
-          <span style={{ color: '#5C5549', fontSize: '0.8rem' }}>
-            {order.customer.email}
+          <span style={{ color: '#6A665E', fontSize: '0.76rem' }}>
+            ({order.customer.email})
           </span>
         )}
-        <span style={{ color: '#8A8275', fontSize: '0.8rem' }}>
+        <span style={{ color: '#8A8275', fontSize: '0.76rem' }}>
           📍 {[order.shippingCity, order.shippingState].filter(Boolean).join(', ') || '—'}
         </span>
       </div>
 
-      {/* ITEMS + AMOUNT ROW */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-        <span style={{ fontSize: '0.82rem', color: '#5C5549' }}>
-          🛒 {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
-        </span>
-        <span style={{ fontWeight: 800, color: '#073327', fontSize: '1.05rem' }}>
-          {formatCurrency(order.totalAmount)}
-        </span>
-      </div>
-
-      {/* ACTION ROW */}
-      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        {nextAction && (
-          <QuickStatusButton
-            orderId={order.id}
-            nextStatus={nextAction.nextStatus}
-            label={nextAction.label}
-            color={nextAction.color}
-            bg={nextAction.bg}
-            onDone={onStatusChanged}
-          />
-        )}
-        <Link
-          to={`/admin/orders/${order.id}`}
-          className="btn-order-manage"
+      {/* DETAILED ITEMS ORDERED LIST */}
+      {order.items && order.items.length > 0 ? (
+        <div
           style={{
-            padding: '0.45rem 0.9rem',
-            minHeight: '38px',
-            borderRadius: '9999px',
-            border: '1.5px solid #E8DFD1',
             background: '#FAF7F0',
-            color: '#073327',
-            fontSize: '0.8rem',
-            fontWeight: 600,
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.3rem',
-            whiteSpace: 'nowrap',
+            border: '1px solid #EFE8DA',
+            borderRadius: '10px',
+            padding: '0.4rem 0.65rem',
+            marginBottom: '0.55rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.25rem',
           }}
         >
-          Full Details →
-        </Link>
-        {order.status === 'CANCELLED' && (
+          {order.items.map((it, idx) => (
+            <div
+              key={it.id || idx}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '0.8rem',
+                lineHeight: 1.25,
+              }}
+            >
+              <span style={{ color: '#073327', fontWeight: 600 }}>
+                🌿 {it.productName}{it.variantName ? <span style={{ color: '#6A665E', fontWeight: 400 }}> ({it.variantName})</span> : null}
+              </span>
+              <span
+                style={{
+                  fontWeight: 700,
+                  color: '#073327',
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E8DFD1',
+                  padding: '0.05rem 0.4rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.72rem',
+                  whiteSpace: 'nowrap',
+                  marginLeft: '0.5rem',
+                }}
+              >
+                Qty: {it.quantity}
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ fontSize: '0.78rem', color: '#6A665E', marginBottom: '0.45rem' }}>
+          🛒 {order.itemCount} {order.itemCount === 1 ? 'item' : 'items'}
+        </div>
+      )}
+
+      {/* FOOTER ROW: Total Amount + Action Buttons */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.45rem', paddingTop: '0.2rem' }}>
+        <div>
+          <span style={{ fontSize: '0.7rem', color: '#8A8275', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', lineHeight: 1 }}>Total</span>
+          <span style={{ fontWeight: 800, color: '#073327', fontSize: '1rem' }}>
+            {formatCurrency(order.totalAmount)}
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          {nextAction && (
+            <QuickStatusButton
+              orderId={order.id}
+              nextStatus={nextAction.nextStatus}
+              label={nextAction.label}
+              color={nextAction.color}
+              bg={nextAction.bg}
+              onDone={onStatusChanged}
+            />
+          )}
           <Link
-            to={`/admin/orders/${order.id}#admin-refund-section`}
-            className="btn-order-refund"
+            to={`/admin/orders/${order.id}`}
+            className="btn-order-manage"
             style={{
-              padding: '0.45rem 0.9rem',
-              minHeight: '38px',
+              padding: '0.38rem 0.85rem',
+              minHeight: '34px',
               borderRadius: '9999px',
-              border: '1px solid #FCA5A5',
-              background: '#FEE2E2',
-              color: '#991B1B',
-              fontSize: '0.8rem',
-              fontWeight: 700,
+              border: '1.5px solid #E8DFD1',
+              background: '#FAF7F0',
+              color: '#073327',
+              fontSize: '0.78rem',
+              fontWeight: 600,
               textDecoration: 'none',
               display: 'inline-flex',
               alignItems: 'center',
+              gap: '0.25rem',
               whiteSpace: 'nowrap',
             }}
           >
-            💸 Refund
+            Full Details →
           </Link>
-        )}
+          {order.status === 'CANCELLED' && (
+            <Link
+              to={`/admin/orders/${order.id}#admin-refund-section`}
+              className="btn-order-refund"
+              style={{
+                padding: '0.38rem 0.8rem',
+                minHeight: '34px',
+                borderRadius: '9999px',
+                border: '1px solid #FCA5A5',
+                background: '#FEE2E2',
+                color: '#991B1B',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              💸 Refund
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -323,6 +391,11 @@ export default function AdminOrdersPage(): React.ReactElement {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SummaryData | null>(null);
+  const [audioSettings, setAudioSettings] = useState(() => getAudioNotifierSettings());
+  const [newOrderBanner, setNewOrderBanner] = useState<string | null>(null);
+
+  const knownOrderIdsRef = useRef<Set<string>>(new Set());
+  const isInitialLoadRef = useRef(true);
 
   const limit = 20;
 
@@ -380,6 +453,12 @@ export default function AdminOrdersPage(): React.ReactElement {
         if (Array.isArray(res.orders)) {
           setOrders(res.orders);
           setTotal(res.total ?? res.orders.length);
+
+          // Populate known order IDs
+          if (isInitialLoadRef.current) {
+            res.orders.forEach((o) => knownOrderIdsRef.current.add(o.id));
+            isInitialLoadRef.current = false;
+          }
         }
       } else if (ordersRes.status === 'rejected') {
         throw ordersRes.reason;
@@ -395,6 +474,45 @@ export default function AdminOrdersPage(): React.ReactElement {
       setLoading(false);
     }
   }, [hasViewPermission, page, statusFilter, debouncedSearch]);
+
+  // Background Auto-Poller for Real-time New Orders (12-second interval)
+  useEffect(() => {
+    if (!hasViewPermission) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await orderApi.adminGetOrders({ page: 1, limit: 10, status: 'CONFIRMED' as OrderStatus });
+        if (res && Array.isArray(res.orders)) {
+          const freshOrders = res.orders.filter((o) => !knownOrderIdsRef.current.has(o.id));
+          if (!isInitialLoadRef.current && freshOrders.length > 0) {
+            // Register IDs so alert doesn't re-trigger
+            freshOrders.forEach((o) => knownOrderIdsRef.current.add(o.id));
+
+            // Trigger 2-second dual-harmonic chime + natural voice announcement!
+            triggerNewOrderAlert(freshOrders);
+
+            const firstOrd = freshOrders[0];
+            if (firstOrd) {
+              const itemPreview = firstOrd.items && firstOrd.items.length > 0
+                ? firstOrd.items.map((it: { productName: string; quantity: number }) => `${it.productName} × ${it.quantity}`).join(', ')
+                : 'New items';
+              setNewOrderBanner(`🔔 New Order #${firstOrd.orderNumber} placed: ${itemPreview}`);
+              setTimeout(() => setNewOrderBanner(null), 8000);
+            }
+
+            // Silently reload current view to show the new card immediately
+            void loadOrders();
+          } else {
+            freshOrders.forEach((o) => knownOrderIdsRef.current.add(o.id));
+          }
+        }
+      } catch {
+        // Silent polling catch
+      }
+    }, 12000);
+
+    return () => clearInterval(interval);
+  }, [hasViewPermission, loadOrders]);
 
   // Refresh orders and summary after quick status change
   const handleOrderStatusChanged = useCallback(() => {
@@ -434,13 +552,13 @@ export default function AdminOrdersPage(): React.ReactElement {
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 clamp(0.75rem, 3vw, 1.5rem)' }}>
 
         {/* ── Page Header ─────────────────────────────────────────────────── */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
           <div>
-            <h1 style={{ fontSize: 'clamp(1.6rem, 2.5vw, 2rem)', fontWeight: 700, color: '#073327', margin: 0, fontFamily: 'serif', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 'clamp(1.5rem, 2.5vw, 1.85rem)', fontWeight: 700, color: '#073327', margin: 0, fontFamily: 'serif', letterSpacing: '-0.02em' }}>
               Order Management
             </h1>
-            <p style={{ color: '#5C5549', fontSize: '0.875rem', marginTop: '0.3rem', marginBottom: 0 }}>
-              Review, fulfill, and track every platform order
+            <p style={{ color: '#5C5549', fontSize: '0.825rem', marginTop: '0.2rem', marginBottom: 0 }}>
+              Review, fulfill, and track customer orders
             </p>
           </div>
           <Link
@@ -450,12 +568,12 @@ export default function AdminOrdersPage(): React.ReactElement {
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.4rem',
+              gap: '0.35rem',
               color: '#073327',
               textDecoration: 'none',
               fontWeight: 600,
-              fontSize: '0.85rem',
-              padding: '0.45rem 1rem',
+              fontSize: '0.825rem',
+              padding: '0.4rem 0.9rem',
               borderRadius: '9999px',
               background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
               border: '1.5px solid #E8DFD1',
@@ -463,9 +581,138 @@ export default function AdminOrdersPage(): React.ReactElement {
               whiteSpace: 'nowrap',
             }}
           >
-            ← Admin Dashboard
+            ← Dashboard
           </Link>
         </div>
+
+        {/* ── Real-Time Audio & Voice Notification Bar ──────────────────────── */}
+        <div
+          id="admin-order-audio-bar"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FDFCF9 100%)',
+            border: '1.5px solid #E8DFD1',
+            borderRadius: '12px',
+            padding: '0.45rem 0.85rem',
+            marginBottom: '0.85rem',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
+            boxShadow: '0 2px 6px rgba(7, 51, 39, 0.03)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '0.95rem' }}>🔔</span>
+            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#073327' }}>
+              Instant Order Sound:
+            </span>
+            <button
+              type="button"
+              id="btn-toggle-order-sound"
+              onClick={() => {
+                unlockAudioContext();
+                const next = !audioSettings.soundEnabled;
+                setAudioSettings(prev => ({ ...prev, soundEnabled: next }));
+                saveAudioNotifierSettings({ soundEnabled: next });
+              }}
+              style={{
+                padding: '0.18rem 0.55rem',
+                borderRadius: '9999px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                border: audioSettings.soundEnabled ? '1px solid #10B981' : '1px solid #D1D5DB',
+                background: audioSettings.soundEnabled ? '#ECFDF5' : '#F3F4F6',
+                color: audioSettings.soundEnabled ? '#065F46' : '#6B7280',
+                cursor: 'pointer',
+              }}
+            >
+              {audioSettings.soundEnabled ? '✓ 2s Chime: ON' : '✕ Chime: OFF'}
+            </button>
+            <button
+              type="button"
+              id="btn-toggle-order-voice"
+              onClick={() => {
+                unlockAudioContext();
+                const next = !audioSettings.voiceEnabled;
+                setAudioSettings(prev => ({ ...prev, voiceEnabled: next }));
+                saveAudioNotifierSettings({ voiceEnabled: next });
+              }}
+              style={{
+                padding: '0.18rem 0.55rem',
+                borderRadius: '9999px',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                border: audioSettings.voiceEnabled ? '1px solid #8B5CF6' : '1px solid #D1D5DB',
+                background: audioSettings.voiceEnabled ? '#F5F3FF' : '#F3F4F6',
+                color: audioSettings.voiceEnabled ? '#6D28D9' : '#6B7280',
+                cursor: 'pointer',
+              }}
+            >
+              {audioSettings.voiceEnabled ? '✓ Voice Announcement: ON' : '✕ Voice: OFF'}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-test-order-audio"
+            onClick={() => {
+              unlockAudioContext();
+              playTwoSecondChime();
+              if (audioSettings.voiceEnabled) {
+                setTimeout(() => {
+                  speakOrderAnnouncement('New order received! Groundnut oil 2 liters, 2 bottles.');
+                }, 450);
+              }
+            }}
+            style={{
+              padding: '0.25rem 0.75rem',
+              borderRadius: '9999px',
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+              color: '#FFFFFF',
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: '0 2px 6px rgba(7, 51, 39, 0.2)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.3rem',
+            }}
+          >
+            <span>🔊</span> Test Sound
+          </button>
+        </div>
+
+        {/* ── Real-Time Order Toast Alert ──────────────────────────────────── */}
+        {newOrderBanner && (
+          <div
+            id="realtime-order-toast"
+            style={{
+              background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+              border: '1.5px solid #10B981',
+              borderRadius: '12px',
+              padding: '0.65rem 1rem',
+              marginBottom: '0.85rem',
+              color: '#065F46',
+              fontWeight: 700,
+              fontSize: '0.85rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.15)',
+              animation: 'pulse 1.5s infinite',
+            }}
+          >
+            <span>{newOrderBanner}</span>
+            <button
+              onClick={() => setNewOrderBanner(null)}
+              style={{ background: 'none', border: 'none', color: '#065F46', cursor: 'pointer', fontWeight: 800 }}
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         {/* ── Search Bar ──────────────────────────────────────────────────── */}
         <div style={{ marginBottom: '1rem' }}>
@@ -737,8 +984,12 @@ export default function AdminOrdersPage(): React.ReactElement {
             padding: 0.5rem 0 !important;
           }
           #admin-orders-page .order-card {
-            padding: 1rem 0.85rem !important;
-            border-radius: 16px !important;
+            padding: 0.65rem 0.75rem !important;
+            border-radius: 12px !important;
+            margin-bottom: 0.5rem !important;
+          }
+          #admin-order-audio-bar {
+            padding: 0.4rem 0.65rem !important;
           }
           #admin-orders-page .order-card-header {
             flex-direction: column !important;

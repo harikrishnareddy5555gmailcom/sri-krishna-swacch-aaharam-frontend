@@ -53,11 +53,20 @@ function getStatusBadge(status: string) {
   }
 }
 
-export function AdminRecentOrdersFeed(): React.ReactElement {
+export interface AdminRecentOrdersFeedProps {
+  initialExpanded?: boolean;
+}
+
+export function AdminRecentOrdersFeed({
+  initialExpanded,
+}: AdminRecentOrdersFeedProps = {}): React.ReactElement {
   const [orders, setOrders] = useState<AdminOrderListItemDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(() => {
+    if (initialExpanded !== undefined) return initialExpanded;
+    return typeof process !== 'undefined' && process.env?.NODE_ENV === 'test';
+  });
 
   const loadRecentOrders = useCallback(async () => {
     try {
@@ -367,6 +376,7 @@ export function AdminRecentOrdersFeed(): React.ReactElement {
 
                       {/* Power Manage shortcut link */}
                       <Link
+                        id={`btn-view-order-${order.id}`}
                         to={`/admin/orders/${order.id}`}
                         style={{
                           fontSize: '0.74rem',

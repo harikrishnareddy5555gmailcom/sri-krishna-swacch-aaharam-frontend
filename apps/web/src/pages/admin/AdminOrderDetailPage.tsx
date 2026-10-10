@@ -598,24 +598,51 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           >
             <span style={{ color: '#C48B28' }}>←</span> Back to Order List
           </Link>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.5rem', flexWrap: 'wrap', gap: '0.6rem' }}>
             <div>
-              <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#073327', margin: 0, letterSpacing: '-0.01em' }}>
-                Order {order.orderNumber}
-              </h1>
-              <p style={{ color: '#6B7260', fontSize: '0.875rem', margin: '0.25rem 0 0' }}>
-                Internal ID: {order.id} &nbsp;•&nbsp; Placed: {formatDate(order.createdAt)}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span style={{
+                  fontFamily: 'monospace',
+                  fontSize: '1rem',
+                  fontWeight: 800,
+                  color: '#073327',
+                  background: '#FAF7F0',
+                  border: '1.5px solid #E8DFD1',
+                  padding: '0.2rem 0.55rem',
+                  borderRadius: '8px',
+                }}>
+                  #{order.orderNumber}
+                </span>
+                <span
+                  style={{
+                    padding: '0.22rem 0.7rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    backgroundColor: order.status === OrderStatus.CANCELLED ? '#FBECEB' : '#EBF5EE',
+                    color: order.status === OrderStatus.CANCELLED ? '#8A2525' : '#0F5132',
+                    border: `1px solid ${order.status === OrderStatus.CANCELLED ? '#F1BCB9' : '#B8DEC8'}`,
+                  }}
+                >
+                  {order.status}
+                </span>
+                <span style={{ fontSize: '1rem', fontWeight: 800, color: '#073327' }}>
+                  {formatCurrency(order.totalAmount)}
+                </span>
+              </div>
+              <p style={{ color: '#6B7260', fontSize: '0.78rem', margin: '0.25rem 0 0' }}>
+                Placed: {formatDate(order.createdAt)} &nbsp;•&nbsp; Internal ID: {order.id.slice(0, 10)}…
               </p>
             </div>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 id="admin-order-print-button"
                 onClick={() => window.print()}
                 style={{
-                  padding: '0.5rem 1rem',
+                  padding: '0.4rem 0.85rem',
                   borderRadius: '9999px',
-                  fontSize: '0.8125rem',
+                  fontSize: '0.78rem',
                   fontWeight: 700,
                   backgroundColor: '#FAF7F0',
                   color: '#073327',
@@ -623,47 +650,34 @@ export default function AdminOrderDetailPage(): React.ReactElement {
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.4rem',
+                  gap: '0.35rem',
                   boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
                 }}
               >
-                🖨️ Print Invoice
+                🖨️ Print
               </button>
               {linkedInvoiceId && (
                 <Link
                   to={`/admin/invoices/${linkedInvoiceId}`}
                   id="admin-order-view-invoice-link"
                   style={{
-                    padding: '0.45rem 0.95rem',
-                    borderRadius: '0.5rem',
-                    fontSize: '0.8125rem',
+                    padding: '0.4rem 0.85rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.78rem',
                     fontWeight: 600,
                     backgroundColor: '#FAF7F0',
                     color: '#073327',
-                    border: '1px solid #E8DFD1',
+                    border: '1.5px solid #E8DFD1',
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.4rem',
+                    gap: '0.35rem',
                     boxShadow: '0 2px 6px rgba(7, 51, 39, 0.04)',
                   }}
                 >
-                  🧾 View Invoice
+                  🧾 Invoice
                 </Link>
               )}
-              <span
-                style={{
-                  padding: '0.35rem 1rem',
-                  borderRadius: '9999px',
-                  fontSize: '0.875rem',
-                  fontWeight: 700,
-                  backgroundColor: order.status === OrderStatus.CANCELLED ? '#FBECEB' : '#EBF5EE',
-                  color: order.status === OrderStatus.CANCELLED ? '#8A2525' : '#0F5132',
-                  border: `1px solid ${order.status === OrderStatus.CANCELLED ? '#F1BCB9' : '#B8DEC8'}`,
-                }}
-              >
-                Status: {order.status}
-              </span>
             </div>
           </div>
         </div>
@@ -801,7 +815,289 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           </div>
         )}
 
-        {/* Next Step Guidance Action Banner (Phase 3.2) */}
+        {/* ── 1. Ordered Line Items & Financial Breakdown (Top Priority) ── */}
+        <div
+          id="admin-order-items-card"
+          style={{
+            position: 'relative',
+            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+            borderRadius: '1rem',
+            padding: '1.25rem',
+            border: '1.5px solid #E8DFD1',
+            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
+            overflow: 'hidden',
+          }}
+        >
+          <ArtisanalFoliageCorner size={28} opacity={0.2} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: 0, fontFamily: 'serif' }}>
+              Ordered Items ({order.items.length})
+            </h2>
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#073327', background: '#F5F0E6', padding: '0.15rem 0.6rem', borderRadius: '9999px' }}>
+              Total: {formatCurrency(order.totalAmount)}
+            </span>
+          </div>
+
+          {/* Desktop Table View (hidden on mobile <= 640px) */}
+          <div className="admin-order-items-table-wrapper" style={{ overflowX: 'auto' }}>
+            <table className="admin-order-items-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+              <thead>
+                <tr style={{ borderBottom: '1.5px solid #E8DFD1', color: '#5C554D', backgroundColor: '#FAF8F4' }}>
+                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Product</th>
+                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>SKU</th>
+                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Unit Price</th>
+                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Qty</th>
+                  <th style={{ padding: '0.65rem 0.75rem', textAlign: 'right', fontWeight: 700 }}>Line Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.items.map((item) => (
+                  <tr key={item.id} style={{ borderBottom: '1px solid #F1ECE1' }}>
+                    <td style={{ padding: '0.75rem', fontWeight: 700, color: '#073327' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        {item.primaryImageUrl ? (
+                          <img
+                            src={item.primaryImageUrl}
+                            alt={item.productName}
+                            style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #E8DFD1' }}
+                          />
+                        ) : (
+                          <div
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '6px',
+                              backgroundColor: '#FAF7F0',
+                              border: '1px solid #E8DFD1',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '1.2rem',
+                            }}
+                          >
+                            🌿
+                          </div>
+                        )}
+                        <div>
+                          <div style={{ fontWeight: 700, color: '#073327' }}>{item.productName}</div>
+                          {item.variantName && (
+                            <span style={{ fontWeight: 500, fontSize: '0.8rem', color: '#7C7267' }}>
+                              Variant: {item.variantName}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '0.75rem', fontFamily: 'monospace', color: '#5C554D' }}>
+                      {item.productSku}
+                    </td>
+                    <td style={{ padding: '0.75rem', color: '#2A2521' }}>{formatCurrency(item.unitPrice)}</td>
+                    <td style={{ padding: '0.75rem' }}>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '0.15rem 0.55rem',
+                          borderRadius: '9999px',
+                          backgroundColor: '#FAF7F0',
+                          border: '1px solid #E8DFD1',
+                          fontWeight: 700,
+                          color: '#073327',
+                          fontSize: '0.8rem',
+                        }}
+                      >
+                        Qty: {item.quantity}
+                      </span>
+                    </td>
+                    <td style={{ padding: '0.75rem', textAlign: 'right', fontWeight: 800, color: '#073327' }}>
+                      {formatCurrency(item.lineTotal)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Items List (displayed on mobile <= 640px) */}
+          <div className="admin-order-items-mobile-list">
+            {order.items.map((item) => (
+              <div
+                key={item.id}
+                className="admin-order-item-mobile-card"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.65rem',
+                  padding: '0.65rem 0.75rem',
+                  background: '#FFFFFF',
+                  border: '1.5px solid #E8DFD1',
+                  borderRadius: '12px',
+                  marginBottom: '0.5rem',
+                  boxShadow: '0 2px 6px rgba(7, 51, 39, 0.03)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flex: 1, minWidth: 0 }}>
+                  {item.primaryImageUrl ? (
+                    <img
+                      src={item.primaryImageUrl}
+                      alt={item.productName}
+                      style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '8px', border: '1px solid #E8DFD1', flexShrink: 0 }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '44px',
+                        height: '44px',
+                        borderRadius: '8px',
+                        backgroundColor: '#FAF7F0',
+                        border: '1px solid #E8DFD1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.2rem',
+                        flexShrink: 0,
+                      }}
+                    >
+                      🌿
+                    </div>
+                  )}
+                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+                    <div style={{ fontWeight: 700, color: '#073327', fontSize: '0.88rem', lineHeight: 1.25 }}>
+                      {item.productName}
+                    </div>
+                    {item.variantName && (
+                      <span style={{ fontSize: '0.78rem', color: '#6A665E', fontWeight: 500 }}>
+                        {item.variantName}
+                      </span>
+                    )}
+                    <span style={{ fontSize: '0.76rem', color: '#8A8275', fontWeight: 600 }}>
+                      Qty: {item.quantity} × {formatCurrency(item.unitPrice)}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ fontWeight: 800, color: '#073327', fontSize: '0.95rem', whiteSpace: 'nowrap', textAlign: 'right', flexShrink: 0 }}>
+                  {formatCurrency(item.lineTotal)}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Financial Breakdown (Clean, Proportional Box) */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              marginTop: '0.85rem',
+              borderTop: '1.5px dashed #E8DFD1',
+              paddingTop: '0.75rem',
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                maxWidth: '340px',
+                fontSize: '0.85rem',
+                lineHeight: '1.7',
+                backgroundColor: '#FAF8F4',
+                padding: '0.75rem 0.95rem',
+                borderRadius: '0.75rem',
+                border: '1px solid #E8DFD1',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
+                <span>Order Amount:</span>
+                <span style={{ fontWeight: 600, color: '#2A2521' }}>{formatCurrency(order.subtotal)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
+                <span>Discount:</span>
+                <span>₹0.00</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
+                <span>Delivery Charge:</span>
+                <span style={{ color: '#0F5132', fontWeight: 700 }}>Free</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1rem', color: '#073327', borderTop: '1px solid #E8DFD1', paddingTop: '0.45rem', marginTop: '0.45rem' }}>
+                <span>Amount Paid:</span>
+                <span style={{ color: '#073327' }}>{formatCurrency(order.totalAmount)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7C7267', fontSize: '0.78rem', marginTop: '0.2rem' }}>
+                <span>Payment Status:</span>
+                <span style={{ color: '#0F5132', fontWeight: 700 }}>{order.operationalPayment?.status || 'PAID'}</span>
+              </div>
+              {order.status === OrderStatus.CANCELLED && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8A2525', fontSize: '0.78rem', fontWeight: 600 }}>
+                  <span>Refunded Amount:</span>
+                  <span>{formatCurrency(order.totalAmount)}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ── 2. Customer & Delivery Address Split (Second Priority) ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
+          {/* Customer Card */}
+          <div
+            style={{
+              position: 'relative',
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+              borderRadius: '1rem',
+              padding: '1.25rem',
+              border: '1.5px solid #E8DFD1',
+              boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
+              overflow: 'hidden',
+            }}
+          >
+            <ArtisanalFoliageCorner size={28} opacity={0.2} />
+            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 0.65rem', fontFamily: 'serif' }}>
+              👤 Customer Information
+            </h2>
+            {order.customer ? (
+              <div style={{ fontSize: '0.85rem', lineHeight: '1.55', color: '#374151' }}>
+                <p style={{ margin: 0, fontWeight: 700, color: '#2A2521' }}>{order.customer.firstName} {order.customer.lastName}</p>
+                <p style={{ margin: 0, color: '#073327', fontWeight: 600 }}>{order.customer.email}</p>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: '#7C7267' }}>Customer ID: {order.customer.id.slice(0, 12)}…</p>
+              </div>
+            ) : (
+              <p style={{ color: '#7C7267', fontSize: '0.85rem', margin: 0 }}>Guest customer.</p>
+            )}
+          </div>
+
+          {/* Shipping Address Card */}
+          <div
+            style={{
+              position: 'relative',
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+              borderRadius: '1rem',
+              padding: '1.25rem',
+              border: '1.5px solid #E8DFD1',
+              boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
+              overflow: 'hidden',
+            }}
+          >
+            <ArtisanalFoliageCorner size={28} opacity={0.2} />
+            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 0.65rem', fontFamily: 'serif' }}>
+              📍 Delivery Address
+            </h2>
+            {order.shipping ? (
+              <div style={{ fontSize: '0.85rem', lineHeight: '1.5', color: '#374151' }}>
+                <p style={{ margin: 0, fontWeight: 700, color: '#2A2521' }}>{order.shipping.name}</p>
+                {order.shipping.phone && <p style={{ margin: 0, color: '#073327', fontWeight: 600 }}>📞 {order.shipping.phone}</p>}
+                <p style={{ margin: '0.15rem 0 0' }}>{order.shipping.line1}</p>
+                {order.shipping.line2 && <p style={{ margin: 0 }}>{order.shipping.line2}</p>}
+                <p style={{ margin: 0, fontWeight: 600, color: '#073327' }}>
+                  {[order.shipping.city, order.shipping.state, order.shipping.postalCode].filter(Boolean).join(', ')}
+                </p>
+                <p style={{ margin: 0, color: '#7C7267', fontSize: '0.78rem' }}>{order.shipping.country || 'IN'}</p>
+              </div>
+            ) : (
+              <p style={{ color: '#7C7267', fontSize: '0.85rem', margin: 0 }}>No delivery address recorded.</p>
+            )}
+          </div>
+        </div>
+
+        {/* ── 3. Next Step Guidance Action Banner ── */}
         <NextStepBanner
           order={order}
           canUpdate={canUpdate}
@@ -1169,205 +1465,6 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           ) : (
             <p style={{ color: '#7C7267', fontSize: '0.875rem' }}>No payment attempt data linked.</p>
           )}
-        </div>
-
-        {/* Customer & Shipping Split */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
-          {/* Customer */}
-          <div
-            style={{
-              position: 'relative',
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-              borderRadius: '1rem',
-              padding: '1.5rem',
-              border: '1px solid #E8DFD1',
-              boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
-              overflow: 'hidden',
-            }}
-          >
-            <ArtisanalFoliageCorner size={28} opacity={0.2} />
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 0.85rem', fontFamily: 'serif' }}>
-              Customer Information
-            </h2>
-            {order.customer ? (
-              <div style={{ fontSize: '0.875rem', lineHeight: '1.6', color: '#374151' }}>
-                <p style={{ margin: 0, fontWeight: 700, color: '#2A2521' }}>{order.customer.firstName} {order.customer.lastName}</p>
-                <p style={{ margin: 0, color: '#073327', fontWeight: 600 }}>{order.customer.email}</p>
-                <p style={{ margin: '0.25rem 0 0', fontSize: '0.75rem', color: '#7C7267' }}>User ID: {order.customer.id}</p>
-              </div>
-            ) : (
-              <p style={{ color: '#7C7267', fontSize: '0.875rem' }}>Guest or deleted account.</p>
-            )}
-          </div>
-
-          {/* Shipping */}
-          <div
-            style={{
-              position: 'relative',
-              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-              borderRadius: '1rem',
-              padding: '1.5rem',
-              border: '1px solid #E8DFD1',
-              boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
-              overflow: 'hidden',
-            }}
-          >
-            <ArtisanalFoliageCorner size={28} opacity={0.2} />
-            <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 0.85rem', fontFamily: 'serif' }}>
-              Shipping Snapshot
-            </h2>
-            {order.shipping ? (
-              <div style={{ fontSize: '0.875rem', lineHeight: '1.55', color: '#374151' }}>
-                <p style={{ margin: 0, fontWeight: 700, color: '#2A2521' }}>{order.shipping.name}</p>
-                {order.shipping.phone && <p style={{ margin: 0, color: '#7C7267' }}>📞 {order.shipping.phone}</p>}
-                <p style={{ margin: 0 }}>{order.shipping.line1}</p>
-                {order.shipping.line2 && <p style={{ margin: 0 }}>{order.shipping.line2}</p>}
-                <p style={{ margin: 0 }}>
-                  {[order.shipping.city, order.shipping.state, order.shipping.postalCode].filter(Boolean).join(', ')}
-                </p>
-                <p style={{ margin: 0, fontWeight: 500 }}>{order.shipping.country || 'IN'}</p>
-              </div>
-            ) : (
-              <p style={{ color: '#7C7267', fontSize: '0.875rem' }}>No shipping snapshot available.</p>
-            )}
-          </div>
-        </div>
-
-        {/* Items Table */}
-        <div
-          style={{
-            position: 'relative',
-            background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-            borderRadius: '1rem',
-            padding: '1.5rem',
-            border: '1px solid #E8DFD1',
-            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
-            overflow: 'hidden',
-          }}
-        >
-          <ArtisanalFoliageCorner size={28} opacity={0.2} />
-          <h2 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#073327', margin: '0 0 1rem', fontFamily: 'serif' }}>
-            Line Items ({order.items.length})
-          </h2>
-
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid #E8DFD1', color: '#5C554D', backgroundColor: '#FAF8F4' }}>
-                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Product</th>
-                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>SKU</th>
-                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Unit Price</th>
-                  <th style={{ padding: '0.65rem 0.75rem', fontWeight: 700 }}>Qty</th>
-                  <th style={{ padding: '0.65rem 0.75rem', textAlign: 'right', fontWeight: 700 }}>Line Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items.map((item) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid #F1ECE1' }}>
-                    <td style={{ padding: '0.85rem 0.75rem', fontWeight: 700, color: '#073327' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        {item.primaryImageUrl ? (
-                          <img
-                            src={item.primaryImageUrl}
-                            alt={item.productName}
-                            style={{ width: '40px', height: '40px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #E8DFD1' }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: '40px',
-                              height: '40px',
-                              borderRadius: '6px',
-                              backgroundColor: '#FAF7F0',
-                              border: '1px solid #E8DFD1',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              fontSize: '1.2rem',
-                            }}
-                          >
-                            🌿
-                          </div>
-                        )}
-                        <div>
-                          <div style={{ fontWeight: 700, color: '#073327' }}>{item.productName}</div>
-                          {item.variantName && (
-                            <span style={{ fontWeight: 500, fontSize: '0.8rem', color: '#7C7267' }}>
-                              Variant: {item.variantName}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td style={{ padding: '0.85rem 0.75rem', fontFamily: 'monospace', color: '#5C554D' }}>
-                      {item.productSku}
-                    </td>
-                    <td style={{ padding: '0.85rem 0.75rem', color: '#2A2521' }}>{formatCurrency(item.unitPrice)}</td>
-                    <td style={{ padding: '0.85rem 0.75rem' }}>
-                      <span
-                        style={{
-                          display: 'inline-block',
-                          padding: '0.2rem 0.65rem',
-                          borderRadius: '9999px',
-                          backgroundColor: '#FAF7F0',
-                          border: '1px solid #E8DFD1',
-                          fontWeight: 700,
-                          color: '#073327',
-                          fontSize: '0.8125rem',
-                        }}
-                      >
-                        Qty: {item.quantity}
-                      </span>
-                    </td>
-                    <td style={{ padding: '0.85rem 0.75rem', textAlign: 'right', fontWeight: 800, color: '#073327' }}>
-                      {formatCurrency(item.lineTotal)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              marginTop: '1.25rem',
-              borderTop: '1px solid #E8DFD1',
-              paddingTop: '1rem',
-            }}
-          >
-            <div style={{ width: '300px', fontSize: '0.875rem', lineHeight: '1.8', backgroundColor: '#FAF8F4', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #E8DFD1' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
-                <span>Order Amount:</span>
-                <span style={{ fontWeight: 600, color: '#2A2521' }}>{formatCurrency(order.subtotal)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
-                <span>Discount:</span>
-                <span>₹0.00</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5C554D' }}>
-                <span>Delivery Charge:</span>
-                <span style={{ color: '#0F5132', fontWeight: 700 }}>Free</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1.05rem', color: '#073327', borderTop: '1px solid #E8DFD1', paddingTop: '0.5rem', marginTop: '0.5rem' }}>
-                <span>Amount Paid:</span>
-                <span style={{ color: '#073327' }}>{formatCurrency(order.totalAmount)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7C7267', fontSize: '0.8rem', marginTop: '0.25rem' }}>
-                <span>Payment Status:</span>
-                <span style={{ color: '#0F5132', fontWeight: 700 }}>{order.operationalPayment?.status || 'PAID'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7C7267', fontSize: '0.8rem' }}>
-                <span>Refund Amount:</span>
-                <span>{order.status === OrderStatus.CANCELLED ? formatCurrency(order.totalAmount) : '₹0.00'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7C7267', fontSize: '0.8rem' }}>
-                <span>Outstanding:</span>
-                <span>₹0.00</span>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Fulfillment & Shipments Section */}
@@ -2044,16 +2141,35 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           }
         }
 
+        /* ── Responsive Line Items ── */
+        .admin-order-items-mobile-list {
+          display: none;
+        }
+        .admin-order-items-table-wrapper {
+          display: block;
+        }
+
         /* ── Mobile Polish (Phase 6) ── */
         @media (max-width: 640px) {
           #admin-order-detail-page {
-            padding: 0.5rem !important;
+            padding: 0.5rem 0.65rem !important;
+          }
+          .admin-order-items-table-wrapper {
+            display: none !important;
+          }
+          .admin-order-items-mobile-list {
+            display: flex !important;
+            flex-direction: column !important;
+          }
+          #admin-order-items-card {
+            padding: 0.85rem !important;
+            border-radius: 14px !important;
           }
           #admin-order-print-button,
           #admin-order-view-invoice-link {
-            min-height: 48px !important;
-            padding: 0.6rem 1rem !important;
-            font-size: 0.875rem !important;
+            min-height: 38px !important;
+            padding: 0.35rem 0.75rem !important;
+            font-size: 0.78rem !important;
           }
           .admin-order-detail-grid {
             grid-template-columns: 1fr !important;
@@ -2062,7 +2178,7 @@ export default function AdminOrderDetailPage(): React.ReactElement {
           button[id^="btn-order-ship-"],
           button[id^="btn-order-deliver-"],
           button[id^="btn-order-cancel-"] {
-            min-height: 48px !important;
+            min-height: 44px !important;
             width: 100% !important;
           }
         }
