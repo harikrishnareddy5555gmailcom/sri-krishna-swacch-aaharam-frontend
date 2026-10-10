@@ -107,36 +107,42 @@ export function BrandLogo({
       <style>{`
         @media (max-width: 820px) {
           .brand-logo-img {
-            width: 34px !important;
-            height: 34px !important;
+            width: 36px !important;
+            height: 36px !important;
           }
           .brand-logo-text-title {
-            font-size: 0.76rem !important;
-            line-height: 1.12 !important;
-            white-space: normal !important;
+            font-size: 0.8rem !important;
+            line-height: 1.15 !important;
+            white-space: nowrap !important;
           }
           .brand-logo-text-subtitle {
-            font-size: 0.55rem !important;
+            font-size: 0.58rem !important;
+            white-space: nowrap !important;
           }
         }
-        @media (max-width: 420px) {
+        @media (max-width: 480px) {
           .brand-logo-img {
-            width: 30px !important;
-            height: 30px !important;
+            width: 32px !important;
+            height: 32px !important;
+          }
+          .brand-logo-text-block {
+            max-width: 140px !important;
+            overflow: hidden !important;
           }
           .brand-logo-text-title {
-            font-size: 0.68rem !important;
+            font-size: 0.74rem !important;
             line-height: 1.15 !important;
-            white-space: normal !important;
-            word-break: break-word !important;
-            display: block !important;
-          }
-          .brand-logo-text-subtitle {
-            font-size: 0.52rem !important;
-            display: block !important;
             white-space: nowrap !important;
             overflow: hidden !important;
             text-overflow: ellipsis !important;
+          }
+          .brand-logo-text-subtitle {
+            display: none !important;
+          }
+        }
+        @media (max-width: 360px) {
+          .brand-logo-text-block {
+            display: none !important;
           }
         }
       `}</style>

@@ -216,9 +216,10 @@ export default function DashboardPage(): React.ReactElement {
 
           {/* ── Key Numbers Bar (Flipkart / Amazon Customer Highlights) ── */}
           <div
+            className="dashboard-stats-grid"
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, 45%), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
               gap: '0.875rem',
               marginBottom: '1.75rem',
             }}
@@ -226,27 +227,29 @@ export default function DashboardPage(): React.ReactElement {
             <Link
               to="/orders"
               id="dashboard-stat-orders"
+              className="dashboard-stat-card"
               style={{
                 textDecoration: 'none',
                 background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                 border: '1.5px solid #E8DFD1',
                 borderRadius: '18px',
-                padding: '1.25rem',
+                padding: '1.1rem 1.25rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '1rem',
+                gap: '0.85rem',
                 boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
                 transition: 'all 0.15s ease',
+                minWidth: 0,
               }}
             >
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#F5EFEB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#F5EFEB', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <ArtisanalBottlesIcon size={26} color="#073327" />
               </div>
-              <div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', whiteSpace: 'nowrap' }}>
                   Total Orders
                 </span>
-                <div id="dashboard-total-orders-count" style={{ fontSize: '1.4rem', fontWeight: 800, color: '#073327' }}>
+                <div id="dashboard-total-orders-count" style={{ fontSize: '1.4rem', fontWeight: 800, color: '#073327', lineHeight: 1.2 }}>
                   {loadingOrders || totalOrders === null ? '—' : totalOrders}
                 </div>
               </div>
@@ -254,27 +257,30 @@ export default function DashboardPage(): React.ReactElement {
 
             <Link
               to="/wishlist"
+              id="dashboard-stat-wishlist"
+              className="dashboard-stat-card"
               style={{
                 textDecoration: 'none',
                 background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                 border: '1.5px solid #E8DFD1',
                 borderRadius: '18px',
-                padding: '1.25rem',
+                padding: '1.1rem 1.25rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '1rem',
+                gap: '0.85rem',
                 boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
                 transition: 'all 0.15s ease',
+                minWidth: 0,
               }}
             >
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#FDF2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#FDF2F4', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>
                 ❤️
               </div>
-              <div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block', whiteSpace: 'nowrap' }}>
                   Wishlist Items
                 </span>
-                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#073327' }}>
+                <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#073327', lineHeight: 1.2 }}>
                   {wishlistCount}
                 </div>
               </div>
@@ -283,26 +289,28 @@ export default function DashboardPage(): React.ReactElement {
             <Link
               to="/profile#password"
               id="dashboard-nav-security"
+              className="dashboard-action-card"
               style={{
                 textDecoration: 'none',
                 background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                 border: '1.5px solid #E8DFD1',
                 borderRadius: '18px',
-                padding: '1.25rem',
+                padding: '1.1rem 1.25rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '1rem',
+                gap: '0.85rem',
                 boxShadow: '0 4px 16px rgba(7, 51, 39, 0.04)',
+                minWidth: 0,
               }}
             >
-              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#F5EFEB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#F5EFEB', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <ArtisanalShieldIcon size={26} color="#073327" />
               </div>
-              <div>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <div style={{ minWidth: 0 }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6A665E', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block' }}>
                   Security &amp; Password
                 </span>
-                <div style={{ fontSize: '0.875rem', fontWeight: 700, color: '#073327', marginTop: '0.2rem' }}>
+                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#073327', marginTop: '0.15rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   Manage Credentials →
                 </div>
               </div>
@@ -310,29 +318,31 @@ export default function DashboardPage(): React.ReactElement {
 
             {isAdmin && (
               <Link
-                to="/admin"
+                to="/admin/finance"
                 id="dashboard-nav-admin"
+                className="dashboard-action-card"
                 style={{
                   textDecoration: 'none',
                   background: 'linear-gradient(135deg, #FAF7F0 0%, #F5EFEB 100%)',
                   border: '1.5px solid #C48B28',
                   borderRadius: '18px',
-                  padding: '1.25rem',
+                  padding: '1.1rem 1.25rem',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '1rem',
+                  gap: '0.85rem',
                   boxShadow: '0 4px 16px rgba(196, 139, 40, 0.15)',
                   color: '#073327',
+                  minWidth: 0,
                 }}
               >
-                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#FFFFFF', border: '1px solid #C48B28', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem' }}>
+                <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#FFFFFF', border: '1px solid #C48B28', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>
                   ⚙️
                 </div>
-                <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#C48B28', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                <div style={{ minWidth: 0 }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#C48B28', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block' }}>
                     Management Desk
                   </span>
-                  <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#073327' }}>
+                  <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#073327', marginTop: '0.15rem', whiteSpace: 'nowrap' }}>
                     Admin Portal →
                   </div>
                 </div>
@@ -792,6 +802,25 @@ export default function DashboardPage(): React.ReactElement {
           background-color: #0A1C14 !important;
           border-color: #1B3C2D !important;
           color: #FAF6ED !important;
+        }
+
+        @media (max-width: 600px) {
+          .dashboard-stats-grid {
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.65rem !important;
+          }
+          .dashboard-action-card {
+            grid-column: 1 / -1 !important;
+            padding: 0.85rem 1rem !important;
+          }
+          .dashboard-stat-card {
+            padding: 0.85rem 0.75rem !important;
+            gap: 0.6rem !important;
+          }
+          .dashboard-stat-card > div:first-child {
+            width: 36px !important;
+            height: 36px !important;
+          }
         }
       `}</style>
     </PageShell>
