@@ -546,12 +546,13 @@ export default function AdminProductDetailPage(): React.ReactElement {
     );
     if (parentCat) {
       setSelectedParentCategoryId(parentCat.id);
-      if (template.subcategorySlug) {
+      const subSlug = template.subcategorySlug;
+      if (subSlug) {
         const subCat = allCategories.find(
           (c) =>
             c.parentId === parentCat.id &&
-            (c.slug === template.subcategorySlug ||
-              c.name.toLowerCase().includes(template.subcategorySlug.toLowerCase())),
+            (c.slug === subSlug ||
+              c.name.toLowerCase().includes(subSlug.toLowerCase())),
         );
         if (subCat) {
           setSelectedSubcategoryId(subCat.id);
