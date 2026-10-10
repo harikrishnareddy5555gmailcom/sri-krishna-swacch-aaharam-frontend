@@ -53,10 +53,11 @@ const PRIMARY_MARKETPLACE_CATEGORIES: MainMarketplaceCategory[] = [
   {
     id: 'cat-native-spices',
     name: 'Native Spices',
-    teluguName: 'దేశవాళీ సుగంధ ద్రవ్యాలు',
+    teluguName: 'దేశవాళీ మసాలాలు & సుగంధ ద్రవ్యాలు',
     slug: 'native-spices',
     badge: 'Stone-Ground',
     description: 'Lakadong turmeric, whole spices, country blends.',
+    imageUrl: '/category-spices.jpg',
     iconSrc: '/icons/icon-spices.png',
     themeGradient: 'linear-gradient(135deg, #FFF3EB 0%, #FEDECC 100%)',
     accentColor: '#BA4616',
@@ -69,6 +70,7 @@ const PRIMARY_MARKETPLACE_CATEGORIES: MainMarketplaceCategory[] = [
     slug: 'raw-honey',
     badge: 'Forest Apiary',
     description: 'Pure unprocessed multi-flora forest honey.',
+    imageUrl: '/category-honey.jpg',
     iconSrc: '/icons/icon-honey.png',
     themeGradient: 'linear-gradient(135deg, #FFF8E6 0%, #FEEBC2 100%)',
     accentColor: '#A36800',
@@ -77,10 +79,11 @@ const PRIMARY_MARKETPLACE_CATEGORIES: MainMarketplaceCategory[] = [
   {
     id: 'cat-traditional-rice',
     name: 'Rice & Millets',
-    teluguName: 'సాంప్రదాయ బియ్యం',
+    teluguName: 'సాంప్రదాయ బియ్యం & చిరుధాన్యాలు',
     slug: 'traditional-rice-millets',
     badge: 'Heritage Paddy',
     description: 'Unpolished Sona Masoori & rainfed millets.',
+    imageUrl: '/category-rice-millets.jpg',
     iconSrc: '/icons/icon-millets.png',
     themeGradient: 'linear-gradient(135deg, #FAF7E8 0%, #F5ECBF 100%)',
     accentColor: '#8C6712',
@@ -89,10 +92,11 @@ const PRIMARY_MARKETPLACE_CATEGORIES: MainMarketplaceCategory[] = [
   {
     id: 'cat-organic-pulses',
     name: 'Organic Pulses',
-    teluguName: 'దేశవాళీ పప్పులు',
+    teluguName: 'సేంద్రియ దేశవాళీ పప్పులు',
     slug: 'organic-pulses',
     badge: 'Country Dals',
     description: 'Pesticide-free unpolished Toor & Moong dal.',
+    imageUrl: '/category-pulses.jpg',
     iconSrc: '/icons/icon-pulses.png',
     themeGradient: 'linear-gradient(135deg, #F8F3EA 0%, #EFE1CB 100%)',
     accentColor: '#884F1F',
@@ -105,7 +109,27 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
   const subheading =
     categoriesConfig?.subheading || 'Cold-pressed oils, natural foods, native spices & farm staples';
 
-  const [categories, setCategories] = useState<MainMarketplaceCategory[]>(PRIMARY_MARKETPLACE_CATEGORIES);
+  const baseCategories: MainMarketplaceCategory[] =
+    categoriesConfig?.items && categoriesConfig.items.length > 0
+      ? categoriesConfig.items.map((item) => {
+          const fallback = PRIMARY_MARKETPLACE_CATEGORIES.find((c) => c.slug === item.slug || c.id === item.id);
+          return {
+            id: item.id || fallback?.id || `cat-${item.slug}`,
+            name: item.name || fallback?.name || '',
+            teluguName: item.teluguName || fallback?.teluguName || '',
+            slug: item.slug || fallback?.slug || '',
+            badge: item.badge || fallback?.badge || '',
+            description: item.description || fallback?.description || '',
+            imageUrl: item.imageUrl || fallback?.imageUrl,
+            iconSrc: item.iconSrc || fallback?.iconSrc || '/icons/icon-all.png',
+            themeGradient: item.themeGradient || fallback?.themeGradient || 'linear-gradient(135deg, #FFF7E5 0%, #FCECC8 100%)',
+            accentColor: item.accentColor || fallback?.accentColor || '#B87814',
+            badgeBg: item.badgeBg || fallback?.badgeBg || '#FFF4DF',
+          } as MainMarketplaceCategory;
+        })
+      : PRIMARY_MARKETPLACE_CATEGORIES;
+
+  const [categories, setCategories] = useState<MainMarketplaceCategory[]>(baseCategories);
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -133,7 +157,7 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
     getPublicCategories(false)
       .then((data) => {
         if (!active) return;
-        const merged = PRIMARY_MARKETPLACE_CATEGORIES.map((main) => {
+        const merged = baseCategories.map((main) => {
           const matched = data.find(
             (c) =>
               c.slug === main.slug ||
@@ -415,7 +439,7 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
                     }}
                     aria-label={`Browse ${cat.name}`}
                   >
-                    {/* If realistic photo exists (for Oils & Natural Foods), show delicate background banner */}
+                    {/* Category Background Photo Banner */}
                     {cat.imageUrl && (
                       <img
                         src={cat.imageUrl}
@@ -428,12 +452,20 @@ export function CategoryShowcase({ categoriesConfig }: CategoryShowcaseProps): R
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          opacity: 0.28,
-                          filter: 'saturate(1.2)',
-                          mixBlendMode: 'multiply',
+                          opacity: 0.88,
+                          filter: 'saturate(1.15) brightness(0.96)',
                         }}
                       />
                     )}
+                    {/* Subtle warm overlay behind icon badge */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'radial-gradient(circle, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%)',
+                        pointerEvents: 'none',
+                      }}
+                    />
 
                     {/* Centered Authentic Porcelain Icon Badge (100% matched to category) */}
                     <div

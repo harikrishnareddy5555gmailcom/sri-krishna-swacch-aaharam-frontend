@@ -27,9 +27,7 @@ async function publicGet<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${noCachePath}`, {
     cache: 'no-store',
     headers: {
-      'Content-Type': 'application/json',
-      'Pragma': 'no-cache',
-      'Cache-Control': 'no-cache',
+      'Accept': 'application/json',
     },
   });
   if (!res.ok) {

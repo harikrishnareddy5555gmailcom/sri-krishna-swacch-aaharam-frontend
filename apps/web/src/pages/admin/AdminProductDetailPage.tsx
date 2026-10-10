@@ -58,6 +58,218 @@ export interface AdditionalPackageSizeItem {
   imageUrl?: string;
 }
 
+export interface PredefinedProductTemplate {
+  id: string;
+  icon: string;
+  title: string;
+  categoryName: string;
+  categorySlug: string;
+  subcategorySlug?: string;
+  packageSize: string;
+  sellingPrice: string;
+  mrp: string;
+  stock: string;
+  imageUrl: string;
+  shortDescription: string;
+  description: string;
+  features: string[];
+}
+
+export const PREDEFINED_PRODUCT_TEMPLATES: PredefinedProductTemplate[] = [
+  {
+    id: 'tmpl-groundnut-oil',
+    icon: '🥜',
+    title: 'Wood-Pressed Groundnut Oil (Mara Chekku)',
+    categoryName: 'Cold-Pressed Oils',
+    categorySlug: 'cold-pressed-oils',
+    subcategorySlug: 'ground-nut-oil',
+    packageSize: '1 L',
+    sellingPrice: '380',
+    mrp: '420',
+    stock: '50',
+    imageUrl: '/hero-oil.jpg',
+    shortDescription: 'Traditional wood-pressed groundnut oil extracted in seasoned Vagai chekku without heat or chemicals.',
+    description: '100% pure cold-pressed groundnut oil from premium Saurashtra groundnuts. Retains natural nutty aroma, heart-healthy MUFAs, and vitamin E.',
+    features: ['Stone/wood pressed at ambient room temperature', 'Rich in natural Vitamin E & MUFA', 'Zero cholesterol, zero chemical refining'],
+  },
+  {
+    id: 'tmpl-coconut-oil',
+    icon: '🥥',
+    title: 'Wood-Pressed Pure Coconut Oil',
+    categoryName: 'Cold-Pressed Oils',
+    categorySlug: 'cold-pressed-oils',
+    subcategorySlug: 'coconut-oil',
+    packageSize: '1 L',
+    sellingPrice: '420',
+    mrp: '480',
+    stock: '45',
+    imageUrl: '/hero-oil.jpg',
+    shortDescription: 'Cold-pressed from sun-dried natural sulphur-free copra in traditional wooden marachekku.',
+    description: 'Extracted slowly from fresh Kerala coastal coconuts without chemicals or artificial bleaching. Delicate natural coconut aroma.',
+    features: ['High in natural Lauric Acid', 'Zero preservatives or sulfur bleaching', 'Ideal for wholesome cooking, baby massage & hair care'],
+  },
+  {
+    id: 'tmpl-sesame-oil',
+    icon: '🌿',
+    title: 'Wood-Pressed Sesame Oil (Gingelly)',
+    categoryName: 'Cold-Pressed Oils',
+    categorySlug: 'cold-pressed-oils',
+    subcategorySlug: 'sesame-oil',
+    packageSize: '1 L',
+    sellingPrice: '460',
+    mrp: '520',
+    stock: '40',
+    imageUrl: '/category-sesame.jpg',
+    shortDescription: 'Traditional cold-pressed black sesame oil pressed with natural palm jaggery in wooden chekku.',
+    description: 'Extracted using the authentic age-old method with unrefined palm jaggery to moderate bitterness. Rich in sesamol and natural antioxidants.',
+    features: ['Pressed with organic palm jaggery', 'Rich in natural calcium and antioxidants', 'Ayurvedic traditional daily cooking oil'],
+  },
+  {
+    id: 'tmpl-banana-chips',
+    icon: '🍌',
+    title: 'Artisanal Kerala Banana Chips (Coconut Oil Fried)',
+    categoryName: 'Natural Foods',
+    categorySlug: 'natural-foods',
+    subcategorySlug: 'banana-chips',
+    packageSize: '500 g',
+    sellingPrice: '260',
+    mrp: '300',
+    stock: '60',
+    imageUrl: '/category-natural-foods.jpg',
+    shortDescription: 'Thinly sliced raw Nendran bananas fried fresh in pure wood-pressed coconut oil with rock salt.',
+    description: 'Authentic Kerala crispy banana chips prepared using farm-fresh organic Nendran bananas and fried exclusively in cold-pressed coconut oil.',
+    features: ['Fried 100% in pure cold-pressed coconut oil', 'Lightly seasoned with pristine rock salt', 'Zero palm oil, zero artificial colors'],
+  },
+  {
+    id: 'tmpl-palm-jaggery',
+    icon: '🍯',
+    title: 'Pure Palm Jaggery (Thaati Bellam / Karupatti)',
+    categoryName: 'Natural Foods',
+    categorySlug: 'natural-foods',
+    subcategorySlug: 'natural-jaggery',
+    packageSize: '1 kg',
+    sellingPrice: '340',
+    mrp: '390',
+    stock: '40',
+    imageUrl: '/category-natural-foods.jpg',
+    shortDescription: 'Unrefined traditional palm jaggery rich in iron, minerals, and natural sweetness.',
+    description: 'Boiled from pure Asian Palmyra palm sap without chemicals or additives. Natural dark brown earthy sweetener.',
+    features: ['Low glycemic index natural sweetener', 'Naturally rich in plant iron and potassium', 'Great for coffee, sweets, and immunity'],
+  },
+  {
+    id: 'tmpl-turmeric',
+    icon: '🌶️',
+    title: 'High Curcumin Lakadong Turmeric Powder',
+    categoryName: 'Native Spices',
+    categorySlug: 'native-spices',
+    subcategorySlug: 'turmeric',
+    packageSize: '250 g',
+    sellingPrice: '220',
+    mrp: '260',
+    stock: '75',
+    imageUrl: '/category-spices.jpg',
+    shortDescription: 'Single-origin Meghalaya Lakadong turmeric with guaranteed 7.5%+ natural curcumin content.',
+    description: 'Authentic stone-ground turmeric from the pristine Jaintia Hills. High aromatic potency, intense golden color, and potent therapeutic value.',
+    features: ['7.5%+ natural therapeutic curcumin', 'Stone ground without artificial colors', 'High aromatic potency and natural immunity builder'],
+  },
+  {
+    id: 'tmpl-guntur-chilli',
+    icon: '🌶️',
+    title: 'Single-Origin Guntur Red Chilli Powder',
+    categoryName: 'Native Spices',
+    categorySlug: 'native-spices',
+    subcategorySlug: 'whole-spices',
+    packageSize: '500 g',
+    sellingPrice: '240',
+    mrp: '280',
+    stock: '50',
+    imageUrl: '/category-spices.jpg',
+    shortDescription: 'Sun-dried Guntur Sannam chillies cold-pounded without stems or artificial colors.',
+    description: 'Traditional slow-pounded red chilli powder retaining the natural pungent capsaicin and deep crimson color. 100% pure without adulteration.',
+    features: ['Destemmed sun-dried Guntur chillies', 'Cold pounded to retain natural volatile oils', '100% pure with no added coloring agents'],
+  },
+  {
+    id: 'tmpl-wild-honey',
+    icon: '🐝',
+    title: '100% Raw Wild Forest Honey',
+    categoryName: 'Raw Honey',
+    categorySlug: 'raw-honey',
+    subcategorySlug: 'wild-forest-honey',
+    packageSize: '500 g',
+    sellingPrice: '450',
+    mrp: '520',
+    stock: '50',
+    imageUrl: '/category-honey.jpg',
+    shortDescription: 'Unprocessed, unpasteurized multi-flora honey harvested ethically from wild forest hives.',
+    description: 'Directly sourced from indigenous forest tribes. Never micro-filtered or heated above beehive temperature. Rich in pollen, royal jelly, and live enzymes.',
+    features: ['Raw, unfiltered and unpasteurized', 'Ethically harvested from wild forest flora', 'Packed with beneficial natural pollen & enzymes'],
+  },
+  {
+    id: 'tmpl-rice-sona-masoori',
+    icon: '🌾',
+    title: 'Unpolished Sona Masoori Heritage Rice',
+    categoryName: 'Traditional Rice & Millets',
+    categorySlug: 'traditional-rice-millets',
+    subcategorySlug: 'sona-masoori-rice',
+    packageSize: '5 kg',
+    sellingPrice: '450',
+    mrp: '500',
+    stock: '30',
+    imageUrl: '/category-rice-millets.jpg',
+    shortDescription: 'Natural farm unpolished Sona Masoori rice retaining 100% bran layer and germ.',
+    description: 'Grown naturally without synthetic fertilizers. The grain retains its light brown bran, delivering dietary fiber, essential vitamins, and wholesome nutty flavor.',
+    features: ['Unpolished with intact bran and germ', 'Natural dietary fiber for lower glycemic response', 'Aromatic, light, and easily digestible'],
+  },
+  {
+    id: 'tmpl-foxtail-millet',
+    icon: '🌾',
+    title: 'Organic Foxtail Millet (Korra Rice)',
+    categoryName: 'Traditional Rice & Millets',
+    categorySlug: 'traditional-rice-millets',
+    subcategorySlug: 'native-millets',
+    packageSize: '1 kg',
+    sellingPrice: '140',
+    mrp: '160',
+    stock: '50',
+    imageUrl: '/category-rice-millets.jpg',
+    shortDescription: 'Rainfed Siridhanya foxtail millet, unpolished and gluten-free ancient grain.',
+    description: 'Ancient staple grain rich in protein, minerals, and dietary fiber. Cooked exactly like rice for khichdi, pulao, or porridge.',
+    features: ['Gluten-free ancient whole grain', 'High dietary fiber and diabetic friendly', 'Pesticide-free rainfed harvest'],
+  },
+  {
+    id: 'tmpl-toor-dal',
+    icon: '🥣',
+    title: 'Desi Country Toor Dal (Nattu Kandulu)',
+    categoryName: 'Organic Pulses',
+    categorySlug: 'organic-pulses',
+    subcategorySlug: 'toor-dal',
+    packageSize: '1 kg',
+    sellingPrice: '210',
+    mrp: '240',
+    stock: '60',
+    imageUrl: '/category-pulses.jpg',
+    shortDescription: 'Unpolished pesticide-free native yellow pigeon peas with natural earthy flavor.',
+    description: 'Traditionally stone-split desi toor dal without water polishing or artificial oil coating. Cooks soft and gives rich creamy sambar and dal.',
+    features: ['Unpolished without oil or water glaze', 'Rich in natural plant protein and folates', 'Delicious earthy taste and rich texture'],
+  },
+  {
+    id: 'tmpl-moong-dal',
+    icon: '🥣',
+    title: 'Native Green Moong Dal (Whole Pesalu)',
+    categoryName: 'Organic Pulses',
+    categorySlug: 'organic-pulses',
+    subcategorySlug: 'moong-dal',
+    packageSize: '1 kg',
+    sellingPrice: '180',
+    mrp: '210',
+    stock: '55',
+    imageUrl: '/category-pulses.jpg',
+    shortDescription: 'Native farm whole green gram, unpolished and high sprouting rate.',
+    description: 'Nutrient-rich whole moong beans directly from pesticide-free farms. Excellent for traditional pesara dosa, sprouts, and nutritious curries.',
+    features: ['High germination rate for fresh sprouts', 'Easiest pulse to digest in Ayurvedic traditions', 'Rich in iron, potassium and natural fibre'],
+  },
+];
+
 export default function AdminProductDetailPage(): React.ReactElement {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -301,6 +513,60 @@ export default function AdminProductDetailPage(): React.ReactElement {
       `VN-${derivedSlug.slice(0, 8).toUpperCase()}-${nameToSlug(packageSize).toUpperCase()}`
     );
   }, [customSku, customSlug, name, packageSize]);
+
+  // ─── Predefined Product Template Quick Fill ────────────────────────────────
+  const applyPredefinedTemplate = (template: PredefinedProductTemplate) => {
+    setName(template.title);
+    setCustomSlug(nameToSlug(template.title));
+    setSellingPrice(template.sellingPrice);
+    setMrp(template.mrp);
+    setPackageSize(template.packageSize);
+    setStockQuantity(template.stock);
+    setShortDescription(template.shortDescription);
+    setDescription(template.description);
+    setUsesAndFeatures(template.features);
+
+    if (template.imageUrl) {
+      setImages([
+        {
+          url: template.imageUrl,
+          altText: template.title,
+          isPrimary: true,
+        },
+      ]);
+      setPrimaryVariantImageUrl(template.imageUrl);
+    }
+
+    // Try to auto-select matching category & subcategory from allCategories
+    const parentCat = allCategories.find(
+      (c) =>
+        !c.parentId &&
+        (c.slug === template.categorySlug ||
+          c.name.toLowerCase().includes(template.categorySlug.toLowerCase())),
+    );
+    if (parentCat) {
+      setSelectedParentCategoryId(parentCat.id);
+      if (template.subcategorySlug) {
+        const subCat = allCategories.find(
+          (c) =>
+            c.parentId === parentCat.id &&
+            (c.slug === template.subcategorySlug ||
+              c.name.toLowerCase().includes(template.subcategorySlug.toLowerCase())),
+        );
+        if (subCat) {
+          setSelectedSubcategoryId(subCat.id);
+        } else {
+          setSelectedSubcategoryId('');
+        }
+      } else {
+        setSelectedSubcategoryId('');
+      }
+    }
+
+    setSuccessMsg(`✓ Template for "${template.title}" applied! You can customize any details below.`);
+    setTimeout(() => setSuccessMsg(null), 4000);
+    setIsDirty(true);
+  };
 
   // ─── In-place Category Creation ─────────────────────────────────────────────
   const handleCreateNewCategory = async () => {
@@ -1013,6 +1279,86 @@ export default function AdminProductDetailPage(): React.ReactElement {
         <div className="editor-layout-grid">
           {/* ── Left Column: Primary Content ── */}
           <div className="editor-main-col">
+            {/* ── Quick Templates / Predefined Natural Products Picker ── */}
+            {isNew && (
+              <Card
+                padding="md"
+                className="editor-card"
+                style={{
+                  background: '#FDFBF7',
+                  border: '1.5px dashed #C48B28',
+                  borderRadius: '12px',
+                  marginBottom: '1.25rem',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                    <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>⚡</span>
+                    <div>
+                      <h3
+                        style={{
+                          margin: 0,
+                          fontSize: '0.98rem',
+                          fontWeight: 700,
+                          color: '#073327',
+                          letterSpacing: '-0.01em',
+                        }}
+                      >
+                        Predefined Natural Products Quick-Fill
+                      </h3>
+                      <p
+                        style={{
+                          margin: '0.2rem 0 0',
+                          fontSize: '0.8rem',
+                          color: '#6B6357',
+                        }}
+                      >
+                        Quickly create common natural items with verified categories, pricing, images & details
+                      </p>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <select
+                      id="select-predefined-template"
+                      className="select-input select-input--sm"
+                      style={{
+                        minWidth: '280px',
+                        fontWeight: 600,
+                        borderColor: '#C48B28',
+                        backgroundColor: '#FFFFFF',
+                        borderRadius: '8px',
+                        padding: '0.45rem 0.75rem',
+                      }}
+                      defaultValue=""
+                      onChange={(e) => {
+                        const template = PREDEFINED_PRODUCT_TEMPLATES.find((t) => t.id === e.target.value);
+                        if (template) {
+                          applyPredefinedTemplate(template);
+                        }
+                      }}
+                    >
+                      <option value="" disabled>
+                        ⚡ Choose a predefined natural product...
+                      </option>
+                      {PREDEFINED_PRODUCT_TEMPLATES.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.icon} {t.title} ({t.categoryName})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </Card>
+            )}
+
             {/* ── SECTION A: Product Name ── */}
             <Card padding="lg" className="editor-card">
               <div className="section-head">

@@ -8,6 +8,7 @@ import {
 import type {
   StorefrontContentDto,
   StorefrontDraftDto,
+  CategoryCardContent,
   FaqItem,
   PolicyDocument,
   StorefrontPolicies,
@@ -63,11 +64,14 @@ const fieldStyle: React.CSSProperties = {
 // ─── Image Uploader ───────────────────────────────────────────────────────────
 const IMAGE_PRESETS = [
   { label: 'Golden Oil', url: '/hero-oil.jpg', icon: '🌟' },
-  { label: 'Harvest Seeds', url: '/hero-natural-foods.jpg', icon: '🌾' },
+  { label: 'Natural Foods', url: '/category-natural-foods.jpg', icon: '🍯' },
+  { label: 'Native Spices', url: '/category-spices.jpg', icon: '🌶️' },
+  { label: 'Raw Wild Honey', url: '/category-honey.jpg', icon: '🐝' },
+  { label: 'Rice & Millets', url: '/category-rice-millets.jpg', icon: '🌾' },
+  { label: 'Organic Pulses', url: '/category-pulses.jpg', icon: '🥣' },
   { label: 'Groundnut', url: '/category-groundnut.jpg', icon: '🥜' },
   { label: 'Sesame', url: '/category-sesame.jpg', icon: '🌿' },
   { label: 'Botanical', url: '/auth-botanical.jpg', icon: '🍃' },
-  { label: 'Natural Foods', url: '/category-natural-foods.jpg', icon: '🍯' },
 ];
 
 function ImageUploader({
@@ -639,47 +643,334 @@ function SectionEditor({
 
   // ── 3. Categories ──
   if (section === 'categories') {
+    const categoryItems: CategoryCardContent[] =
+      draft.categories.items && draft.categories.items.length > 0
+        ? draft.categories.items
+        : [
+            {
+              id: 'cat-cold-pressed-oils',
+              name: 'Cold-Pressed Oils',
+              teluguName: 'సాంప్రదాయ చెక్క నూనెలు',
+              slug: 'cold-pressed-oils',
+              badge: 'Mara Chekku',
+              description: 'Wood-pressed groundnut, sesame & coconut oils.',
+              imageUrl: '/hero-oil.jpg',
+            },
+            {
+              id: 'cat-natural-foods',
+              name: 'Natural Foods',
+              teluguName: 'సేంద్రియ ఆహారాలు',
+              slug: 'natural-foods',
+              badge: 'Farm Harvest',
+              description: 'Crispy snacks, palm jaggery, healthy seeds.',
+              imageUrl: '/category-natural-foods.jpg',
+            },
+            {
+              id: 'cat-native-spices',
+              name: 'Native Spices',
+              teluguName: 'దేశవాళీ మసాలాలు & సుగంధ ద్రవ్యాలు',
+              slug: 'native-spices',
+              badge: 'Stone-Ground',
+              description: 'Lakadong turmeric, whole spices, country blends.',
+              imageUrl: '/category-spices.jpg',
+            },
+            {
+              id: 'cat-raw-honey',
+              name: 'Raw Wild Honey',
+              teluguName: 'స్వచ్ఛమైన అటవీ తేనె',
+              slug: 'raw-honey',
+              badge: 'Forest Apiary',
+              description: 'Pure unprocessed multi-flora forest honey.',
+              imageUrl: '/category-honey.jpg',
+            },
+            {
+              id: 'cat-traditional-rice',
+              name: 'Rice & Millets',
+              teluguName: 'సాంప్రదాయ బియ్యం & చిరుధాన్యాలు',
+              slug: 'traditional-rice-millets',
+              badge: 'Heritage Paddy',
+              description: 'Unpolished Sona Masoori & rainfed millets.',
+              imageUrl: '/category-rice-millets.jpg',
+            },
+            {
+              id: 'cat-organic-pulses',
+              name: 'Organic Pulses',
+              teluguName: 'సేంద్రియ దేశవాళీ పప్పులు',
+              slug: 'organic-pulses',
+              badge: 'Country Dals',
+              description: 'Pesticide-free unpolished Toor & Moong dal.',
+              imageUrl: '/category-pulses.jpg',
+            },
+          ];
+
+    const updateCategoriesList = (newItems: CategoryCardContent[]) => {
+      upd({
+        categories: {
+          ...draft.categories,
+          items: newItems,
+        },
+      });
+    };
+
+    const handleCategoryFieldChange = (index: number, field: keyof CategoryCardContent, val: string) => {
+      const updated = [...categoryItems];
+      updated[index] = { ...updated[index]!, [field]: val };
+      updateCategoriesList(updated);
+    };
+
+    const handleAddCategory = () => {
+      const newCat: CategoryCardContent = {
+        id: `cat-${Date.now()}`,
+        name: 'New Natural Category',
+        teluguName: 'నూతన విభాగం',
+        slug: `category-${Date.now()}`,
+        badge: 'Pure Harvest',
+        description: 'Fresh farm harvested natural foods.',
+        imageUrl: '/category-natural-foods.jpg',
+      };
+      updateCategoriesList([...categoryItems, newCat]);
+    };
+
+    const handleRemoveCategory = (index: number) => {
+      if (categoryItems.length <= 1) {
+        alert('You must have at least one category card.');
+        return;
+      }
+      if (!window.confirm(`Remove category "${categoryItems[index]?.name}"?`)) return;
+      const updated = categoryItems.filter((_, i) => i !== index);
+      updateCategoriesList(updated);
+    };
+
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
         <div style={cardStyle}>
-          {sectionHeader('📦 Product Categories', 'The oil category grid shown on homepage')}
-          <div style={{ padding: '0.75rem', background: '#F5F0EA', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, fontSize: '0.8rem', color: '#6B6358' }}>
-            ℹ️ Categories are managed from the <strong>Products</strong> section. These settings control the section heading and visibility options.
-          </div>
+          {sectionHeader('📦 Browse by Category Section', 'Homepage category showcase with background images & Telugu titles')}
+          
+          <Toggle label="Show Browse by Category section on storefront"
+            checked={draft.categories.enabled}
+            onChange={(v) => upd({ categories: { ...draft.categories, enabled: v } })} />
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <Field label="Section Heading">
+            <Field label="Section Main Heading">
               <input style={inputStyle} type="text" value={draft.categories.heading}
                 onChange={(e) => upd({ categories: { ...draft.categories, heading: e.target.value } })} />
             </Field>
-            <Field label="Subheading">
+            <Field label="Section Subheading">
               <input style={inputStyle} type="text" value={draft.categories.subheading}
                 onChange={(e) => upd({ categories: { ...draft.categories, subheading: e.target.value } })} />
             </Field>
           </div>
-          <Toggle label="Show only currently available oil categories"
-            checked={draft.categories.onlyAvailableOils}
-            onChange={(v) => upd({ categories: { ...draft.categories, onlyAvailableOils: v } })} />
         </div>
 
-        <LivePreview label="Categories Section Preview">
-          <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
-            <h3 style={{ margin: 0, fontSize: '1.2rem', color: G, fontFamily: 'serif' }}>{draft.categories.heading}</h3>
-            <p style={{ margin: '0.3rem 0 0', color: '#7C7267', fontSize: '0.82rem' }}>{draft.categories.subheading}</p>
+        {/* ── Category Cards Editor ── */}
+        <div style={cardStyle}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${BORDER}`, paddingBottom: '0.85rem' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: G }}>
+                Category Cards ({categoryItems.length})
+              </h2>
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#8A8275' }}>
+                Customize titles, badges, and background banner images for each card
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              style={{
+                padding: '0.45rem 1rem',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                backgroundColor: G,
+                color: '#FFF',
+                border: 'none',
+                borderRadius: '0.4rem',
+                cursor: 'pointer',
+              }}
+            >
+              + Add Category
+            </button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.65rem' }}>
-            {[
-              { name: 'Groundnut Oil', telugu: 'వేరుశనగ నూనె', img: '/category-groundnut.jpg' },
-              { name: 'Sesame Gingelly', telugu: 'నువ్వుల నూనె', img: '/category-sesame.jpg' },
-              { name: 'Coconut Oil', telugu: 'కొబ్బరి నూనె', img: '/hero-oil.jpg' },
-              { name: 'Natural Foods', telugu: 'సేంద్రియ ఆహారాలు', img: '/category-natural-foods.jpg' },
-            ].map((c) => (
-              <div key={c.name} style={{ backgroundColor: '#FFF', borderRadius: '0.5rem', border: `1px solid ${BORDER}`, overflow: 'hidden' }}>
-                <div style={{ height: '70px', overflow: 'hidden' }}>
-                  <img src={c.img} alt={c.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {categoryItems.map((cat, idx) => (
+              <div
+                key={cat.id || idx}
+                style={{
+                  border: `1.5px solid ${BORDER}`,
+                  borderRadius: '0.65rem',
+                  padding: '1.1rem',
+                  backgroundColor: '#FAF8F5',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.85rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <span style={{ fontWeight: 800, fontSize: '0.9rem', color: G }}>
+                    #{idx + 1} {cat.name} {cat.teluguName ? `(${cat.teluguName})` : ''}
+                  </span>
+                  <div style={{ display: 'flex', gap: '0.4rem' }}>
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        const updated = [...categoryItems];
+                        const temp = updated[idx - 1]!;
+                        updated[idx - 1] = updated[idx]!;
+                        updated[idx] = temp;
+                        updateCategoriesList(updated);
+                      }}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', borderRadius: '0.3rem', border: `1px solid ${BORDER}`, cursor: idx === 0 ? 'not-allowed' : 'pointer', opacity: idx === 0 ? 0.4 : 1 }}
+                    >
+                      ▲ Up
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === categoryItems.length - 1}
+                      onClick={() => {
+                        const updated = [...categoryItems];
+                        const temp = updated[idx + 1]!;
+                        updated[idx + 1] = updated[idx]!;
+                        updated[idx] = temp;
+                        updateCategoriesList(updated);
+                      }}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', borderRadius: '0.3rem', border: `1px solid ${BORDER}`, cursor: idx === categoryItems.length - 1 ? 'not-allowed' : 'pointer', opacity: idx === categoryItems.length - 1 ? 0.4 : 1 }}
+                    >
+                      ▼ Down
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCategory(idx)}
+                      style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem', color: '#B91C1C', backgroundColor: '#FEE2E2', border: '1px solid #FCA5A5', borderRadius: '0.3rem', cursor: 'pointer', fontWeight: 600 }}
+                    >
+                      ✕ Remove
+                    </button>
+                  </div>
                 </div>
-                <div style={{ padding: '0.4rem', textAlign: 'center' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.72rem', color: G }}>{c.name}</div>
-                  <div style={{ fontSize: '0.65rem', color: '#8A7050' }}>{c.telugu}</div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <Field label="Category Name (English)">
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={cat.name}
+                      onChange={(e) => handleCategoryFieldChange(idx, 'name', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Telugu Name (తెలుగు)">
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={cat.teluguName ?? ''}
+                      placeholder="ఉదా: దేశవాళీ మసాలాలు"
+                      onChange={(e) => handleCategoryFieldChange(idx, 'teluguName', e.target.value)}
+                    />
+                  </Field>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <Field label="Top Badge Pill (e.g. Stone-Ground, Mara Chekku)">
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={cat.badge ?? ''}
+                      onChange={(e) => handleCategoryFieldChange(idx, 'badge', e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Catalog Link / Slug">
+                    <input
+                      style={inputStyle}
+                      type="text"
+                      value={cat.slug}
+                      placeholder="e.g. native-spices"
+                      onChange={(e) => handleCategoryFieldChange(idx, 'slug', e.target.value)}
+                    />
+                  </Field>
+                </div>
+
+                <Field label="Short Description">
+                  <input
+                    style={inputStyle}
+                    type="text"
+                    value={cat.description ?? ''}
+                    placeholder="Short summary under card"
+                    onChange={(e) => handleCategoryFieldChange(idx, 'description', e.target.value)}
+                  />
+                </Field>
+
+                {/* Background Image Picker & Uploader */}
+                <div>
+                  <ImageUploader
+                    label="Background Banner Image (shown behind card top visual)"
+                    value={cat.imageUrl ?? ''}
+                    onChange={(url) => handleCategoryFieldChange(idx, 'imageUrl', url)}
+                  />
+                  {/* Quick Preset Selector Chips */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                    <span style={{ fontSize: '0.72rem', color: '#7C7267', fontWeight: 600 }}>Quick Presets:</span>
+                    {IMAGE_PRESETS.map((p) => (
+                      <button
+                        key={p.url}
+                        type="button"
+                        onClick={() => handleCategoryFieldChange(idx, 'imageUrl', p.url)}
+                        style={{
+                          fontSize: '0.72rem',
+                          padding: '0.2rem 0.55rem',
+                          borderRadius: '9999px',
+                          border: cat.imageUrl === p.url ? `1.5px solid ${GOLD}` : `1px solid ${BORDER}`,
+                          backgroundColor: cat.imageUrl === p.url ? '#FAF5E8' : '#FFFFFF',
+                          color: cat.imageUrl === p.url ? '#8C5E0E' : '#4A4540',
+                          cursor: 'pointer',
+                          fontWeight: cat.imageUrl === p.url ? 700 : 500,
+                        }}
+                      >
+                        {p.icon} {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Live Preview */}
+        <LivePreview label="Live Storefront Category Showcase Preview">
+          <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+            <h3 style={{ margin: 0, fontSize: '1.3rem', color: G, fontFamily: 'serif' }}>{draft.categories.heading}</h3>
+            <p style={{ margin: '0.35rem 0 0', color: '#5C554D', fontSize: '0.85rem' }}>{draft.categories.subheading}</p>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem' }}>
+            {categoryItems.map((c) => (
+              <div
+                key={c.id || c.slug}
+                style={{
+                  backgroundColor: '#FFF',
+                  borderRadius: '14px',
+                  border: `1.5px solid ${BORDER}`,
+                  overflow: 'hidden',
+                  boxShadow: '0 2px 8px rgba(7,51,39,0.04)',
+                }}
+              >
+                <div style={{ height: '80px', position: 'relative', overflow: 'hidden', background: '#F5EFEB' }}>
+                  {c.imageUrl && (
+                    <img
+                      src={c.imageUrl}
+                      alt={c.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                    />
+                  )}
+                  {c.badge && (
+                    <span style={{ position: 'absolute', bottom: '6px', left: '6px', fontSize: '0.62rem', fontWeight: 700, backgroundColor: 'rgba(255,255,255,0.92)', color: G, padding: '0.1rem 0.45rem', borderRadius: '9999px' }}>
+                      ✦ {c.badge}
+                    </span>
+                  )}
+                </div>
+                <div style={{ padding: '0.65rem 0.5rem', textAlign: 'center' }}>
+                  <div style={{ fontWeight: 800, fontSize: '0.8rem', color: G }}>{c.name}</div>
+                  {c.teluguName && <div style={{ fontSize: '0.7rem', color: '#8C5E0E', marginTop: '1px' }}>{c.teluguName}</div>}
+                  {c.description && <div style={{ fontSize: '0.65rem', color: '#6B6358', marginTop: '3px', lineHeight: 1.2 }}>{c.description}</div>}
                 </div>
               </div>
             ))}
