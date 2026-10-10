@@ -204,10 +204,10 @@ describe('LoginPage (Phase 20C)', () => {
     expect(screen.getByRole('button', { name: /hide password/i }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('redirects to /dashboard when already authenticated', () => {
-    mockUseAuth.mockReturnValue({ ...defaultAuth, isAuthenticated: true, user: { id: '1' } });
+  it('redirects to home page when already authenticated as regular user', () => {
+    mockUseAuth.mockReturnValue({ ...defaultAuth, isAuthenticated: true, user: { id: '1', role: 'USER' } });
     renderLogin();
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+    expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
   });
 });
 
@@ -321,10 +321,10 @@ describe('RegisterPage (Phase 20C)', () => {
     expect(passInput.getAttribute('type')).toBe('text');
   });
 
-  it('redirects to /dashboard when already authenticated', () => {
-    mockUseAuth.mockReturnValue({ ...defaultAuth, isAuthenticated: true, user: { id: '1' } });
+  it('redirects to home page when already authenticated as regular user', () => {
+    mockUseAuth.mockReturnValue({ ...defaultAuth, isAuthenticated: true, user: { id: '1', role: 'USER' } });
     renderRegister();
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+    expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
   });
 });
 
@@ -526,8 +526,8 @@ describe('Phase 20D.8.5B: Buy Now Authentication & Redirect Preservation', () =>
     fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
     await waitFor(() => {
-      // Normal login without redirect goes to '/dashboard'
-      expect(mockNavigate).toHaveBeenCalledWith('/dashboard', { replace: true });
+      // Normal login without redirect goes to '/'
+      expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
     });
   });
 
@@ -577,6 +577,21 @@ describe('Phase 20D.8.5B: Buy Now Authentication & Redirect Preservation', () =>
     expect(resolveAuthRedirect('?redirect=https://evil.com', null, '/fallback')).toBe('/fallback');
     expect(resolveAuthRedirect('?redirect=//evil.com', null, '/fallback')).toBe('/fallback');
     expect(resolveAuthRedirect('?redirect=%2Fcheckout%3FbuyNow%3D1', null, '/')).toBe('/checkout?buyNow=1');
+
+    // Role-based destination rules:
+    // Admin directly opens /admin/finance
+    expect(resolveAuthRedirect('', null, 'ADMIN')).toBe('/admin/finance');
+    expect(resolveAuthRedirect('', null, 'SUPER_ADMIN')).toBe('/admin/finance');
+    expect(resolveAuthRedirect('?redirect=/dashboard', null, 'ADMIN')).toBe('/admin/finance');
+
+    // Regular user opens home page (/)
+    expect(resolveAuthRedirect('', null, 'USER')).toBe('/');
+    expect(resolveAuthRedirect('', null, '/')).toBe('/');
+
+    // Regular user attempting to access /admin route is safely routed to /
+    expect(resolveAuthRedirect('?redirect=/admin/orders', null, 'USER')).toBe('/');
+    expect(resolveAuthRedirect('?redirect=/admin/finance', null, 'USER')).toBe('/');
+    expect(resolveAuthRedirect('?redirect=/admin/invoices', null, 'USER')).toBe('/');
   });
 });
 

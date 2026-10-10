@@ -176,7 +176,7 @@ function OrderCard({ order, onStatusChanged }: OrderCardProps) {
             padding: '0.1rem 0.45rem',
             borderRadius: '6px',
           }}>
-            #{order.orderNumber}
+            <span>#</span><span>{order.orderNumber}</span>
           </span>
           <StatusBadge status={order.status} />
         </div>
@@ -186,11 +186,11 @@ function OrderCard({ order, onStatusChanged }: OrderCardProps) {
       {/* CUSTOMER INFO ROW */}
       <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', marginBottom: '0.45rem', flexWrap: 'wrap', fontSize: '0.82rem' }}>
         <span style={{ fontWeight: 700, color: '#1C1917' }}>
-          👤 {customerName}
+          <span>👤 </span><span>{customerName}</span>
         </span>
         {order.customer?.email && (
           <span style={{ color: '#6A665E', fontSize: '0.76rem' }}>
-            ({order.customer.email})
+            (<span>{order.customer.email}</span>)
           </span>
         )}
         <span style={{ color: '#8A8275', fontSize: '0.76rem' }}>

@@ -10,6 +10,7 @@ import { AdminLayout } from '../components/AdminLayout';
 import { ThemeProvider } from '../context/ThemeContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { MobileBottomNav } from '../components/MobileBottomNav';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import { UserRole } from '@vishkaraa/types';
 
 // ─── Pages (lazy-loaded for code splitting) ───────────────────────────────────
@@ -100,125 +101,127 @@ function AppRouter(): React.ReactElement {
         </div>
       }
     >
-      <Routes>
-        {/* ── Public Routes ── */}
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/health" element={<HealthPage />} />
-        <Route path="/unauthorized" element={<UnauthorizedPage />} />
-        <Route path="/help" element={<HelpCenterPage />} />
-        <Route path="/help/:topic" element={<HelpCenterPage />} />
-        <Route path="/policies/:topic" element={<HelpCenterPage />} />
+      <ErrorBoundary>
+        <Routes>
+          {/* ── Public Routes ── */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/health" element={<HealthPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/help" element={<HelpCenterPage />} />
+          <Route path="/help/:topic" element={<HelpCenterPage />} />
+          <Route path="/policies/:topic" element={<HelpCenterPage />} />
 
-        {/* ── Authenticated User Routes ── */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/notifications"
-          element={
-            <ProtectedRoute>
-              <NotificationsPage />
-            </ProtectedRoute>
-          }
-        />
+          {/* ── Authenticated User Routes ── */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Effective Access Inspection Route ── */}
-        <Route
-          element={
-            <ProtectedRoute requiredRole={UserRole.ADMIN}>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="/permissions" element={<PermissionsInspectionPage />} />
-        </Route>
+          {/* ── Effective Access Inspection Route ── */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole={UserRole.ADMIN}>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/permissions" element={<PermissionsInspectionPage />} />
+          </Route>
 
-        {/* ── Admin Routes ── */}
-        <Route
-          element={
-            <ProtectedRoute requiredRole={UserRole.ADMIN}>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="/admin" element={<AdminDashboardPage />} />
-          <Route path="/admin/catalog" element={<AdminCatalogPage />} />
-          <Route path="/admin/catalog/products/new" element={<AdminProductDetailPage />} />
-          <Route path="/admin/catalog/products/:id" element={<AdminProductDetailPage />} />
-          <Route path="/admin/orders" element={<AdminOrdersPage />} />
-          <Route path="/admin/orders/:id" element={<AdminOrderDetailPage />} />
-          <Route path="/admin/invoices" element={<AdminInvoicesPage />} />
-          <Route path="/admin/invoices/:id" element={<AdminInvoiceDetailPage />} />
-          <Route path="/admin/shipments" element={<AdminShipmentsPage />} />
-          <Route path="/admin/shipments/:id" element={<AdminShipmentDetailPage />} />
-          <Route path="/admin/expenses" element={<AdminExpensesPage />} />
-          <Route path="/admin/finance" element={<AdminFinanceReportsPage />} />
-          <Route path="/admin/finance/reports" element={<AdminFinanceReportsPage />} />
-          <Route path="/admin/users" element={<AdminUsersPage />} />
-          <Route path="/admin/content" element={<AdminContentPage />} />
-          <Route path="/admin/settings" element={<AdminSettingsPage />} />
-          <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
-          <Route path="/admin/permissions" element={<PermissionsInspectionPage />} />
-        </Route>
+          {/* ── Admin Routes ── */}
+          <Route
+            element={
+              <ProtectedRoute requiredRole={UserRole.ADMIN}>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+            <Route path="/admin/catalog/products/new" element={<AdminProductDetailPage />} />
+            <Route path="/admin/catalog/products/:id" element={<AdminProductDetailPage />} />
+            <Route path="/admin/orders" element={<AdminOrdersPage />} />
+            <Route path="/admin/orders/:id" element={<AdminOrderDetailPage />} />
+            <Route path="/admin/invoices" element={<AdminInvoicesPage />} />
+            <Route path="/admin/invoices/:id" element={<AdminInvoiceDetailPage />} />
+            <Route path="/admin/shipments" element={<AdminShipmentsPage />} />
+            <Route path="/admin/shipments/:id" element={<AdminShipmentDetailPage />} />
+            <Route path="/admin/expenses" element={<AdminExpensesPage />} />
+            <Route path="/admin/finance" element={<AdminFinanceReportsPage />} />
+            <Route path="/admin/finance/reports" element={<AdminFinanceReportsPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/admin/content" element={<AdminContentPage />} />
+            <Route path="/admin/settings" element={<AdminSettingsPage />} />
+            <Route path="/admin/notifications" element={<AdminNotificationsPage />} />
+            <Route path="/admin/permissions" element={<PermissionsInspectionPage />} />
+          </Route>
 
-        {/* ── Public Catalog & Cart Routes ── */}
-        <Route path="/products" element={<CatalogPage />} />
-        <Route path="/products/:slug" element={<ProductDetailPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
+          {/* ── Public Catalog & Cart Routes ── */}
+          <Route path="/products" element={<CatalogPage />} />
+          <Route path="/products/:slug" element={<ProductDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
 
-        {/* ── User Order & Checkout Routes (Requires Authentication) ── */}
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <CheckoutPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <OrdersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders/:orderNumber"
-          element={
-            <ProtectedRoute>
-              <OrderDetailPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/account/invoices/:invoiceId"
-          element={
-            <ProtectedRoute>
-              <InvoiceDetailPage />
-            </ProtectedRoute>
-          }
-        />
+          {/* ── User Order & Checkout Routes (Requires Authentication) ── */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <OrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders/:orderNumber"
+            element={
+              <ProtectedRoute>
+                <OrderDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/account/invoices/:invoiceId"
+            element={
+              <ProtectedRoute>
+                <InvoiceDetailPage />
+              </ProtectedRoute>
+            }
+          />
 
-        {/* ── Catch All ── */}
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+          {/* ── Catch All ── */}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </ErrorBoundary>
       <MobileBottomNav />
     </Suspense>
   );

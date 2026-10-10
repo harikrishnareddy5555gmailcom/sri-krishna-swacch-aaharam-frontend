@@ -68,12 +68,10 @@ const FIELD_OTP = 'login-otp';
 
 /* ─── LoginPage ──────────────────────────────────────────────────────────── */
 export default function LoginPage(): React.ReactElement {
-  const { login, loginWithPhoneOtp, loginWithGoogle, isAuthenticated } = useAuth();
+  const { login, loginWithPhoneOtp, loginWithGoogle, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Safe redirect resolution: prioritizes ?redirect=, then location.state.from (with path, search & hash), fallback /dashboard
-  const from: string = resolveAuthRedirect(location.search, location.state, '/dashboard');
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || new URLSearchParams(location.search).get('redirect') || '/dashboard';
 
   // Feature flags
   const [featureFlags, setFeatureFlags] = useState({
@@ -144,10 +142,11 @@ export default function LoginPage(): React.ReactElement {
 
   // Redirect if already authenticated
   useEffect(() => {
-    if (isAuthenticated) {
-      void navigate(from, { replace: true });
+    if (isAuthenticated && user) {
+      const target = resolveAuthRedirect(location.search, location.state, user.role);
+      void navigate(target, { replace: true });
     }
-  }, [isAuthenticated, navigate, from]);
+  }, [isAuthenticated, user, navigate, location.search, location.state]);
 
   const handleQuickFill = (roleEmail: string, rolePass: string): void => {
     setEmail(roleEmail);
@@ -205,8 +204,10 @@ export default function LoginPage(): React.ReactElement {
 
       setIsSubmitting(true);
       try {
-        await login(emailTrimmed, password);
-        void navigate(from, { replace: true });
+        const loggedInUser = await login(emailTrimmed, password);
+        const role = loggedInUser?.role || user?.role;
+        const target = resolveAuthRedirect(location.search, location.state, role);
+        void navigate(target, { replace: true });
       } catch (err: unknown) {
         const raw = err instanceof Error ? err.message : '';
         const message =
@@ -218,7 +219,7 @@ export default function LoginPage(): React.ReactElement {
         setIsSubmitting(false);
       }
     },
-    [email, password, isSubmitting, login, from, navigate],
+    [email, password, isSubmitting, login, location.search, location.state, navigate, user],
   );
 
   /* ── Phone OTP: Request OTP ─────────────────────────────────────────── */
@@ -264,11 +265,13 @@ export default function LoginPage(): React.ReactElement {
 
     setIsSubmitting(true);
     try {
-      await loginWithPhoneOtp({
+      const loggedInUser = await loginWithPhoneOtp({
         phone: cleanPhone,
         otp: otpCode.trim(),
       });
-      void navigate(from, { replace: true });
+      const role = loggedInUser?.role || user?.role;
+      const target = resolveAuthRedirect(location.search, location.state, role);
+      void navigate(target, { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Invalid or expired OTP code.');
     } finally {
@@ -284,8 +287,10 @@ export default function LoginPage(): React.ReactElement {
     setInfoNotice(null);
     try {
       // In zero-cost development, authenticate with Google test profile
-      await loginWithGoogle('mock_google_customer');
-      void navigate(from, { replace: true });
+      const loggedInUser = await loginWithGoogle('mock_google_customer');
+      const role = loggedInUser?.role || user?.role;
+      const target = resolveAuthRedirect(location.search, location.state, role);
+      void navigate(target, { replace: true });
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Google authentication failed.');
     } finally {

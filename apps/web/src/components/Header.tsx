@@ -80,11 +80,14 @@ export function Header({ skipTargetId = 'main-content' }: HeaderProps = {}): Rea
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [accountDropdownOpen]);
 
-  const handleLogout = (): void => {
-    void logout();
-    void navigate('/');
+  const handleLogout = async (): Promise<void> => {
     setMobileMenuOpen(false);
     setAccountDropdownOpen(false);
+    try {
+      await logout();
+    } finally {
+      navigate('/', { replace: true });
+    }
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

@@ -425,34 +425,67 @@ export function WishlistPage(): React.ReactElement {
                   </div>
 
                   {/* Actions */}
-                  <div className="wishlist-card-actions" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem' }}>
-                    <button
-                      type="button"
-                      className="btn-wishlist-cart"
-                      disabled={movingId === item.id}
-                      onClick={() => handleMoveToCart(item)}
-                      style={{
-                        padding: '0.65rem',
-                        minHeight: '44px',
-                        background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
-                        color: '#FFFDF9',
-                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
-                        borderRadius: '9999px',
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
-                        cursor: movingId === item.id ? 'not-allowed' : 'pointer',
-                        opacity: movingId === item.id ? 0.7 : 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.375rem',
-                        boxShadow: '0 4px 12px rgba(7, 51, 39, 0.14)',
-                        transition: 'all 0.2s ease',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {movingId === item.id ? 'Moving...' : 'Move to Cart'}
-                    </button>
+                  <div className="wishlist-card-actions" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.5rem' }}>
+                      <button
+                        type="button"
+                        className="btn-wishlist-cart"
+                        disabled={movingId === item.id}
+                        onClick={() => handleMoveToCart(item)}
+                        style={{
+                          padding: '0.65rem',
+                          minHeight: '44px',
+                          background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+                          color: '#FFFDF9',
+                          border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                          borderRadius: '9999px',
+                          fontSize: '0.85rem',
+                          fontWeight: 700,
+                          cursor: movingId === item.id ? 'not-allowed' : 'pointer',
+                          opacity: movingId === item.id ? 0.7 : 1,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.375rem',
+                          boxShadow: '0 4px 12px rgba(7, 51, 39, 0.14)',
+                          transition: 'all 0.2s ease',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {movingId === item.id ? 'Moving...' : 'Move to Cart'}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-wishlist-remove"
+                        onClick={() => removeFromWishlist(item.id, item.productId)}
+                        aria-label={`Remove ${productTitle} item`}
+                        title="Remove from wishlist"
+                        style={{
+                          padding: '0.65rem 0.85rem',
+                          minHeight: '44px',
+                          background: '#FFF5F5',
+                          color: '#C53030',
+                          border: '1.5px solid #FED7D7',
+                          borderRadius: '9999px',
+                          fontSize: '0.825rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '0.35rem',
+                          transition: 'all 0.15s ease',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                        <span>Remove</span>
+                      </button>
+                    </div>
 
                     {product?.slug && (
                       <Link

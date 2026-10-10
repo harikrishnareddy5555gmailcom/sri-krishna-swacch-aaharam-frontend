@@ -112,7 +112,7 @@ export default function RegisterPage(): React.ReactElement {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTarget = resolveAuthRedirect(location.search, location.state, '/dashboard');
+  const redirectTarget = resolveAuthRedirect(location.search, location.state, '/');
 
   // Feature flags
   const [featureFlags, setFeatureFlags] = useState({

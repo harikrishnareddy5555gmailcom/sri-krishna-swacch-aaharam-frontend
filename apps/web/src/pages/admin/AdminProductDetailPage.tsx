@@ -6,23 +6,16 @@ import {
   createCategory,
   createProduct,
   updateProduct,
-  publishProduct,
-  createVariant,
-  updateVariant,
   addProductMedia,
   removeProductMedia,
-  getPresignedUploadUrl,
-  uploadFileToPresignedUrl,
   uploadProductMediaDirect,
   deleteProductMediaDirect,
   getVariantInventory,
-  increaseVariantStock,
   nameToSlug,
   rupeesToPaise,
   paiseToRupees,
   calculateDiscountAmount,
   calculateDiscountPercentage,
-  formatPrice,
 } from '../../api/catalog.js';
 import { Button } from '../../components/Button.js';
 import { Card } from '../../components/Card.js';
@@ -85,7 +78,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
   const [showNewSubcatInput, setShowNewSubcatInput] = useState(false);
   const [newSubcatName, setNewSubcatName] = useState('');
   const [isCreatingCategory, setIsCreatingCategory] = useState(false);
-  const [categorySearchQuery, setCategorySearchQuery] = useState('');
+  const [categorySearchQuery] = useState('');
 
   // Form Fields
   // Section A: Name
@@ -113,6 +106,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
   // Section F: Uses & Features
   const [usesAndFeatures, setUsesAndFeatures] = useState<string[]>([]);
   const [newPointInput, setNewPointInput] = useState('');
+  const [videoUrl, setVideoUrl] = useState('');
 
   // Section G: Stock & Low-stock threshold
   const [stockQuantity, setStockQuantity] = useState<string>('50');
@@ -134,7 +128,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
   const [productStatus, setProductStatus] = useState<'DRAFT' | 'ACTIVE' | 'ARCHIVED'>('DRAFT');
 
   // Existing variants (for edit mode)
-  const [existingVariants, setExistingVariants] = useState<VariantItem[]>([]);
+  const [, setExistingVariants] = useState<VariantItem[]>([]);
   const [primaryVariantId, setPrimaryVariantId] = useState<string | null>(null);
 
   // Track if form is modified
@@ -176,6 +170,9 @@ export default function AdminProductDetailPage(): React.ReactElement {
       }
       if (meta.lowStockThreshold !== undefined) {
         setLowStockThreshold(String(meta.lowStockThreshold));
+      }
+      if (typeof meta.videoUrl === 'string') {
+        setVideoUrl(meta.videoUrl);
       }
 
       // Category / Subcategory hierarchy
@@ -761,6 +758,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
         packageSize: allSizesString || packageSize.trim(),
         usesAndFeatures: usesAndFeatures.filter((p) => p.trim().length > 0),
         lowStockThreshold: thresholdNum,
+        videoUrl: videoUrl.trim(),
       };
 
       let productId = id;
@@ -1455,6 +1453,39 @@ export default function AdminProductDetailPage(): React.ReactElement {
                 {fieldErrors.description && (
                   <span className="field-error-msg">{fieldErrors.description}</span>
                 )}
+              </div>
+            </Card>
+
+            {/* ── Product Video (YouTube / Direct Video) ── */}
+            <Card padding="lg" className="editor-card">
+              <div className="section-head">
+                <span className="step-badge" style={{ background: '#C48B28', color: '#FFFFFF' }}>▶</span>
+                <div>
+                  <h2 className="section-title">Product Video (YouTube / Video Link)</h2>
+                  <p className="section-desc">
+                    Embed a YouTube video or direct video link to show traditional cold-pressing, extraction, or usage on the customer product page.
+                  </p>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="edit-video-url" className="field-label">
+                  Video URL (YouTube or Direct Video)
+                </label>
+                <input
+                  id="edit-video-url"
+                  type="url"
+                  className="text-input"
+                  value={videoUrl}
+                  onChange={(e) => {
+                    setVideoUrl(e.target.value);
+                    setIsDirty(true);
+                  }}
+                  placeholder="e.g. https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                />
+                <span className="field-hint">
+                  Paste any YouTube link (watch URL, share shortlink, or embed URL). It will automatically render responsively on the product page.
+                </span>
               </div>
             </Card>
 

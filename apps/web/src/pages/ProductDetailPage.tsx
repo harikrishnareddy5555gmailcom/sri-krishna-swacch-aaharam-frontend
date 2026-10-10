@@ -6,7 +6,79 @@ import {
   formatPrice,
   calculateDiscountPercentage,
   calculateDiscountAmount,
+  subscribeToStockUpdates,
 } from '../api/catalog.js';
+
+function getYouTubeEmbedUrl(url?: string): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (match && match[1]) {
+    return `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1`;
+  }
+  return null;
+}
+
+function triggerFlyToCartAnimation(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    const mainImg = document.getElementById('pdp-main-image') as HTMLImageElement | null;
+    if (!mainImg) return;
+
+    const cartTarget =
+      document.querySelector('#header-cart-icon') ||
+      document.querySelector('[data-testid="header-cart"]') ||
+      document.querySelector('a[href="/cart"]') ||
+      document.querySelector('.header-cart-btn');
+
+    const startRect = mainImg.getBoundingClientRect();
+    const endX = cartTarget ? cartTarget.getBoundingClientRect().left + 15 : window.innerWidth - 45;
+    const endY = cartTarget ? cartTarget.getBoundingClientRect().top + 15 : 25;
+
+    const flyer = document.createElement('img');
+    flyer.src = mainImg.src;
+    flyer.style.position = 'fixed';
+    flyer.style.left = `${startRect.left}px`;
+    flyer.style.top = `${startRect.top}px`;
+    flyer.style.width = `${startRect.width}px`;
+    flyer.style.height = `${startRect.height}px`;
+    flyer.style.objectFit = 'contain';
+    flyer.style.borderRadius = '16px';
+    flyer.style.zIndex = '99999';
+    flyer.style.pointerEvents = 'none';
+    flyer.style.transition = 'all 0.65s cubic-bezier(0.2, 0.8, 0.2, 1)';
+    flyer.style.boxShadow = '0 12px 28px rgba(196, 139, 40, 0.45)';
+    flyer.style.border = '2px solid #C48B28';
+    flyer.style.backgroundColor = '#FFFFFF';
+
+    document.body.appendChild(flyer);
+    void flyer.offsetWidth;
+
+    requestAnimationFrame(() => {
+      flyer.style.left = `${endX - 20}px`;
+      flyer.style.top = `${endY - 20}px`;
+      flyer.style.width = '36px';
+      flyer.style.height = '36px';
+      flyer.style.opacity = '0.2';
+      flyer.style.transform = 'scale(0.2) rotate(15deg)';
+    });
+
+    setTimeout(() => {
+      if (flyer.parentNode) {
+        flyer.parentNode.removeChild(flyer);
+      }
+      if (cartTarget) {
+        (cartTarget as HTMLElement).style.transition = 'transform 0.15s ease';
+        (cartTarget as HTMLElement).style.transform = 'scale(1.25)';
+        setTimeout(() => {
+          (cartTarget as HTMLElement).style.transform = 'scale(1)';
+        }, 160);
+      }
+    }, 660);
+  } catch {
+    // Graceful fallback
+  }
+}
 import { useCartSafe } from '../cart/CartContext.js';
 import { useWishlist } from '../wishlist/WishlistContext.js';
 import { Header, Footer } from '../components/index.js';
@@ -40,7 +112,6 @@ export default function ProductDetailPage(): React.ReactElement {
   const [error, setError] = useState<string | null>(null);
 
   const cartContext = useCartSafe();
-  const itemCount = cartContext?.itemCount ?? 0;
   const { isWishlisted, addToWishlist, removeFromWishlist, items: wishlistItems } = useWishlist();
   const { formatDualPrice } = useCurrency();
   const [quantity, setQuantity] = useState(1);
@@ -49,6 +120,13 @@ export default function ProductDetailPage(): React.ReactElement {
   const [addErrorMessage, setAddErrorMessage] = useState<string | null>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  const isVariantOutOfStock = Boolean(
+    product?.isOutOfStock ||
+    selectedVariant?.isOutOfStock ||
+    ((selectedVariant as any)?.availableStock !== undefined && (selectedVariant as any).availableStock <= 0)
+  );
+  const productVideoUrl = typeof product?.metadata?.['videoUrl'] === 'string' ? product.metadata['videoUrl'].trim() : '';
 
   // Monitor scroll to display bottom sticky purchase bar
   useEffect(() => {
@@ -87,6 +165,7 @@ export default function ProductDetailPage(): React.ReactElement {
     setAddErrorMessage(null);
     try {
       await cartContext.addToCart(product.id, variantToUse.id, quantity);
+      triggerFlyToCartAnimation();
       if (goToCart) {
         void navigate('/cart');
       } else {
@@ -137,6 +216,50 @@ export default function ProductDetailPage(): React.ReactElement {
     const handleStockUpdate = () => {
       setStockSyncVersion((v) => v + 1);
     };
+
+    const unsubscribe = subscribeToStockUpdates((payload) => {
+      // 1. Immediately update variant and product in memory with 0ms latency
+      setProduct((prevProduct) => {
+        if (!prevProduct) return prevProduct;
+        const updatedVariants = prevProduct.variants.map((v) => {
+          if (v.id === payload.variantId) {
+            const isOutOfStock = payload.quantity !== undefined ? payload.quantity <= 0 : Boolean(v.isOutOfStock);
+            return {
+              ...v,
+              isOutOfStock,
+              availableStock: payload.quantity !== undefined ? payload.quantity : (v as any).availableStock,
+              price: payload.price !== undefined ? payload.price : v.price,
+            };
+          }
+          return v;
+        });
+
+        const anyInStock = updatedVariants.some(
+          (v) => !v.isOutOfStock && ((v as any).availableStock === undefined || (v as any).availableStock > 0),
+        );
+
+        return {
+          ...prevProduct,
+          variants: updatedVariants,
+          isOutOfStock: !anyInStock,
+        };
+      });
+
+      setSelectedVariant((prevVariant) => {
+        if (!prevVariant || prevVariant.id !== payload.variantId) return prevVariant;
+        const isOutOfStock = payload.quantity !== undefined ? payload.quantity <= 0 : Boolean(prevVariant.isOutOfStock);
+        return {
+          ...prevVariant,
+          isOutOfStock,
+          availableStock: payload.quantity !== undefined ? payload.quantity : (prevVariant as any).availableStock,
+          price: payload.price !== undefined ? payload.price : prevVariant.price,
+        };
+      });
+
+      // 2. Also increment stockSyncVersion to trigger background verification fetch
+      setStockSyncVersion((v) => v + 1);
+    });
+
     window.addEventListener('catalog:stock-updated', handleStockUpdate);
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'sksa_stock_last_updated') {
@@ -145,6 +268,7 @@ export default function ProductDetailPage(): React.ReactElement {
     };
     window.addEventListener('storage', handleStorage);
     return () => {
+      unsubscribe();
       window.removeEventListener('catalog:stock-updated', handleStockUpdate);
       window.removeEventListener('storage', handleStorage);
     };
@@ -426,24 +550,56 @@ export default function ProductDetailPage(): React.ReactElement {
               </ol>
             </nav></div>
 
-            <Link
-              to="/cart"
-              id="pdp-cart-link"
-              className="pdp-cart-badge"
-              aria-label={`View cart with ${itemCount} items`}
+            {/* Top Right: Wishlist Button */}
+            <button
+              id="pdp-btn-wishlist"
+              type="button"
+              aria-label={isWishlisted(product.id, selectedVariant?.id) ? 'Remove from wishlist' : 'Save to wishlist'}
+              title={isWishlisted(product.id, selectedVariant?.id) ? 'Saved in Wishlist' : 'Save to Wishlist'}
+              onClick={() => {
+                const wishlisted = isWishlisted(product.id, selectedVariant?.id);
+                if (wishlisted) {
+                  const match = wishlistItems.find(
+                    (w) => w.productId === product.id && (selectedVariant ? w.variantId === selectedVariant.id : true),
+                  );
+                  if (match) void removeFromWishlist(match.id, product.id);
+                } else {
+                  void addToWishlist(
+                    { productId: product.id, variantId: selectedVariant?.id },
+                    {
+                      id: product.id,
+                      title: product.name,
+                      slug: product.slug,
+                      price: selectedVariant?.price ?? 0,
+                      compareAtPrice: selectedVariant?.compareAtPrice,
+                      primaryImage: currentImage?.url,
+                    },
+                  );
+                }
+              }}
               style={{
-                backgroundColor: 'var(--color-primary-50)',
-                color: 'var(--color-primary-800)',
-                border: '1px solid var(--color-primary-200)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
                 padding: '0.35rem 0.85rem',
-                borderRadius: 'var(--radius-full)',
-                fontSize: '0.85rem',
-                fontWeight: 600,
-                textDecoration: 'none',
+                borderRadius: '9999px',
+                border: '1.5px solid #E8DFD1',
+                backgroundColor: isWishlisted(product.id, selectedVariant?.id) ? '#fef2f2' : '#ffffff',
+                color: '#073327',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                transition: 'all 0.15s ease',
               }}
             >
-              🛒 Cart ({itemCount})
-            </Link>
+              <WishlistHeartIcon
+                size={18}
+                filled={isWishlisted(product.id, selectedVariant?.id)}
+                color="#073327"
+              />
+              <span>{isWishlisted(product.id, selectedVariant?.id) ? 'Saved' : 'Wishlist'}</span>
+            </button>
           </div>
 
           {/* ── Main Two-Column Product Layout ── */}
@@ -567,10 +723,10 @@ export default function ProductDetailPage(): React.ReactElement {
                   aria-label="Product thumbnails"
                   style={{
                     display: 'flex',
-                    gap: '0.75rem',
-                    marginTop: '1rem',
+                    gap: '0.5rem',
+                    marginTop: '0.65rem',
                     overflowX: 'auto',
-                    paddingBottom: '0.5rem',
+                    paddingBottom: '0.35rem',
                   }}
                 >
                   {allMedia.map((media, index) => (
@@ -583,11 +739,11 @@ export default function ProductDetailPage(): React.ReactElement {
                       aria-selected={index === activeImageIndex}
                       aria-label={`View image ${index + 1}`}
                       style={{
-                        width: '74px',
-                        height: '74px',
-                        borderRadius: 'var(--radius-lg)',
+                        width: '52px',
+                        height: '52px',
+                        borderRadius: '10px',
                         border: index === activeImageIndex ? '2px solid #C48B28' : '1.5px solid #E8DFD1',
-                        padding: '4px',
+                        padding: '2px',
                         backgroundColor: '#ffffff',
                         cursor: 'pointer',
                         flexShrink: 0,
@@ -665,23 +821,23 @@ export default function ProductDetailPage(): React.ReactElement {
                 <span>No customer reviews yet.</span>
               </div>
 
-              {/* Pricing Section */}
-              {selectedVariant && (
+              {/* Pricing Section (Compact & Sleek) */}
+              {selectedVariant ? (
                 <div
                   style={{
                     background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-                    borderRadius: '16px',
-                    padding: '1.25rem 1.5rem',
+                    borderRadius: '12px',
+                    padding: '0.75rem 1rem',
                     border: '1.5px solid #E8DFD1',
-                    marginBottom: '1.5rem',
+                    marginBottom: '0.85rem',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.85rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <div
                       id="pdp-selling-price"
                       style={{
-                        fontSize: '2.1rem',
+                        fontSize: '1.75rem',
                         fontWeight: 900,
                         color: '#073327',
                         fontFamily: 'var(--font-family-display)',
@@ -689,76 +845,68 @@ export default function ProductDetailPage(): React.ReactElement {
                     >
                       {formatDualPrice(selectedVariant.price)}
                     </div>
-                    {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
+                    {Boolean(selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price) && (
                       <div
                         id="pdp-mrp"
                         style={{
                           textDecoration: 'line-through',
                           color: '#7C8A82',
-                          fontSize: '1.1rem',
+                          fontSize: '0.95rem',
                         }}
                       >
-                        MRP: {formatPrice(selectedVariant.compareAtPrice, selectedVariant.currency)}
+                        MRP: {formatPrice(selectedVariant.compareAtPrice!, selectedVariant.currency)}
                       </div>
                     )}
-                    {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
+                    {Boolean(selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price) && (
                       <span
                         id="pdp-discount-badge"
                         className="badge-discount-tag"
                         style={{
-                          fontSize: '0.8rem',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
-                          padding: '0.25rem 0.65rem',
+                          padding: '0.2rem 0.55rem',
                           background: 'linear-gradient(135deg, #C48B28 0%, #9B6717 100%)',
                           color: '#FFFFFF',
                           borderRadius: '9999px',
                           boxShadow: '0 2px 6px rgba(196,139,40,0.25)',
                         }}
                       >
-                        {calculateDiscountPercentage(selectedVariant.compareAtPrice, selectedVariant.price)}% OFF
+                        {calculateDiscountPercentage(selectedVariant.compareAtPrice!, selectedVariant.price)}% OFF
                       </span>
                     )}
                   </div>
 
-                  {selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price && (
-                    <div id="pdp-savings-note" style={{ fontSize: '0.825rem', color: '#047857', fontWeight: 700, marginTop: '0.35rem' }}>
-                      You save: {formatPrice(calculateDiscountAmount(selectedVariant.compareAtPrice, selectedVariant.price), selectedVariant.currency)} ({calculateDiscountPercentage(selectedVariant.compareAtPrice, selectedVariant.price)}%)
+                  {Boolean(selectedVariant.compareAtPrice && selectedVariant.compareAtPrice > selectedVariant.price) && (
+                    <div id="pdp-savings-note" style={{ fontSize: '0.78rem', color: '#047857', fontWeight: 700, marginTop: '0.25rem' }}>
+                      You save: {formatPrice(calculateDiscountAmount(selectedVariant.compareAtPrice!, selectedVariant.price), selectedVariant.currency)} ({calculateDiscountPercentage(selectedVariant.compareAtPrice!, selectedVariant.price)}%)
                     </div>
                   )}
 
-                  <div style={{ fontSize: '0.75rem', color: '#6B7280', marginTop: '0.3rem' }}>
+                  <div style={{ fontSize: '0.7rem', color: '#6B7280', marginTop: '0.25rem' }}>
                     Inclusive of all taxes • Free Shipping above ₹999
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Package size and stock bar */}
+              {Boolean(selectedVariant) && (
+                <div key="pkg-size-stock" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <div className="detail-package-size-badge" style={{ fontSize: '0.8rem', fontWeight: 700, color: '#7A5210', background: 'rgba(196, 139, 40, 0.08)', padding: '0.25rem 0.75rem', borderRadius: '9999px', border: '1px solid rgba(196, 139, 40, 0.25)' }}>
+                    Package Size: {selectedVariant?.packageSize || selectedVariant?.name || 'Standard'}
+                  </div>
+                  <div id="pdp-stock-status" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: isVariantOutOfStock ? '#fff1f2' : product.isLowStock ? '#fef3c7' : 'rgba(4, 120, 87, 0.08)', color: isVariantOutOfStock ? '#be123c' : product.isLowStock ? '#b45309' : '#047857', border: isVariantOutOfStock ? '1px solid #fecdd3' : product.isLowStock ? '1px solid #fde68a' : '1px solid rgba(4, 120, 87, 0.22)', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.8rem', fontWeight: 700 }}>
+                    {isVariantOutOfStock ? '✕ Out of Stock' : product.isLowStock ? '⚡ Only a few left in stock — order soon' : '✓ In Stock & Ready to Dispatch'}
                   </div>
                 </div>
               )}
 
-              {/* Package Size Badge */}
-              {typeof product.metadata?.['packageSize'] === 'string' ? (
-                <div
-                  className="detail-package-size-badge"
-                  style={{
-                    display: 'inline-block',
-                    marginBottom: '1.25rem',
-                    fontSize: '0.825rem',
-                    fontWeight: 700,
-                    color: '#7A5210',
-                    background: 'rgba(196, 139, 40, 0.08)',
-                    padding: '0.25rem 0.75rem',
-                    borderRadius: '9999px',
-                    border: '1px solid rgba(196, 139, 40, 0.25)',
-                  }}
-                >
-                  Package Size: {product.metadata['packageSize']}
-                </div>
-              ) : null}
-
               {/* Variant Selector Cards (Amazon & Flipkart style) */}
               {product.variants.length > 1 && (
-                <div style={{ marginBottom: '1.5rem' }}>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#073327', marginBottom: '0.65rem' }}>
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#073327', marginBottom: '0.5rem' }}>
                     Select Size &amp; Packaging:
                   </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.65rem' }}>
                     {product.variants.map((v) => {
                       const isSelected = selectedVariant?.id === v.id;
                       const discount = calculateDiscountPercentage(v.compareAtPrice, v.price);
@@ -772,8 +920,8 @@ export default function ProductDetailPage(): React.ReactElement {
                           onClick={() => handleSelectVariant(v)}
                           style={{
                             textAlign: 'left',
-                            padding: '0.85rem 1rem',
-                            borderRadius: '14px',
+                            padding: '0.75rem 0.85rem',
+                            borderRadius: '12px',
                             border: isSelected ? '2px solid #C48B28' : '1.5px solid #E8DFD1',
                             background: isSelected ? 'linear-gradient(180deg, #FFFFFF 0%, #FAF6EE 100%)' : '#FFFFFF',
                             cursor: 'pointer',
@@ -785,7 +933,7 @@ export default function ProductDetailPage(): React.ReactElement {
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span
                               style={{
-                                fontSize: '0.95rem',
+                                fontSize: '0.9rem',
                                 fontWeight: 800,
                                 color: isSelected ? '#073327' : 'var(--color-text)',
                                 textDecoration: isVarOutOfStock ? 'line-through' : 'none',
@@ -796,12 +944,12 @@ export default function ProductDetailPage(): React.ReactElement {
                             {isSelected && (
                               <span
                                 style={{
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.68rem',
                                   color: '#7A5210',
                                   fontWeight: 700,
                                   background: 'rgba(196, 139, 40, 0.12)',
                                   border: '1px solid rgba(196, 139, 40, 0.3)',
-                                  padding: '0.1rem 0.5rem',
+                                  padding: '0.08rem 0.45rem',
                                   borderRadius: '9999px',
                                 }}
                               >
@@ -811,11 +959,11 @@ export default function ProductDetailPage(): React.ReactElement {
                             {isVarOutOfStock && (
                               <span
                                 style={{
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.68rem',
                                   color: '#be123c',
                                   fontWeight: 700,
                                   background: '#ffe4e6',
-                                  padding: '0.1rem 0.4rem',
+                                  padding: '0.08rem 0.4rem',
                                   borderRadius: '9999px',
                                 }}
                               >
@@ -823,10 +971,10 @@ export default function ProductDetailPage(): React.ReactElement {
                               </span>
                             )}
                           </div>
-                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
+                          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem', marginTop: '0.3rem', flexWrap: 'wrap' }}>
                             <span
                               style={{
-                                fontSize: '1.05rem',
+                                fontSize: '1rem',
                                 fontWeight: 900,
                                 color: isSelected ? '#073327' : '#1C3B2B',
                                 textDecoration: isVarOutOfStock ? 'line-through' : 'none',
@@ -837,12 +985,12 @@ export default function ProductDetailPage(): React.ReactElement {
                             {discount > 0 && !isVarOutOfStock && (
                               <span
                                 style={{
-                                  fontSize: '0.7rem',
+                                  fontSize: '0.68rem',
                                   color: '#9B6717',
                                   fontWeight: 700,
                                   background: 'rgba(196, 139, 40, 0.1)',
                                   border: '1px solid rgba(196, 139, 40, 0.2)',
-                                  padding: '0.05rem 0.4rem',
+                                  padding: '0.05rem 0.35rem',
                                   borderRadius: '6px',
                                 }}
                               >
@@ -857,223 +1005,133 @@ export default function ProductDetailPage(): React.ReactElement {
                 </div>
               )}
 
-              {/* Discreet Stock Status Alert */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                {product.isOutOfStock ? (
+              {/* Quantity Stepper & Dual Actions (Side-by-Side on Mobile and Desktop) */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem' }}>
+                <div
+                  className="pdp-actions-row"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    width: '100%',
+                    flexWrap: 'nowrap',
+                  }}
+                >
+                  {/* Quantity Stepper */}
                   <div
-                    id="pdp-stock-status"
+                    className="pdp-qty-stepper-wrap"
                     style={{
-                      display: 'inline-flex',
+                      display: 'flex',
                       alignItems: 'center',
-                      gap: '0.35rem',
-                      background: '#fff1f2',
-                      color: '#be123c',
-                      border: '1px solid #fecdd3',
-                      padding: '0.35rem 0.85rem',
+                      border: '1.5px solid #E8DFD1',
                       borderRadius: '9999px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
+                      backgroundColor: '#ffffff',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
+                      flexShrink: 0,
+                      height: '42px',
                     }}
                   >
-                    ✕ Out of Stock
-                  </div>
-                ) : product.isLowStock ? (
-                  <div
-                    id="pdp-stock-status"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      background: '#fef3c7',
-                      color: '#b45309',
-                      border: '1px solid #fde68a',
-                      padding: '0.35rem 0.85rem',
-                      borderRadius: '9999px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    ⚡ Only a few left in stock — order soon
-                  </div>
-                ) : (
-                  <div
-                    id="pdp-stock-status"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      background: 'rgba(4, 120, 87, 0.08)',
-                      color: '#047857',
-                      border: '1px solid rgba(4, 120, 87, 0.22)',
-                      padding: '0.35rem 0.85rem',
-                      borderRadius: '9999px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    ✓ In Stock &amp; Ready to Dispatch
-                  </div>
-                )}
-              </div>
-
-              {/* Quantity Stepper & Dual Actions (Add to Cart + Buy Now) */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
-                <div className="pdp-actions-row">
-                  <div className="pdp-actions-top-group">
-                    <div
-                      className="pdp-qty-stepper-wrap"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        border: '1.5px solid #E8DFD1',
-                        borderRadius: '9999px',
-                        backgroundColor: '#ffffff',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-                      }}
-                    >
-                      <button
-                        id="btn-qty-decrease"
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        disabled={quantity <= 1 || isAdding}
-                        aria-label="Decrease quantity"
-                        style={{
-                          width: '38px',
-                          height: '38px',
-                          border: 'none',
-                          background: 'none',
-                          fontSize: '1.2rem',
-                          cursor: 'pointer',
-                          color: '#073327',
-                          fontWeight: 700,
-                        }}
-                      >
-                        −
-                      </button>
-                      <span id="pdp-qty-value" style={{ minWidth: '32px', textAlign: 'center', fontWeight: 800, color: '#073327' }}>
-                        {quantity}
-                      </span>
-                      <button
-                        id="btn-qty-increase"
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                        disabled={quantity >= 20 || isAdding}
-                        aria-label="Increase quantity"
-                        style={{
-                          width: '38px',
-                          height: '38px',
-                          border: 'none',
-                          background: 'none',
-                          fontSize: '1.2rem',
-                          cursor: 'pointer',
-                          color: '#073327',
-                          fontWeight: 700,
-                        }}
-                      >
-                        +
-                      </button>
-                    </div>
-
-                    {/* Wishlist Button */}
                     <button
-                      id="pdp-btn-wishlist"
+                      id="btn-qty-decrease"
                       type="button"
-                      aria-label={isWishlisted(product.id, selectedVariant?.id) ? 'Remove from wishlist' : 'Save to wishlist'}
-                      title={isWishlisted(product.id, selectedVariant?.id) ? 'Saved in Wishlist' : 'Save to Wishlist'}
-                      onClick={() => {
-                        const wishlisted = isWishlisted(product.id, selectedVariant?.id);
-                        if (wishlisted) {
-                          const match = wishlistItems.find(
-                            (w) => w.productId === product.id && (selectedVariant ? w.variantId === selectedVariant.id : true),
-                          );
-                          if (match) void removeFromWishlist(match.id, product.id);
-                        } else {
-                          void addToWishlist(
-                            { productId: product.id, variantId: selectedVariant?.id },
-                            {
-                              id: product.id,
-                              title: product.name,
-                              slug: product.slug,
-                              price: selectedVariant?.price ?? 0,
-                              compareAtPrice: selectedVariant?.compareAtPrice,
-                              primaryImage: currentImage?.url,
-                            },
-                          );
-                        }
-                      }}
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      disabled={quantity <= 1 || isAdding}
+                      aria-label="Decrease quantity"
                       style={{
-                        width: '44px',
-                        height: '44px',
-                        borderRadius: '9999px',
-                        border: '1.5px solid #E8DFD1',
-                        backgroundColor: isWishlisted(product.id, selectedVariant?.id) ? '#fef2f2' : '#ffffff',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                        transition: 'all 0.15s ease',
-                      }}
-                    >
-                      <WishlistHeartIcon
-                        size={22}
-                        filled={isWishlisted(product.id, selectedVariant?.id)}
-                        color="#073327"
-                      />
-                    </button>
-                  </div>
-
-                  <div className="pdp-actions-cta-group">
-                    {/* Add to Cart Button */}
-                    <button
-                      id="btn-add-to-cart"
-                      type="button"
-                      className="btn-add-to-cart"
-                      disabled={(!selectedVariant && product.variants.length === 0) || isAdding || Boolean(product.isOutOfStock)}
-                      onClick={() => { void handleAddToCart(false); }}
-                      aria-label={product.isOutOfStock ? 'Sold Out' : 'Add to cart'}
-                      style={{
-                        flex: 1,
-                        backgroundColor: '#073327',
-                        color: '#ffffff',
-                        border: '1.5px solid rgba(196, 139, 40, 0.35)',
-                        padding: '0.85rem 1.6rem',
-                        borderRadius: '9999px',
-                        fontSize: '1rem',
-                        fontWeight: 700,
-                        cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
-                        boxShadow: '0 3px 12px rgba(7, 51, 39, 0.18)',
-                        transition: 'all 0.2s ease',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {isAdding ? 'Adding to Cart...' : product.isOutOfStock ? 'Sold Out' : '🛒 Add to Cart'}
-                    </button>
-
-                    {/* Buy Now Button */}
-                    <button
-                      id="btn-buy-now"
-                      type="button"
-                      disabled={(!selectedVariant && product.variants.length === 0) || isAdding || Boolean(product.isOutOfStock)}
-                      onClick={handleBuyNow}
-                      style={{
-                        flex: 1,
-                        background: 'linear-gradient(135deg, #C48B28 0%, #B27A1E 100%)',
-                        color: '#ffffff',
+                        width: '32px',
+                        height: '100%',
                         border: 'none',
-                        padding: '0.85rem 1.6rem',
-                        borderRadius: '9999px',
-                        fontSize: '1rem',
-                        fontWeight: 800,
-                        cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
-                        boxShadow: '0 3px 12px rgba(196, 139, 40, 0.25)',
-                        transition: 'all 0.2s ease',
-                        whiteSpace: 'nowrap',
+                        background: 'none',
+                        fontSize: '1.1rem',
+                        cursor: 'pointer',
+                        color: '#073327',
+                        fontWeight: 700,
                       }}
                     >
-                      Buy Now
+                      −
+                    </button>
+                    <span id="pdp-qty-value" style={{ minWidth: '26px', textAlign: 'center', fontWeight: 800, fontSize: '0.9rem', color: '#073327' }}>
+                      {quantity}
+                    </span>
+                    <button
+                      id="btn-qty-increase"
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                      disabled={quantity >= 20 || isAdding}
+                      aria-label="Increase quantity"
+                      style={{
+                        width: '32px',
+                        height: '100%',
+                        border: 'none',
+                        background: 'none',
+                        fontSize: '1.1rem',
+                        cursor: 'pointer',
+                        color: '#073327',
+                        fontWeight: 700,
+                      }}
+                    >
+                      +
                     </button>
                   </div>
+
+                  {/* Add to Cart Button */}
+                  <button
+                    id="btn-add-to-cart"
+                    type="button"
+                    className="btn-add-to-cart"
+                    disabled={(!selectedVariant && product.variants.length === 0) || isAdding || isVariantOutOfStock}
+                    onClick={() => { void handleAddToCart(false); }}
+                    aria-label={isVariantOutOfStock ? 'Sold Out' : 'Add to cart'}
+                    style={{
+                      flex: 1,
+                      height: '42px',
+                      backgroundColor: isVariantOutOfStock ? '#9CA3AF' : '#073327',
+                      color: '#ffffff',
+                      border: '1.5px solid rgba(196, 139, 40, 0.35)',
+                      padding: '0 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: isVariantOutOfStock ? 'not-allowed' : 'pointer',
+                      boxShadow: isVariantOutOfStock ? 'none' : '0 3px 12px rgba(7, 51, 39, 0.18)',
+                      transition: 'all 0.2s ease',
+                      whiteSpace: 'nowrap',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.35rem',
+                    }}
+                  >
+                    {isAdding ? 'Adding...' : isVariantOutOfStock ? 'Sold Out' : '🛒 Add to Cart'}
+                  </button>
+
+                  {/* Buy Now Button (Hidden on screen when out of stock) */}
+                  <button
+                    id="btn-buy-now"
+                    type="button"
+                    disabled={(!selectedVariant && product.variants.length === 0) || isAdding || isVariantOutOfStock}
+                    onClick={handleBuyNow}
+                    style={{
+                      flex: 1,
+                      height: '42px',
+                      background: 'linear-gradient(135deg, #C48B28 0%, #B27A1E 100%)',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '0 0.85rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.9rem',
+                      fontWeight: 800,
+                      cursor: isVariantOutOfStock ? 'not-allowed' : 'pointer',
+                      boxShadow: '0 3px 12px rgba(196, 139, 40, 0.25)',
+                      transition: 'all 0.2s ease',
+                      whiteSpace: 'nowrap',
+                      display: isVariantOutOfStock ? 'none' : 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    Buy Now
+                  </button>
                 </div>
 
                 {/* Toast feedback */}
@@ -1188,7 +1246,51 @@ export default function ProductDetailPage(): React.ReactElement {
                   </div>
                 )}
 
-              {/* 3. Multi-Carrier Delivery Estimator & Prepaid-Only Routing Widget (Moved Down) */}
+              {/* 3. Product Video Section (YouTube / Direct Video) */}
+              {Boolean(productVideoUrl) ? (
+                <div
+                  id="pdp-video-section"
+                  style={{
+                    marginBottom: '1rem',
+                    backgroundColor: '#FAF8F4',
+                    borderRadius: '14px',
+                    border: '1px solid #E8DFD1',
+                    padding: '0.85rem 1rem',
+                    boxShadow: '0 1px 3px rgba(7, 51, 39, 0.02)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.65rem' }}>
+                    <span style={{ color: '#C48B28', fontWeight: 800, fontSize: '0.9rem' }}>▶</span>
+                    <h2 style={{ fontSize: '0.9rem', fontWeight: 800, color: '#073327', margin: 0 }}>
+                      Watch Pure Making &amp; Demonstration
+                    </h2>
+                  </div>
+
+                  {getYouTubeEmbedUrl(productVideoUrl) ? (
+                    <div style={{ position: 'relative', width: '100%', paddingTop: '56.25%', borderRadius: '10px', overflow: 'hidden', backgroundColor: '#000000' }}>
+                      <iframe
+                        src={getYouTubeEmbedUrl(productVideoUrl)!}
+                        title={`${product.name} Video`}
+                        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      />
+                    </div>
+                  ) : (
+                    <div style={{ position: 'relative', width: '100%', borderRadius: '10px', overflow: 'hidden' }}>
+                      <video
+                        src={productVideoUrl}
+                        controls
+                        style={{ width: '100%', maxHeight: '280px', borderRadius: '10px', backgroundColor: '#000' }}
+                      >
+                        Your browser does not support video playback.
+                      </video>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+
+              {/* 4. Multi-Carrier Delivery Estimator & Prepaid-Only Routing Widget (Moved Down) */}
               <DeliveryEstimatorWidget
                 weightGrams={
                   ((selectedVariant as { weightGrams?: number })?.weightGrams ?? 1000) * quantity
@@ -1397,26 +1499,26 @@ export default function ProductDetailPage(): React.ReactElement {
               <button
                 type="button"
                 className="btn-add-quick"
-                disabled={Boolean(product.isOutOfStock) || isAdding}
+                disabled={isVariantOutOfStock || isAdding}
                 onClick={() => { void handleAddToCart(false); }}
                 style={{
                   padding: '0.6rem 1.1rem',
                   fontSize: '0.85rem',
                   whiteSpace: 'nowrap',
                   borderRadius: '9999px',
-                  backgroundColor: '#073327',
+                  backgroundColor: isVariantOutOfStock ? '#9CA3AF' : '#073327',
                   color: '#ffffff',
                   border: '1px solid rgba(196, 139, 40, 0.35)',
                   fontWeight: 700,
-                  cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                  cursor: isVariantOutOfStock ? 'not-allowed' : 'pointer',
                 }}
               >
-                {product.isOutOfStock ? 'Sold Out' : '🛒 Add'}
+                {isVariantOutOfStock ? 'Sold Out' : '🛒 Add'}
               </button>
               <button
                 id="mobile-btn-buy-now"
                 type="button"
-                disabled={Boolean(product.isOutOfStock) || isAdding}
+                disabled={isVariantOutOfStock || isAdding}
                 onClick={handleBuyNow}
                 style={{
                   background: 'linear-gradient(135deg, #C48B28 0%, #B27A1E 100%)',
@@ -1426,9 +1528,10 @@ export default function ProductDetailPage(): React.ReactElement {
                   borderRadius: '9999px',
                   fontSize: '0.85rem',
                   fontWeight: 800,
-                  cursor: product.isOutOfStock ? 'not-allowed' : 'pointer',
+                  cursor: isVariantOutOfStock ? 'not-allowed' : 'pointer',
                   whiteSpace: 'nowrap',
                   boxShadow: '0 2px 8px rgba(196, 139, 40, 0.2)',
+                  display: isVariantOutOfStock ? 'none' : 'inline-block',
                 }}
               >
                 Buy Now
@@ -1570,27 +1673,26 @@ export default function ProductDetailPage(): React.ReactElement {
             gap: 1.25rem !important;
           }
           .pdp-actions-row {
-            flex-direction: column !important;
-            align-items: stretch !important;
-            gap: 0.75rem !important;
-          }
-          .pdp-actions-top-group {
-            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
             align-items: center !important;
-            justify-content: space-between !important;
+            gap: 0.4rem !important;
             width: 100% !important;
           }
-          .pdp-actions-cta-group {
-            display: flex !important;
-            gap: 0.65rem !important;
-            width: 100% !important;
+          .pdp-qty-stepper-wrap {
+            height: 40px !important;
+            min-width: 86px !important;
+            flex-shrink: 0 !important;
           }
-          .pdp-actions-cta-group .btn-add-to-cart,
-          .pdp-actions-cta-group #btn-buy-now {
-            padding: 0.75rem 0.65rem !important;
-            font-size: 0.88rem !important;
-            min-height: 44px !important;
+          .btn-add-to-cart,
+          #btn-buy-now {
+            height: 40px !important;
+            padding: 0 0.5rem !important;
+            font-size: 0.82rem !important;
+            min-width: 0 !important;
+            flex: 1 !important;
             justify-content: center !important;
+            white-space: nowrap !important;
           }
           .pdp-related-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1600,8 +1702,8 @@ export default function ProductDetailPage(): React.ReactElement {
             height: 135px !important;
           }
           .gallery-thumb {
-            width: 58px !important;
-            height: 58px !important;
+            width: 50px !important;
+            height: 50px !important;
           }
         }
 
@@ -1612,12 +1714,21 @@ export default function ProductDetailPage(): React.ReactElement {
           .breadcrumb-cart-row {
             margin-bottom: 0.45rem !important;
           }
-          .pdp-actions-cta-group {
-            flex-direction: column !important;
+          .pdp-actions-row {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 0.3rem !important;
           }
-          .pdp-actions-cta-group .btn-add-to-cart,
-          .pdp-actions-cta-group #btn-buy-now {
-            width: 100% !important;
+          .pdp-qty-stepper-wrap {
+            height: 38px !important;
+            min-width: 80px !important;
+          }
+          .btn-add-to-cart,
+          #btn-buy-now {
+            height: 38px !important;
+            padding: 0 0.4rem !important;
+            font-size: 0.76rem !important;
+            width: auto !important;
           }
         }
 

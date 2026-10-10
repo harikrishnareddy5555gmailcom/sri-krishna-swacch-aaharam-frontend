@@ -28,16 +28,16 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
-  login: (email: string, password: string) => Promise<void>;
-  loginWithPhoneOtp: (payload: PhoneOtpVerifyPayload) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<PublicUser>;
+  loginWithPhoneOtp: (payload: PhoneOtpVerifyPayload) => Promise<PublicUser>;
+  loginWithGoogle: (idToken: string) => Promise<PublicUser>;
   logout: () => Promise<void>;
   register: (data: {
     email: string;
     password: string;
     firstName: string;
     lastName: string;
-  }) => Promise<void>;
+  }) => Promise<PublicUser>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -52,16 +52,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
   const hasRestoredRef = useRef(false);
 
   /**
-   * On mount: attempt to restore session via refresh token cookie.
-   * If the user has a valid refresh token cookie, get a new access token.
+   * On mount: attempt to restore session smoothly.
+   * If an active token already exists, verify via getProfile() first.
+   * If expired or session flag present without token, attempt refreshToken().
+   * If visitor is completely new (no token, no session flag), skip network call to avoid 401 in console.
    */
   useEffect(() => {
     if (!hasRestoredRef.current) {
       hasRestoredRef.current = true;
       const restoreSession = async (): Promise<void> => {
+        const existingToken = tokenStore.get();
+        const hasSessionFlag =
+          typeof window !== 'undefined' && localStorage.getItem('sksa_has_session') === 'true';
+
+        // Fast-path: completely unauthenticated visitor with no prior session
+        if (!existingToken && !hasSessionFlag) {
+          setState({ user: null, isAuthenticated: false, isLoading: false });
+          return;
+        }
+
+        // 1. If we already hold an access token in tokenStore, try getProfile() directly first
+        if (existingToken) {
+          try {
+            const profileResponse = await authApi.getProfile();
+            setState({
+              user: profileResponse.data,
+              isAuthenticated: true,
+              isLoading: false,
+            });
+            return;
+          } catch {
+            // Access token might be expired, fall through to refresh attempt
+          }
+        }
+
+        // 2. If access token was expired or absent, attempt cookie-based silent refresh
         try {
           const response = await authApi.refreshToken();
           tokenStore.set(response.data.accessToken);
+          try {
+            localStorage.setItem('sksa_has_session', 'true');
+          } catch {}
           const profileResponse = await authApi.getProfile();
           setState({
             user: profileResponse.data,
@@ -69,7 +100,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
             isLoading: false,
           });
         } catch {
-          // No valid session — this is normal for unauthenticated visitors
+          // No valid session
+          tokenStore.clear();
+          try {
+            localStorage.removeItem('sksa_has_session');
+          } catch {}
           setState({ user: null, isAuthenticated: false, isLoading: false });
         }
       };
@@ -79,6 +114,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
 
     const handleSessionExpired = () => {
       tokenStore.clear();
+      try {
+        localStorage.removeItem('sksa_has_session');
+      } catch {}
       setState({ user: null, isAuthenticated: false, isLoading: false });
     };
 
@@ -88,29 +126,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<void> => {
+  const login = useCallback(async (email: string, password: string): Promise<PublicUser> => {
     const response = await authApi.login({ email, password });
     tokenStore.set(response.data.tokens.accessToken);
+    try {
+      localStorage.setItem('sksa_has_session', 'true');
+    } catch {}
     setState({ user: response.data.user, isAuthenticated: true, isLoading: false });
+    return response.data.user;
   }, []);
 
-  const loginWithPhoneOtp = useCallback(async (payload: PhoneOtpVerifyPayload): Promise<void> => {
+  const loginWithPhoneOtp = useCallback(async (payload: PhoneOtpVerifyPayload): Promise<PublicUser> => {
     const response = await authApi.verifyPhoneOtp(payload);
     tokenStore.set(response.data.tokens.accessToken);
+    try {
+      localStorage.setItem('sksa_has_session', 'true');
+    } catch {}
     setState({ user: response.data.user, isAuthenticated: true, isLoading: false });
+    return response.data.user;
   }, []);
 
-  const loginWithGoogle = useCallback(async (idToken: string): Promise<void> => {
+  const loginWithGoogle = useCallback(async (idToken: string): Promise<PublicUser> => {
     const response = await authApi.loginWithGoogle(idToken);
     tokenStore.set(response.data.tokens.accessToken);
+    try {
+      localStorage.setItem('sksa_has_session', 'true');
+    } catch {}
     setState({ user: response.data.user, isAuthenticated: true, isLoading: false });
+    return response.data.user;
   }, []);
 
   const logout = useCallback(async (): Promise<void> => {
     try {
       await authApi.logout();
+    } catch {
+      // Ignore network errors on logout
     } finally {
       tokenStore.clear();
+      try {
+        localStorage.removeItem('sksa_has_session');
+        sessionStorage.clear();
+      } catch {}
       setState({ user: null, isAuthenticated: false, isLoading: false });
     }
   }, []);
@@ -121,10 +177,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
       password: string;
       firstName: string;
       lastName: string;
-    }): Promise<void> => {
+    }): Promise<PublicUser> => {
       const response = await authApi.register(data);
       tokenStore.set(response.data.tokens.accessToken);
+      try {
+        localStorage.setItem('sksa_has_session', 'true');
+      } catch {}
       setState({ user: response.data.user, isAuthenticated: true, isLoading: false });
+      return response.data.user;
     },
     [],
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.js';
 import { useWishlist } from '../wishlist/WishlistContext.js';
 import { orderApi } from '../api/orders.js';
@@ -40,6 +40,7 @@ function formatDate(isoString: string): string {
  */
 export default function DashboardPage(): React.ReactElement {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { count: wishlistCount } = useWishlist();
 
   const [recentOrder, setRecentOrder] = useState<OrderDto | null>(null);
@@ -89,8 +90,12 @@ export default function DashboardPage(): React.ReactElement {
     void fetchOrders();
   }, []);
 
-  const handleLogout = (): void => {
-    void logout();
+  const handleLogout = async (): Promise<void> => {
+    try {
+      await logout();
+    } finally {
+      navigate('/', { replace: true });
+    }
   };
 
   return (

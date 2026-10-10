@@ -42,7 +42,7 @@ export function isSafeInternalRoute(url: string | null | undefined): boolean {
  */
 export function getSafeRedirectTarget(
   target: string | null | undefined,
-  fallback = '/dashboard',
+  fallback = '/',
 ): string {
   if (isSafeInternalRoute(target)) {
     return target!.trim();
@@ -53,34 +53,74 @@ export function getSafeRedirectTarget(
 /**
  * Resolves the destination after authentication from search params (?redirect=...)
  * or from React Router's location.state ({ from: Location | string }).
+ *
+ * Rules:
+ * - Admin/Super Admin logs in -> directly open /admin/finance by default.
+ * - Regular user/Customer logs in -> open the home page (/) by default.
+ * - If a regular user has an /admin or /permissions redirect target, ignore it and route to /.
  */
 export function resolveAuthRedirect(
   locationSearch: string,
   locationState: unknown,
-  fallback = '/dashboard',
+  fallbackOrRole?: string,
+  userRole?: string,
 ): string {
+  let fallback = '/';
+  let role: string | undefined = undefined;
+
+  if (fallbackOrRole && (fallbackOrRole === 'ADMIN' || fallbackOrRole === 'SUPER_ADMIN' || fallbackOrRole === 'USER')) {
+    role = fallbackOrRole;
+    fallback = role === 'ADMIN' || role === 'SUPER_ADMIN' ? '/admin/finance' : '/';
+  } else {
+    fallback = fallbackOrRole && fallbackOrRole.startsWith('/') ? fallbackOrRole : '/';
+    role = userRole;
+  }
+
+  const isAdmin = role === 'ADMIN' || role === 'SUPER_ADMIN';
+  const effectiveFallback = isAdmin ? '/admin/finance' : fallback;
+
+  let target: string | null = null;
+
   // 1. Prioritize ?redirect= query param
   if (locationSearch) {
     const searchParams = new URLSearchParams(locationSearch);
     const redirectParam = searchParams.get('redirect');
     if (redirectParam && isSafeInternalRoute(redirectParam)) {
-      return redirectParam.trim();
+      target = redirectParam.trim();
     }
   }
 
   // 2. Inspect location.state.from
-  const stateFrom = (locationState as { from?: { pathname?: string; search?: string; hash?: string } | string } | null)?.from;
+  if (!target) {
+    const stateFrom = (locationState as { from?: { pathname?: string; search?: string; hash?: string } | string } | null)?.from;
 
-  if (typeof stateFrom === 'string') {
-    if (isSafeInternalRoute(stateFrom)) {
-      return stateFrom.trim();
-    }
-  } else if (stateFrom && typeof stateFrom === 'object') {
-    const full = `${stateFrom.pathname || ''}${stateFrom.search || ''}${stateFrom.hash || ''}`;
-    if (isSafeInternalRoute(full)) {
-      return full.trim();
+    if (typeof stateFrom === 'string') {
+      if (isSafeInternalRoute(stateFrom)) {
+        target = stateFrom.trim();
+      }
+    } else if (stateFrom && typeof stateFrom === 'object') {
+      const full = `${stateFrom.pathname || ''}${stateFrom.search || ''}${stateFrom.hash || ''}`;
+      if (isSafeInternalRoute(full)) {
+        target = full.trim();
+      }
     }
   }
 
-  return fallback;
+  // If no target, return effective fallback
+  if (!target || target === '/login' || target === '/register') {
+    return effectiveFallback;
+  }
+
+  // CRITICAL SECURITY & UX GUARD:
+  // If user is a normal user (not verified admin), NEVER redirect them into /admin or /permissions!
+  if (!isAdmin && (target.startsWith('/admin') || target.startsWith('/permissions'))) {
+    return '/';
+  }
+
+  // If user IS an admin and destination was generic root or customer dashboard, send directly to /admin/finance
+  if (isAdmin && (target === '/' || target === '/dashboard')) {
+    return '/admin/finance';
+  }
+
+  return target;
 }

@@ -106,9 +106,19 @@ export async function refreshAccessToken(): Promise<string> {
       ) {
         const newToken = refreshData.data.accessToken;
         tokenStore.set(newToken);
+        try {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('sksa_has_session', 'true');
+          }
+        } catch {}
         return newToken;
       } else {
         tokenStore.clear();
+        try {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('sksa_has_session');
+          }
+        } catch {}
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('vishkaraa:auth:expired'));
         }
@@ -116,6 +126,11 @@ export async function refreshAccessToken(): Promise<string> {
       }
     } catch (err) {
       tokenStore.clear();
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('sksa_has_session');
+        }
+      } catch {}
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('vishkaraa:auth:expired'));
       }
@@ -211,8 +226,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   }
 
   // Handle 401 Unauthorized by attempting a silent token refresh and retrying once
+  // Only attempt if an access token or session flag was previously recorded
+  const hasPriorSession = Boolean(
+    tokenStore.get() ||
+    (typeof window !== 'undefined' && localStorage.getItem('sksa_has_session') === 'true'),
+  );
   if (
     response.status === 401 &&
+    hasPriorSession &&
     !endpoint.startsWith('/auth/login') &&
     !endpoint.startsWith('/auth/refresh')
   ) {
