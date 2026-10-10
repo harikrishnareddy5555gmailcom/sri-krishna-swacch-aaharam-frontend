@@ -596,23 +596,64 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
           </div>
         </div>
 
-        {/* Period Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: isDark ? '#CAD6CF' : '#6B7260' }}>
-            Period:
+        {/* Period Controls with Quick Presets & Custom Date Range */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          <label style={{ fontSize: '0.8125rem', fontWeight: 700, color: isDark ? '#CAD6CF' : '#073327' }}>
+            📅 Period:
           </label>
+          <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            {[
+              { id: 'all_time', label: 'All Time' },
+              { id: 'monthly', label: 'This Month' },
+              { id: 'quarterly', label: 'Quarter' },
+              { id: 'fiscal_year', label: 'Fiscal Year' },
+              { id: 'custom', label: 'Custom Range' },
+            ].map((p) => {
+              const isSelected = periodPreset === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setPeriodPreset(p.id);
+                    if (p.id !== 'custom') {
+                      setStartDate('');
+                      setEndDate('');
+                    }
+                  }}
+                  style={{
+                    padding: '0.28rem 0.65rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    border: isSelected ? '1.5px solid #073327' : (isDark ? '1px solid #204735' : '1px solid #D8CFC4'),
+                    backgroundColor: isSelected
+                      ? (isDark ? '#12492D' : '#073327')
+                      : (isDark ? '#0A1C14' : '#FFFFFF'),
+                    color: isSelected ? '#FFFFFF' : (isDark ? '#CAD6CF' : '#4E584E'),
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+
           <select
             data-testid="period-select"
             value={periodPreset}
             onChange={handlePresetChange}
             style={{
-              padding: '0.45rem 0.8rem',
+              padding: '0.35rem 0.65rem',
               borderRadius: '0.5rem',
               border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
-              fontSize: '0.875rem',
+              fontSize: '0.8rem',
               backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
               color: isDark ? '#FAF6ED' : '#1B2A20',
               outline: 'none',
+              cursor: 'pointer',
             }}
           >
             <option value="all_time">All Time</option>
@@ -623,7 +664,7 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
           </select>
 
           {periodPreset === 'custom' && (
-            <>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
               <input
                 type="date"
                 data-testid="start-date-input"
@@ -631,15 +672,15 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 style={{
-                  padding: '0.45rem 0.6rem',
+                  padding: '0.35rem 0.55rem',
                   borderRadius: '0.5rem',
                   border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
-                  fontSize: '0.875rem',
+                  fontSize: '0.8rem',
                   backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
                   color: isDark ? '#FAF6ED' : '#1B2A20',
                 }}
               />
-              <span style={{ color: isDark ? '#CAD6CF' : '#6B7260' }}>to</span>
+              <span style={{ color: isDark ? '#CAD6CF' : '#6B7260', fontSize: '0.75rem' }}>to</span>
               <input
                 type="date"
                 data-testid="end-date-input"
@@ -647,15 +688,15 @@ export default function AdminFinanceReportsPage(): React.ReactElement {
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 style={{
-                  padding: '0.45rem 0.6rem',
+                  padding: '0.35rem 0.55rem',
                   borderRadius: '0.5rem',
                   border: isDark ? '1px solid #204735' : '1px solid #D8CFC4',
-                  fontSize: '0.875rem',
+                  fontSize: '0.8rem',
                   backgroundColor: isDark ? '#0A1C14' : '#FFFFFF',
                   color: isDark ? '#FAF6ED' : '#1B2A20',
                 }}
               />
-            </>
+            </div>
           )}
 
           <button

@@ -2037,19 +2037,19 @@ export default function AdminProductDetailPage(): React.ReactElement {
                 </div>
 
                 {/* Size-Specific Container Image Uploader */}
-                <div style={{ backgroundColor: '#FAF8F4', borderRadius: '0.5rem', padding: '0.75rem', border: '1px solid #E8DFD1' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#073327' }}>
+                <div style={{ backgroundColor: '#FAF8F4', borderRadius: '0.625rem', padding: '0.75rem', border: '1px solid #E8DFD1', boxSizing: 'border-box' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.5rem' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#073327' }}>
                       Size-Specific Container Photo
                     </span>
-                    <span style={{ fontSize: '0.65rem', color: '#7C7267', fontStyle: 'italic' }}>
-                      Shown to customer when this size is selected
+                    <span style={{ fontSize: '0.68rem', color: '#7C7267' }}>
+                      Shown when this size is selected
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     {primaryVariantImageUrl ? (
-                      <div style={{ position: 'relative', width: '56px', height: '56px', borderRadius: '0.5rem', overflow: 'hidden', border: '1px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
+                      <div style={{ position: 'relative', width: '52px', height: '52px', borderRadius: '0.5rem', overflow: 'hidden', border: '1px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
                         <img src={primaryVariantImageUrl} alt="Primary size preview" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                         <button
                           type="button"
@@ -2059,7 +2059,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                             position: 'absolute',
                             top: 2,
                             right: 2,
-                            background: 'rgba(7, 51, 39, 0.7)',
+                            background: 'rgba(7, 51, 39, 0.75)',
                             color: '#fff',
                             border: 'none',
                             borderRadius: '50%',
@@ -2076,13 +2076,13 @@ export default function AdminProductDetailPage(): React.ReactElement {
                         </button>
                       </div>
                     ) : (
-                      <div style={{ width: '56px', height: '56px', borderRadius: '0.5rem', border: '1px dashed #E8DFD1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', color: '#7C7267', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
+                      <div style={{ width: '52px', height: '52px', borderRadius: '0.5rem', border: '1.5px dashed #D6CBB8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', color: '#7C7267', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
                         📷
                       </div>
                     )}
 
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                      <label style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#073327', border: '1px solid #073327', padding: '0.25rem 0.55rem', borderRadius: '0.375rem', background: '#FFFFFF' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', flex: '1 1 160px' }}>
+                      <label style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#073327', border: '1px solid #073327', padding: '0.3rem 0.6rem', borderRadius: '0.375rem', background: '#FFFFFF', display: 'inline-flex', alignItems: 'center', gap: '0.25rem', whiteSpace: 'nowrap' }}>
                         Upload Size Image
                         <input
                           type="file"
@@ -2099,7 +2099,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                         <button
                           type="button"
                           onClick={() => setActiveGalleryPicker('primary')}
-                          style={{ fontSize: '0.75rem', fontWeight: 600, color: '#073327', border: '1px solid #E8DFD1', padding: '0.25rem 0.55rem', borderRadius: '0.375rem', background: '#FAF8F4', cursor: 'pointer' }}
+                          style={{ fontSize: '0.75rem', fontWeight: 600, color: '#073327', border: '1px solid #E8DFD1', padding: '0.3rem 0.6rem', borderRadius: '0.375rem', background: '#FAF8F4', cursor: 'pointer', whiteSpace: 'nowrap' }}
                         >
                           Pick from Gallery
                         </button>
@@ -2110,20 +2110,19 @@ export default function AdminProductDetailPage(): React.ReactElement {
               </div>
 
               {/* Additional Package Sizes List */}
-              <div style={{ paddingTop: '1rem', borderTop: '1px solid var(--color-border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                  <div>
-                    <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: 'var(--color-primary-800)' }}>
+              <div style={{ paddingTop: '1rem', borderTop: '1px solid #E8DFD1' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
+                  <div style={{ flex: '1 1 180px', minWidth: 0 }}>
+                    <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 800, color: '#073327', lineHeight: 1.3 }}>
                       Additional Sizes (2 L, 5 L, 15 kg Tin, etc.)
                     </h4>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--color-text-subtle)' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#7C7267', display: 'block', marginTop: '0.15rem' }}>
                       Offer different quantities under this same product
                     </span>
                   </div>
                   <button
                     type="button"
-                    className="btn-add-quick"
-                    style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                    className="btn-add-size-pill"
                     onClick={() => handleAddPackageSize(packageSize.includes('L') || packageSize.includes('ml') ? '2 L' : '1 kg')}
                   >
                     + Add Size
@@ -2131,21 +2130,26 @@ export default function AdminProductDetailPage(): React.ReactElement {
                 </div>
 
                 {additionalVariants.length === 0 ? (
-                  <div style={{ backgroundColor: '#f8fafc', padding: '0.75rem', borderRadius: 'var(--radius-md)', border: '1px dashed #cbd5e1', textAlign: 'center' }}>
-                    <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.8rem', color: 'var(--color-text-subtle)' }}>
-                      Only selling one size? You're all set! Want to also offer 2 L, 5 L, or 15 kg Tin?
+                  <div style={{ backgroundColor: '#FAF8F4', padding: '1rem', borderRadius: '0.625rem', border: '1.5px dashed #D6CBB8', textAlign: 'center' }}>
+                    <p style={{ margin: '0 0 0.6rem 0', fontSize: '0.82rem', color: '#5C554D', lineHeight: 1.45 }}>
+                      Only selling one size? You're all set! Want to also offer <strong>2 L</strong>, <strong>5 L</strong>, or <strong>15 kg Tin</strong>?
                     </p>
                     <button
                       type="button"
                       style={{
-                        background: 'none',
-                        border: '1px solid var(--color-primary-600)',
-                        color: 'var(--color-primary-700)',
-                        borderRadius: 'var(--radius-md)',
-                        padding: '0.3rem 0.75rem',
+                        background: '#FFFFFF',
+                        border: '1.5px solid #073327',
+                        color: '#073327',
+                        borderRadius: '9999px',
+                        padding: '0.35rem 0.9rem',
                         fontSize: '0.8rem',
-                        fontWeight: 600,
+                        fontWeight: 700,
                         cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.35rem',
+                        boxShadow: '0 1px 3px rgba(7, 51, 39, 0.08)',
+                        transition: 'all 0.15s ease',
                       }}
                       onClick={() => handleAddPackageSize(packageSize.includes('L') || packageSize.includes('ml') ? '2 L' : '1 kg')}
                     >
@@ -2165,15 +2169,18 @@ export default function AdminProductDetailPage(): React.ReactElement {
                         <div
                           key={extra.id || idx}
                           style={{
-                            backgroundColor: '#FAF8F4',
+                            backgroundColor: '#FFFFFF',
                             border: '1px solid #E8DFD1',
                             borderRadius: '0.75rem',
                             padding: '1rem',
-                            boxShadow: '0 2px 6px rgba(7, 51, 39, 0.02)',
+                            boxShadow: '0 2px 6px rgba(7, 51, 39, 0.03)',
+                            boxSizing: 'border-box',
+                            width: '100%',
+                            minWidth: 0,
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                               <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#073327' }}>
                                 Package Option #{idx + 2}
                               </span>
@@ -2183,8 +2190,8 @@ export default function AdminProductDetailPage(): React.ReactElement {
                                 </span>
                               )}
                             </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                              <span style={{ fontSize: '0.7rem', color: 'var(--color-text-subtle)', fontFamily: 'monospace' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                              <span style={{ fontSize: '0.7rem', color: '#7C7267', fontFamily: 'monospace' }}>
                                 SKU: {extraSku}
                               </span>
                               <button
@@ -2199,6 +2206,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                                   display: 'flex',
                                   alignItems: 'center',
                                   gap: '0.2rem',
+                                  padding: '0.15rem 0.35rem',
                                 }}
                                 onClick={() => {
                                   if (window.confirm(`Remove package size "${extra.name || `#${idx + 2}`}"?`)) {
@@ -2223,13 +2231,12 @@ export default function AdminProductDetailPage(): React.ReactElement {
                               value={extra.name}
                               onChange={(e) => handleUpdateAdditionalVariant(idx, 'name', e.target.value)}
                             />
-                            <div className="size-chips-row" style={{ marginTop: '0.25rem' }}>
+                            <div className="size-chips-row" style={{ marginTop: '0.35rem' }}>
                               {['100 ml', '250 ml', '500 ml', '1 L', '2 L', '5 L', '1 kg', '2 kg', '5 kg', '15 kg Tin'].map((s) => (
                                 <button
                                   key={s}
                                   type="button"
                                   className={`size-chip ${extra.name === s ? 'size-chip--active' : ''}`}
-                                  style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem' }}
                                   onClick={() => handleUpdateAdditionalVariant(idx, 'name', s)}
                                 >
                                   {s}
@@ -2243,7 +2250,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                             )}
                           </div>
 
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.5rem', marginBottom: '0.5rem' }}>
                             <div>
                               <label className="field-label" style={{ fontSize: '0.75rem' }}>
                                 Selling Price (₹) *
@@ -2278,7 +2285,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                             </span>
                           )}
 
-                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', alignItems: 'center', marginBottom: '0.65rem' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.5rem', alignItems: 'center', marginBottom: '0.75rem' }}>
                             <div>
                               <label className="field-label" style={{ fontSize: '0.75rem' }}>
                                 Stock Units *
@@ -2304,18 +2311,18 @@ export default function AdminProductDetailPage(): React.ReactElement {
 
                           {/* Size-Specific Container Image Uploader */}
                           <div style={{ backgroundColor: '#FAF8F4', borderRadius: '0.5rem', padding: '0.75rem', border: '1px solid #E8DFD1' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.5rem' }}>
                               <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#073327' }}>
                                 Size-Specific Container Photo
                               </span>
-                              <span style={{ fontSize: '0.65rem', color: '#7C7267', fontStyle: 'italic' }}>
-                                Shown to customer when this size is selected
+                              <span style={{ fontSize: '0.65rem', color: '#7C7267' }}>
+                                Shown when this size is chosen
                               </span>
                             </div>
 
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                               {extra.imageUrl ? (
-                                <div style={{ position: 'relative', width: '56px', height: '56px', borderRadius: '0.5rem', overflow: 'hidden', border: '1px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
+                                <div style={{ position: 'relative', width: '52px', height: '52px', borderRadius: '0.5rem', overflow: 'hidden', border: '1px solid #E8DFD1', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
                                   <img src={extra.imageUrl} alt={`${extra.name} preview`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                                   <button
                                     type="button"
@@ -2325,7 +2332,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                                       position: 'absolute',
                                       top: 2,
                                       right: 2,
-                                      background: 'rgba(7, 51, 39, 0.7)',
+                                      background: 'rgba(7, 51, 39, 0.75)',
                                       color: '#fff',
                                       border: 'none',
                                       borderRadius: '50%',
@@ -2342,13 +2349,13 @@ export default function AdminProductDetailPage(): React.ReactElement {
                                   </button>
                                 </div>
                               ) : (
-                                <div style={{ width: '56px', height: '56px', borderRadius: '0.5rem', border: '1px dashed #E8DFD1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', color: '#7C7267', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
+                                <div style={{ width: '52px', height: '52px', borderRadius: '0.5rem', border: '1.5px dashed #D6CBB8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', color: '#7C7267', flexShrink: 0, backgroundColor: '#FFFFFF' }}>
                                   📷
                                 </div>
                               )}
 
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                                <label style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#073327', border: '1px solid #073327', padding: '0.25rem 0.55rem', borderRadius: '0.375rem', background: '#FFFFFF' }}>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', flex: '1 1 160px' }}>
+                                <label style={{ cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, color: '#073327', border: '1px solid #073327', padding: '0.3rem 0.6rem', borderRadius: '0.375rem', background: '#FFFFFF', display: 'inline-flex', alignItems: 'center', gap: '0.25rem', whiteSpace: 'nowrap' }}>
                                   Upload Size Image
                                   <input
                                     type="file"
@@ -2365,7 +2372,7 @@ export default function AdminProductDetailPage(): React.ReactElement {
                                   <button
                                     type="button"
                                     onClick={() => setActiveGalleryPicker(idx)}
-                                    style={{ fontSize: '0.75rem', fontWeight: 600, color: '#073327', border: '1px solid #E8DFD1', padding: '0.25rem 0.55rem', borderRadius: '0.375rem', background: '#FAF8F4', cursor: 'pointer' }}
+                                    style={{ fontSize: '0.75rem', fontWeight: 600, color: '#073327', border: '1px solid #E8DFD1', padding: '0.3rem 0.6rem', borderRadius: '0.375rem', background: '#FAF8F4', cursor: 'pointer', whiteSpace: 'nowrap' }}
                                   >
                                     Pick from Gallery
                                   </button>
@@ -2383,47 +2390,70 @@ export default function AdminProductDetailPage(): React.ReactElement {
 
             {/* ── SECTION G: Available Stock ── */}
             <Card padding="md" className="editor-card">
-              <h3 className="side-card-title">📊 Stock & Availability</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                <h3 className="side-card-title" style={{ margin: 0 }}>📊 Stock &amp; Availability</h3>
+              </div>
               <p className="side-card-desc">
-                Customers will never see exact inventory numbers. They will only see "Only a few left" when below your configured threshold.
+                Primary package size stock. Customers will see "Only a few left" when units drop below your threshold.
               </p>
 
-              <div className="form-group">
-                <label htmlFor="input-stock" className="field-label">
-                  Available Stock (units) *
-                </label>
-                <input
-                  id="input-stock"
-                  type="number"
-                  min="0"
-                  className={`text-input ${fieldErrors.stock ? 'input--error' : ''}`}
-                  value={stockQuantity}
-                  onChange={(e) => {
-                    setStockQuantity(e.target.value);
-                    setIsDirty(true);
-                  }}
-                  required
-                />
-                {fieldErrors.stock && <span className="field-error-msg">{fieldErrors.stock}</span>}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="input-stock" className="field-label">
+                    Available Stock *
+                  </label>
+                  <input
+                    id="input-stock"
+                    type="number"
+                    min="0"
+                    className={`text-input ${fieldErrors.stock ? 'input--error' : ''}`}
+                    value={stockQuantity}
+                    onChange={(e) => {
+                      setStockQuantity(e.target.value);
+                      setIsDirty(true);
+                    }}
+                    required
+                  />
+                  {fieldErrors.stock && <span className="field-error-msg">{fieldErrors.stock}</span>}
+                </div>
+
+                <div className="form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="input-threshold" className="field-label">
+                    Low-Stock Alert Threshold
+                  </label>
+                  <input
+                    id="input-threshold"
+                    type="number"
+                    min="1"
+                    className="text-input"
+                    value={lowStockThreshold}
+                    onChange={(e) => {
+                      setLowStockThreshold(e.target.value);
+                      setIsDirty(true);
+                    }}
+                  />
+                </div>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="input-threshold" className="field-label">
-                  Low-Stock Alert Threshold
-                </label>
-                <input
-                  id="input-threshold"
-                  type="number"
-                  min="1"
-                  className="text-input"
-                  value={lowStockThreshold}
-                  onChange={(e) => {
-                    setLowStockThreshold(e.target.value);
-                    setIsDirty(true);
-                  }}
-                />
-                <span className="field-hint">
-                  Show "Only a few left" when units reach or fall below this number. Default is 10.
+              {/* Stock status indicator */}
+              <div style={{
+                marginTop: '0.5rem',
+                padding: '0.55rem 0.75rem',
+                borderRadius: '0.5rem',
+                backgroundColor: parseInt(stockQuantity, 10) > parseInt(lowStockThreshold, 10) ? '#EBF5EE' : parseInt(stockQuantity, 10) > 0 ? '#FEF3C7' : '#FEE2E2',
+                border: `1px solid ${parseInt(stockQuantity, 10) > parseInt(lowStockThreshold, 10) ? '#B8DEC8' : parseInt(stockQuantity, 10) > 0 ? '#FCD34D' : '#FCA5A5'}`,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontSize: '0.775rem',
+                fontWeight: 600,
+                color: parseInt(stockQuantity, 10) > parseInt(lowStockThreshold, 10) ? '#0F5132' : parseInt(stockQuantity, 10) > 0 ? '#92400E' : '#991B1B',
+              }}>
+                <span>
+                  {parseInt(stockQuantity, 10) > parseInt(lowStockThreshold, 10) ? '🟢 Healthy Stock' : parseInt(stockQuantity, 10) > 0 ? '⚠️ Low Stock Warning' : '🔴 Out of Stock'}
+                </span>
+                <span style={{ opacity: 0.85, fontSize: '0.72rem' }}>
+                  ({stockQuantity || 0} units available)
                 </span>
               </div>
             </Card>
@@ -2861,14 +2891,15 @@ export default function AdminProductDetailPage(): React.ReactElement {
 
         .editor-layout-grid {
           display: grid;
-          grid-template-columns: 1fr 340px;
+          grid-template-columns: minmax(0, 1.35fr) minmax(360px, 440px);
           gap: 1.75rem;
           align-items: start;
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1080px) {
           .editor-layout-grid {
             grid-template-columns: 1fr;
+            gap: 1.5rem;
           }
         }
 
@@ -2919,12 +2950,44 @@ export default function AdminProductDetailPage(): React.ReactElement {
           display: flex;
           flex-direction: column;
           gap: 1.5rem;
+          min-width: 0;
+          width: 100%;
+          box-sizing: border-box;
         }
 
         .editor-side-col {
           display: flex;
           flex-direction: column;
           gap: 1.5rem;
+          min-width: 0;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .btn-add-size-pill,
+        .btn-add-quick {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: #073327;
+          color: #FFFFFF;
+          border: 1px solid #073327;
+          border-radius: 9999px;
+          padding: 0.35rem 0.85rem;
+          font-size: 0.78rem;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+          flex-shrink: 0;
+          box-shadow: 0 2px 4px rgba(7, 51, 39, 0.15);
+          transition: all 0.15s ease;
+        }
+        .btn-add-size-pill:hover,
+        .btn-add-quick:hover {
+          background: #0D4E3A;
+          border-color: #0D4E3A;
+          transform: translateY(-1px);
+          box-shadow: 0 3px 6px rgba(7, 51, 39, 0.2);
         }
 
         .editor-card {
@@ -2933,7 +2996,8 @@ export default function AdminProductDetailPage(): React.ReactElement {
           border-radius: 1rem;
           box-shadow: 0 4px 16px rgba(7, 51, 39, 0.04);
           position: relative;
-          overflow: hidden;
+          box-sizing: border-box;
+          max-width: 100%;
         }
 
         .section-head {

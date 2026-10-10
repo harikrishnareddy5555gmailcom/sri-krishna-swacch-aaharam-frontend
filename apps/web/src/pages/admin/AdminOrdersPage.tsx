@@ -388,16 +388,57 @@ export default function AdminOrdersPage(): React.ReactElement {
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>(urlStatus);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [datePreset, setDatePreset] = useState<'all' | 'today' | 'yesterday' | '7days' | '30days' | 'this_month' | 'custom'>('all');
+  const [fromDate, setFromDate] = useState<string>('');
+  const [toDate, setToDate] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<SummaryData | null>(null);
   const [audioSettings, setAudioSettings] = useState(() => getAudioNotifierSettings());
   const [newOrderBanner, setNewOrderBanner] = useState<string | null>(null);
+  const [showInsights, setShowInsights] = useState(false);
 
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   const isInitialLoadRef = useRef(true);
 
   const limit = 20;
+
+  // Handle Quick Date Presets
+  const applyDatePreset = (preset: 'all' | 'today' | 'yesterday' | '7days' | '30days' | 'this_month' | 'custom') => {
+    setDatePreset(preset);
+    setPage(1);
+    const now = new Date();
+    const formatYMD = (d: Date) => d.toISOString().split('T')[0] ?? '';
+
+    if (preset === 'all') {
+      setFromDate('');
+      setToDate('');
+    } else if (preset === 'today') {
+      const todayStr = formatYMD(now);
+      setFromDate(todayStr);
+      setToDate(todayStr);
+    } else if (preset === 'yesterday') {
+      const yest = new Date(now);
+      yest.setDate(yest.getDate() - 1);
+      const yestStr = formatYMD(yest);
+      setFromDate(yestStr);
+      setToDate(yestStr);
+    } else if (preset === '7days') {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 7);
+      setFromDate(formatYMD(start));
+      setToDate(formatYMD(now));
+    } else if (preset === '30days') {
+      const start = new Date(now);
+      start.setDate(start.getDate() - 30);
+      setFromDate(formatYMD(start));
+      setToDate(formatYMD(now));
+    } else if (preset === 'this_month') {
+      const start = new Date(now.getFullYear(), now.getMonth(), 1);
+      setFromDate(formatYMD(start));
+      setToDate(formatYMD(now));
+    }
+  };
 
   // Sync filter state when URL params change (e.g. clicking dashboard stat cards)
   useEffect(() => {
@@ -442,6 +483,8 @@ export default function AdminOrdersPage(): React.ReactElement {
           limit,
           status: statusFilter || undefined,
           search: debouncedSearch.trim() || undefined,
+          fromDate: fromDate || undefined,
+          toDate: toDate ? `${toDate}T23:59:59.999Z` : undefined,
         }),
         typeof orderApi.adminGetOrderSummary === 'function'
           ? orderApi.adminGetOrderSummary()
@@ -473,7 +516,25 @@ export default function AdminOrdersPage(): React.ReactElement {
     } finally {
       setLoading(false);
     }
-  }, [hasViewPermission, page, statusFilter, debouncedSearch]);
+  }, [hasViewPermission, page, statusFilter, debouncedSearch, fromDate, toDate]);
+
+  // Derive Top-Selling Products from loaded orders
+  const topSellingProducts = React.useMemo(() => {
+    const itemMap = new Map<string, { name: string; quantity: number; revenue: number; ordersCount: number }>();
+    orders.forEach((ord) => {
+      if (ord.items && Array.isArray(ord.items)) {
+        ord.items.forEach((it) => {
+          const key = it.productName + (it.variantName ? ` (${it.variantName})` : '');
+          const existing = itemMap.get(key) || { name: key, quantity: 0, revenue: 0, ordersCount: 0 };
+          existing.quantity += it.quantity || 1;
+          existing.revenue += (it.unitPrice || 0) * (it.quantity || 1);
+          existing.ordersCount += 1;
+          itemMap.set(key, existing);
+        });
+      }
+    });
+    return Array.from(itemMap.values()).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
+  }, [orders]);
 
   // Background Auto-Poller for Real-time New Orders (12-second interval)
   useEffect(() => {
@@ -714,8 +775,8 @@ export default function AdminOrdersPage(): React.ReactElement {
           </div>
         )}
 
-        {/* ── Search Bar ──────────────────────────────────────────────────── */}
-        <div style={{ marginBottom: '1rem' }}>
+        {/* ── Search Bar & Date Filter Controls ─────────────────────────── */}
+        <div style={{ marginBottom: '0.85rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
           <input
             id="orders-search-input"
             type="text"
@@ -735,7 +796,230 @@ export default function AdminOrdersPage(): React.ReactElement {
               boxSizing: 'border-box',
             }}
           />
+
+          {/* Quick Date Presets & Custom Range */}
+          <div
+            id="orders-date-filter-bar"
+            style={{
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+              border: '1.5px solid #E8DFD1',
+              borderRadius: '14px',
+              padding: '0.55rem 0.85rem',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
+              boxShadow: '0 2px 6px rgba(7, 51, 39, 0.02)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#073327' }}>📅 Date:</span>
+              {[
+                { id: 'all', label: 'All Time' },
+                { id: 'today', label: 'Today' },
+                { id: 'yesterday', label: 'Yesterday' },
+                { id: '7days', label: 'Last 7 Days' },
+                { id: '30days', label: '30 Days' },
+                { id: 'this_month', label: 'This Month' },
+                { id: 'custom', label: 'Custom' },
+              ].map((p) => {
+                const isSelected = datePreset === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    id={`date-preset-${p.id}`}
+                    onClick={() => applyDatePreset(p.id as any)}
+                    style={{
+                      padding: '0.22rem 0.65rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      border: isSelected ? '1.5px solid #073327' : '1px solid #E8DFD1',
+                      background: isSelected ? '#073327' : '#FFFFFF',
+                      color: isSelected ? '#FFFFFF' : '#5C5549',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Top-Selling Analytics Toggle Button */}
+            <button
+              type="button"
+              id="btn-toggle-orders-insights"
+              onClick={() => setShowInsights((prev) => !prev)}
+              style={{
+                padding: '0.24rem 0.75rem',
+                borderRadius: '9999px',
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                border: '1px solid #C48B28',
+                background: showInsights ? '#FEF9C3' : '#FFFDF5',
+                color: '#854D0E',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <span>{showInsights ? '📊 Hide Analytics' : '🔥 Top Selling & Insights'}</span>
+            </button>
+          </div>
+
+          {/* Custom Date Pickers when 'custom' is active */}
+          {datePreset === 'custom' && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                flexWrap: 'wrap',
+                background: '#FFFFFF',
+                padding: '0.5rem 0.85rem',
+                borderRadius: '10px',
+                border: '1px solid #E8DFD1',
+              }}
+            >
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5C5549' }}>From:</label>
+              <input
+                type="date"
+                id="orders-from-date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPage(1);
+                }}
+                style={{
+                  padding: '0.3rem 0.55rem',
+                  borderRadius: '6px',
+                  border: '1px solid #D8CFC4',
+                  fontSize: '0.78rem',
+                  outline: 'none',
+                }}
+              />
+              <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#5C5549' }}>To:</label>
+              <input
+                type="date"
+                id="orders-to-date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPage(1);
+                }}
+                style={{
+                  padding: '0.3rem 0.55rem',
+                  borderRadius: '6px',
+                  border: '1px solid #D8CFC4',
+                  fontSize: '0.78rem',
+                  outline: 'none',
+                }}
+              />
+              {(fromDate || toDate) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFromDate('');
+                    setToDate('');
+                    setDatePreset('all');
+                  }}
+                  style={{
+                    padding: '0.25rem 0.6rem',
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: '#FEE2E2',
+                    color: '#991B1B',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  ✕ Clear
+                </button>
+              )}
+            </div>
+          )}
         </div>
+
+        {/* ── Top-Selling Products & Store Intelligence Drawer ────────────── */}
+        {showInsights && (
+          <div
+            id="orders-insights-drawer"
+            style={{
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FDFBF7 100%)',
+              border: '1.5px solid #E2D7C3',
+              borderRadius: '16px',
+              padding: '0.85rem 1rem',
+              marginBottom: '1rem',
+              boxShadow: '0 4px 14px rgba(7, 51, 39, 0.05)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <span style={{ fontSize: '1.1rem' }}>🏆</span>
+                <strong style={{ fontSize: '0.9rem', color: '#073327' }}>Top-Selling Products in View</strong>
+                <span style={{ fontSize: '0.72rem', color: '#8A8275', fontWeight: 500 }}>
+                  (Computed from {orders.length} orders)
+                </span>
+              </div>
+              <span style={{ fontSize: '0.72rem', background: '#ECFDF5', color: '#065F46', padding: '0.15rem 0.55rem', borderRadius: '9999px', fontWeight: 700 }}>
+                Live Demand Tracker
+              </span>
+            </div>
+
+            {topSellingProducts.length > 0 ? (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.55rem' }}>
+                {topSellingProducts.map((p, idx) => (
+                  <div
+                    key={p.name}
+                    style={{
+                      background: '#FAF7F0',
+                      border: '1px solid #EBE4D5',
+                      borderRadius: '10px',
+                      padding: '0.55rem 0.75rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#073327', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        #{idx + 1} {p.name}
+                      </div>
+                      <div style={{ fontSize: '0.7rem', color: '#6A665E' }}>
+                        {p.ordersCount} orders • {p.revenue > 0 ? formatCurrency(p.revenue) : '—'}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        background: '#073327',
+                        color: '#FFFFFF',
+                        fontWeight: 800,
+                        fontSize: '0.75rem',
+                        padding: '0.15rem 0.45rem',
+                        borderRadius: '6px',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {p.quantity} units
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ fontSize: '0.78rem', color: '#8A8275', textAlign: 'center', padding: '0.75rem' }}>
+                No product items in the currently loaded orders.
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── Status Filter Tabs ──────────────────────────────────────────── */}
         <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.25rem', scrollbarWidth: 'none', marginBottom: '1.25rem' }}>
