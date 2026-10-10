@@ -4,7 +4,6 @@ import {
   setVariantStock,
   updateVariant,
   broadcastStockUpdate,
-  formatPrice,
 } from '../../api/catalog.js';
 import { SmartProductImage } from '../SmartProductImage.js';
 
@@ -286,66 +285,77 @@ export function QuickStockManagerModal({
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: 'rgba(7, 26, 20, 0.65)',
-        backdropFilter: 'blur(6px)',
-        WebkitBackdropFilter: 'blur(6px)',
+        background: 'rgba(7, 26, 20, 0.72)',
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1rem',
+        padding: 'clamp(0.25rem, 2vw, 1rem)',
         animation: 'fadeIn 0.2s ease-out',
+        boxSizing: 'border-box',
       }}
     >
       <div
         className="stock-manager-card"
         style={{
           background: '#FAF8F4',
-          borderRadius: '24px',
+          borderRadius: 'clamp(14px, 3vw, 22px)',
           width: '100%',
-          maxWidth: '920px',
+          maxWidth: '880px',
+          height: '92vh',
           maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+          boxShadow: '0 20px 60px rgba(0, 0, 0, 0.35)',
           border: '1.5px solid #E8DFD1',
           overflow: 'hidden',
           animation: 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        {/* Header */}
+        {/* Compact Header */}
         <div
           style={{
-            padding: '1.25rem 1.75rem',
+            padding: 'clamp(0.65rem, 1.8vw, 0.95rem) clamp(0.85rem, 2vw, 1.4rem)',
             background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
             color: '#FFFDF9',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: '0.75rem',
             borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+            flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-            <span style={{ fontSize: '1.75rem' }}>⚡</span>
-            <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+            <span style={{ fontSize: '1.35rem', lineHeight: 1, flexShrink: 0 }}>⚡</span>
+            <div style={{ minWidth: 0 }}>
               <h2
                 style={{
                   margin: 0,
-                  fontSize: '1.25rem',
+                  fontSize: 'clamp(0.95rem, 1.8vw, 1.15rem)',
                   fontWeight: 800,
                   fontFamily: 'serif',
-                  letterSpacing: '0.02em',
+                  letterSpacing: '0.01em',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  color: '#FFFDF9',
                 }}
               >
                 Quick Stock & Price Manager
               </h2>
               <p
                 style={{
-                  margin: '0.2rem 0 0',
-                  fontSize: '0.78rem',
-                  color: 'rgba(255, 253, 249, 0.75)',
+                  margin: '0.15rem 0 0',
+                  fontSize: 'clamp(0.68rem, 1.2vw, 0.76rem)',
+                  color: 'rgba(255, 253, 249, 0.8)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
               >
-                Instantly adjust inventory & prices. Changes reflect live on the user storefront.
+                Adjust inventory & prices live across storefront
               </p>
             </div>
           </div>
@@ -356,51 +366,68 @@ export function QuickStockManagerModal({
             onClick={onClose}
             aria-label="Close stock manager"
             style={{
-              width: '38px',
-              height: '38px',
+              width: '32px',
+              height: '32px',
               borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.12)',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
+              background: 'rgba(255, 255, 255, 0.14)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
               color: '#FFFDF9',
-              fontSize: '1.2rem',
+              fontSize: '0.95rem',
               fontWeight: 'bold',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              transition: 'background 0.2s',
+              flexShrink: 0,
+              transition: 'all 0.18s ease',
+              padding: 0,
+              lineHeight: 1,
             }}
           >
             ✕
           </button>
         </div>
 
-        {/* Filter Bar & Search */}
+        {/* Space-Saving Filter Bar & Search Toolbar */}
         <div
           style={{
-            padding: '1rem 1.75rem',
+            padding: 'clamp(0.5rem, 1.5vw, 0.75rem) clamp(0.85rem, 2vw, 1.4rem)',
             background: '#FFFFFF',
             borderBottom: '1.5px solid #E8DFD1',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.85rem',
+            gap: '0.5rem',
+            flexShrink: 0,
           }}
         >
-          {/* Quick Filter Tabs */}
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {/* Quick Filter Tabs — Horizontal Scrolling Strip (Prevents vertical stack!) */}
+          <div
+            className="stock-tabs-scroll-strip"
+            style={{
+              display: 'flex',
+              gap: '0.35rem',
+              overflowX: 'auto',
+              flexWrap: 'nowrap',
+              paddingBottom: '2px',
+              WebkitOverflowScrolling: 'touch',
+              scrollbarWidth: 'none',
+            }}
+          >
             <button
               id="filter-all-stock"
               type="button"
               onClick={() => setFilterTab('ALL')}
               style={{
-                padding: '0.4rem 0.95rem',
+                padding: '0.3rem 0.7rem',
                 borderRadius: '9999px',
                 border: filterTab === 'ALL' ? '2px solid #073327' : '1.5px solid #E8DFD1',
                 background: filterTab === 'ALL' ? '#073327' : '#FAF7F0',
                 color: filterTab === 'ALL' ? '#FFFDF9' : '#073327',
-                fontSize: '0.8rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: 'all 0.15s ease',
               }}
             >
@@ -411,14 +438,16 @@ export function QuickStockManagerModal({
               type="button"
               onClick={() => setFilterTab('LOW_STOCK')}
               style={{
-                padding: '0.4rem 0.95rem',
+                padding: '0.3rem 0.7rem',
                 borderRadius: '9999px',
                 border: filterTab === 'LOW_STOCK' ? '2px solid #D97706' : '1.5px solid #FDE68A',
                 background: filterTab === 'LOW_STOCK' ? '#D97706' : '#FEF3C7',
                 color: filterTab === 'LOW_STOCK' ? '#FFFDF9' : '#92400E',
-                fontSize: '0.8rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: 'all 0.15s ease',
               }}
             >
@@ -429,14 +458,16 @@ export function QuickStockManagerModal({
               type="button"
               onClick={() => setFilterTab('OUT_OF_STOCK')}
               style={{
-                padding: '0.4rem 0.95rem',
+                padding: '0.3rem 0.7rem',
                 borderRadius: '9999px',
                 border: filterTab === 'OUT_OF_STOCK' ? '2px solid #DC2626' : '1.5px solid #FECACA',
                 background: filterTab === 'OUT_OF_STOCK' ? '#DC2626' : '#FEE2E2',
                 color: filterTab === 'OUT_OF_STOCK' ? '#FFFDF9' : '#991B1B',
-                fontSize: '0.8rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: 'all 0.15s ease',
               }}
             >
@@ -447,14 +478,16 @@ export function QuickStockManagerModal({
               type="button"
               onClick={() => setFilterTab('IN_STOCK')}
               style={{
-                padding: '0.4rem 0.95rem',
+                padding: '0.3rem 0.7rem',
                 borderRadius: '9999px',
                 border: filterTab === 'IN_STOCK' ? '2px solid #059669' : '1.5px solid #A7F3D0',
                 background: filterTab === 'IN_STOCK' ? '#059669' : '#D1FAE5',
                 color: filterTab === 'IN_STOCK' ? '#FFFDF9' : '#065F46',
-                fontSize: '0.8rem',
+                fontSize: '0.74rem',
                 fontWeight: 700,
                 cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 transition: 'all 0.15s ease',
               }}
             >
@@ -462,16 +495,17 @@ export function QuickStockManagerModal({
             </button>
           </div>
 
-          {/* Search Input */}
-          <div style={{ position: 'relative' }}>
+          {/* Compact Search Input */}
+          <div style={{ position: 'relative', width: '100%' }}>
             <span
               style={{
                 position: 'absolute',
-                left: '0.85rem',
+                left: '0.75rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                fontSize: '0.9rem',
+                fontSize: '0.82rem',
                 color: '#8A8275',
+                pointerEvents: 'none',
               }}
             >
               🔍
@@ -484,11 +518,12 @@ export function QuickStockManagerModal({
               onChange={(e) => setSearch(e.target.value)}
               style={{
                 width: '100%',
-                padding: '0.65rem 1rem 0.65rem 2.4rem',
-                borderRadius: '12px',
+                height: '34px',
+                padding: '0.3rem 0.75rem 0.3rem 2.2rem',
+                borderRadius: '9px',
                 border: '1.5px solid #E8DFD1',
                 background: '#FAF7F0',
-                fontSize: '0.88rem',
+                fontSize: '0.82rem',
                 outline: 'none',
                 boxSizing: 'border-box',
               }}
@@ -496,23 +531,24 @@ export function QuickStockManagerModal({
           </div>
         </div>
 
-        {/* Product List Content Area */}
+        {/* Product List Content Area — Maximized Scrollable Area */}
         <div
           style={{
             flex: 1,
             overflowY: 'auto',
-            padding: '1.25rem 1.75rem',
+            padding: 'clamp(0.65rem, 1.8vw, 1rem) clamp(0.75rem, 2vw, 1.4rem)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '1.25rem',
+            gap: '0.85rem',
+            WebkitOverflowScrolling: 'touch',
           }}
         >
           {loading && (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#6B7280' }}>
-              <div style={{ fontSize: '2rem', marginBottom: '0.5rem', animation: 'spin 1s infinite linear' }}>
+              <div style={{ fontSize: '1.75rem', marginBottom: '0.5rem', animation: 'spin 1s infinite linear' }}>
                 ⏳
               </div>
-              <p style={{ fontWeight: 600 }}>Loading inventory items...</p>
+              <p style={{ fontWeight: 600, fontSize: '0.85rem' }}>Loading inventory items...</p>
             </div>
           )}
 
@@ -522,9 +558,9 @@ export function QuickStockManagerModal({
                 background: '#FEE2E2',
                 border: '1.5px solid #FCA5A5',
                 color: '#991B1B',
-                padding: '1rem',
-                borderRadius: '12px',
-                fontSize: '0.88rem',
+                padding: '0.75rem',
+                borderRadius: '10px',
+                fontSize: '0.82rem',
               }}
             >
               ⚠️ {error}
@@ -535,17 +571,17 @@ export function QuickStockManagerModal({
             <div
               style={{
                 textAlign: 'center',
-                padding: '3rem 1rem',
+                padding: '2.5rem 1rem',
                 background: '#FFFFFF',
-                borderRadius: '16px',
+                borderRadius: '14px',
                 border: '1.5px dashed #E8DFD1',
               }}
             >
-              <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '0.5rem' }}>📭</span>
-              <h3 style={{ margin: '0 0 0.35rem 0', color: '#073327', fontSize: '1.1rem' }}>
+              <span style={{ fontSize: '2rem', display: 'block', marginBottom: '0.4rem' }}>📭</span>
+              <h3 style={{ margin: '0 0 0.25rem 0', color: '#073327', fontSize: '1rem' }}>
                 No matching products found
               </h3>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: '#8A8275' }}>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#8A8275' }}>
                 Try clearing your search or switching to another filter tab.
               </p>
             </div>
@@ -562,22 +598,22 @@ export function QuickStockManagerModal({
                   className="stock-product-card"
                   style={{
                     background: '#FFFFFF',
-                    borderRadius: '18px',
+                    borderRadius: '14px',
                     border: '1.5px solid #E8DFD1',
-                    padding: '1.25rem',
-                    boxShadow: '0 2px 10px rgba(7, 51, 39, 0.04)',
+                    padding: 'clamp(0.65rem, 1.5vw, 0.95rem)',
+                    boxShadow: '0 2px 8px rgba(7, 51, 39, 0.03)',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '1rem',
+                    gap: '0.65rem',
                   }}
                 >
                   {/* Product Header */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <div
                       style={{
-                        width: '56px',
-                        height: '56px',
-                        borderRadius: '12px',
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '9px',
                         background: '#FAF7F0',
                         border: '1px solid #E8DFD1',
                         overflow: 'hidden',
@@ -594,19 +630,22 @@ export function QuickStockManagerModal({
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
-                        <span style={{ fontSize: '1.5rem' }}>🫒</span>
+                        <span style={{ fontSize: '1.25rem' }}>🫒</span>
                       )}
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                         <h4
                           style={{
                             margin: 0,
-                            fontSize: '1rem',
+                            fontSize: 'clamp(0.88rem, 1.5vw, 0.98rem)',
                             fontWeight: 800,
                             color: '#073327',
                             letterSpacing: '0.01em',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
                           }}
                         >
                           {product.name}
@@ -614,11 +653,11 @@ export function QuickStockManagerModal({
                         {product.category && (
                           <span
                             style={{
-                              fontSize: '0.7rem',
+                              fontSize: '0.66rem',
                               fontWeight: 700,
                               background: '#F3E8CE',
                               color: '#7A5210',
-                              padding: '0.15rem 0.5rem',
+                              padding: '0.1rem 0.45rem',
                               borderRadius: '9999px',
                             }}
                           >
@@ -626,8 +665,8 @@ export function QuickStockManagerModal({
                           </span>
                         )}
                       </div>
-                      <span style={{ fontSize: '0.75rem', color: '#8A8275' }}>
-                        Slug: {product.slug} • {product.variants.length} packaging size(s)
+                      <span style={{ fontSize: '0.7rem', color: '#8A8275', display: 'block', marginTop: '0.1rem' }}>
+                        {product.variants.length} variant(s) • Slug: {product.slug}
                       </span>
                     </div>
                   </div>
@@ -637,10 +676,10 @@ export function QuickStockManagerModal({
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.75rem',
+                      gap: '0.5rem',
                       background: '#FAF8F4',
-                      padding: '0.85rem',
-                      borderRadius: '14px',
+                      padding: '0.5rem',
+                      borderRadius: '11px',
                       border: '1px solid #E8DFD1',
                     }}
                   >
@@ -665,33 +704,39 @@ export function QuickStockManagerModal({
                           id={`stock-variant-row-${variant.id}`}
                           style={{
                             background: '#FFFFFF',
-                            borderRadius: '12px',
-                            padding: '0.85rem 1rem',
+                            borderRadius: '9px',
+                            padding: 'clamp(0.5rem, 1.2vw, 0.75rem)',
                             border: isOutOfStock
                               ? '1.5px solid #FECACA'
                               : isLow
                                 ? '1.5px solid #FDE68A'
                                 : '1.5px solid #E8DFD1',
                             display: 'flex',
-                            flexWrap: 'wrap',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '0.85rem',
+                            flexDirection: 'column',
+                            gap: '0.5rem',
                           }}
                         >
-                          {/* Variant Info */}
-                          <div style={{ minWidth: '160px', flex: '1' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                              <span style={{ fontWeight: 800, fontSize: '0.92rem', color: '#073327' }}>
+                          {/* Row 1: Variant Title, SKU, and Live Stock Badge */}
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.5rem',
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', minWidth: 0 }}>
+                              <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#073327' }}>
                                 {variant.name}
                               </span>
                               <span
                                 style={{
-                                  fontSize: '0.68rem',
+                                  fontSize: '0.64rem',
                                   color: '#6B7280',
                                   background: '#F3F4F6',
-                                  padding: '0.1rem 0.4rem',
-                                  borderRadius: '6px',
+                                  padding: '0.05rem 0.35rem',
+                                  borderRadius: '4px',
                                   fontFamily: 'monospace',
                                 }}
                               >
@@ -699,16 +744,16 @@ export function QuickStockManagerModal({
                               </span>
                             </div>
 
-                            {/* Stock Badge & Breakdown */}
-                            <div style={{ marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                            {/* Stock Badge */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
                               {isOutOfStock ? (
                                 <span
                                   style={{
-                                    fontSize: '0.72rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: 800,
                                     color: '#DC2626',
                                     background: '#FEE2E2',
-                                    padding: '0.15rem 0.5rem',
+                                    padding: '0.1rem 0.45rem',
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
@@ -720,242 +765,270 @@ export function QuickStockManagerModal({
                               ) : isLow ? (
                                 <span
                                   style={{
-                                    fontSize: '0.72rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: 800,
                                     color: '#B45309',
                                     background: '#FEF3C7',
-                                    padding: '0.15rem 0.5rem',
+                                    padding: '0.1rem 0.45rem',
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '0.2rem',
                                   }}
                                 >
-                                  ⚠️ Low Stock ({currentAvailable} available)
+                                  ⚠️ Low Stock ({currentAvailable})
                                 </span>
                               ) : (
                                 <span
                                   style={{
-                                    fontSize: '0.72rem',
+                                    fontSize: '0.68rem',
                                     fontWeight: 800,
                                     color: '#065F46',
                                     background: '#D1FAE5',
-                                    padding: '0.15rem 0.5rem',
+                                    padding: '0.1rem 0.45rem',
                                     borderRadius: '9999px',
                                     display: 'inline-flex',
                                     alignItems: 'center',
                                     gap: '0.2rem',
                                   }}
                                 >
-                                  ✓ In Stock ({currentAvailable} available)
+                                  ✓ In Stock ({currentAvailable})
                                 </span>
                               )}
                               {currentCommitted > 0 && (
                                 <span
                                   style={{
-                                    fontSize: '0.68rem',
+                                    fontSize: '0.64rem',
                                     color: '#92400E',
                                     background: '#FEF3C7',
-                                    padding: '0.1rem 0.4rem',
-                                    borderRadius: '6px',
+                                    padding: '0.08rem 0.35rem',
+                                    borderRadius: '5px',
                                   }}
                                 >
-                                  📦 {currentCommitted} in packing/orders
+                                  📦 {currentCommitted} packing
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          {/* Price Input Block */}
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                            <label
-                              htmlFor={`price-input-${variant.id}`}
-                              style={{ fontSize: '0.72rem', fontWeight: 700, color: '#7A5210' }}
-                            >
-                              Price (₹)
-                            </label>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                              <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#073327' }}>₹</span>
-                              <input
-                                id={`price-input-${variant.id}`}
-                                type="number"
-                                min="0"
-                                step="1"
-                                value={draft.priceRupees}
-                                onChange={(e) => updateDraft(variant.id, { priceRupees: e.target.value })}
+                          {/* Row 2: Interactive Controls (Price, Stepper, Presets, Save) */}
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '0.5rem',
+                              flexWrap: 'wrap',
+                            }}
+                          >
+                            {/* Inputs Cluster: Price + Stock */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                              {/* Price Input */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                                <label
+                                  htmlFor={`price-input-${variant.id}`}
+                                  style={{ fontSize: '0.68rem', fontWeight: 700, color: '#7A5210' }}
+                                >
+                                  Price
+                                </label>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.15rem' }}>
+                                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#073327' }}>₹</span>
+                                  <input
+                                    id={`price-input-${variant.id}`}
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    value={draft.priceRupees}
+                                    onChange={(e) => updateDraft(variant.id, { priceRupees: e.target.value })}
+                                    style={{
+                                      width: '64px',
+                                      height: '30px',
+                                      padding: '0.2rem 0.35rem',
+                                      borderRadius: '6px',
+                                      border: '1.5px solid #E8DFD1',
+                                      fontSize: '0.82rem',
+                                      fontWeight: 800,
+                                      color: '#073327',
+                                      background: '#FAF7F0',
+                                      textAlign: 'right',
+                                      boxSizing: 'border-box',
+                                    }}
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Stock Stepper */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                                <label
+                                  htmlFor={`stock-input-${variant.id}`}
+                                  style={{ fontSize: '0.68rem', fontWeight: 700, color: '#073327' }}
+                                >
+                                  Stock
+                                </label>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                                  <button
+                                    type="button"
+                                    aria-label="Subtract 1 unit"
+                                    onClick={() =>
+                                      updateDraft(variant.id, {
+                                        stock: Math.max(0, draft.stock - 1),
+                                      })
+                                    }
+                                    style={{
+                                      width: '28px',
+                                      height: '30px',
+                                      borderRadius: '6px',
+                                      border: '1.5px solid #E8DFD1',
+                                      background: '#FAF7F0',
+                                      fontWeight: 800,
+                                      fontSize: '0.9rem',
+                                      cursor: 'pointer',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      padding: 0,
+                                    }}
+                                  >
+                                    −
+                                  </button>
+
+                                  <input
+                                    id={`stock-input-${variant.id}`}
+                                    type="number"
+                                    min="0"
+                                    value={draft.stock}
+                                    onChange={(e) => {
+                                      const val = parseInt(e.target.value, 10);
+                                      updateDraft(variant.id, {
+                                        stock: isNaN(val) ? 0 : Math.max(0, val),
+                                      });
+                                    }}
+                                    style={{
+                                      width: '48px',
+                                      height: '30px',
+                                      padding: '0.2rem',
+                                      borderRadius: '6px',
+                                      border: '1.5px solid #E8DFD1',
+                                      fontSize: '0.82rem',
+                                      fontWeight: 800,
+                                      textAlign: 'center',
+                                      color: draft.stock === 0 ? '#DC2626' : '#073327',
+                                      background: '#FAF7F0',
+                                      boxSizing: 'border-box',
+                                    }}
+                                  />
+
+                                  <button
+                                    type="button"
+                                    aria-label="Add 1 unit"
+                                    onClick={() =>
+                                      updateDraft(variant.id, {
+                                        stock: draft.stock + 1,
+                                      })
+                                    }
+                                    style={{
+                                      width: '28px',
+                                      height: '30px',
+                                      borderRadius: '6px',
+                                      border: '1.5px solid #E8DFD1',
+                                      background: '#FAF7F0',
+                                      fontWeight: 800,
+                                      fontSize: '0.9rem',
+                                      cursor: 'pointer',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      padding: 0,
+                                    }}
+                                  >
+                                    +
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Actions Cluster: Presets + Save */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
+                              {/* Instant Out of Stock */}
+                              <button
+                                id={`btn-out-of-stock-${variant.id}`}
+                                type="button"
+                                onClick={() => {
+                                  updateDraft(variant.id, { stock: 0 });
+                                  void handleSaveStock(product.id, variant.id, 0, draft.priceRupees);
+                                }}
+                                disabled={draft.isSaving}
+                                title="Set stock immediately to 0"
                                 style={{
-                                  width: '80px',
-                                  padding: '0.35rem 0.5rem',
-                                  borderRadius: '8px',
-                                  border: '1.5px solid #E8DFD1',
-                                  fontSize: '0.85rem',
+                                  height: '30px',
+                                  padding: '0.2rem 0.5rem',
+                                  borderRadius: '6px',
+                                  border: '1px solid #FECACA',
+                                  background: '#FEF2F2',
+                                  color: '#DC2626',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 800,
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease',
+                                  whiteSpace: 'nowrap',
+                                }}
+                              >
+                                🛑 Out
+                              </button>
+
+                              {/* +10 Restock preset */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newQty = (currentOnHand || 0) + 10;
+                                  updateDraft(variant.id, { stock: newQty });
+                                  void handleSaveStock(product.id, variant.id, newQty, draft.priceRupees);
+                                }}
+                                disabled={draft.isSaving}
+                                title="Add 10 units"
+                                style={{
+                                  height: '30px',
+                                  padding: '0.2rem 0.5rem',
+                                  borderRadius: '6px',
+                                  border: '1px solid #BBF7D0',
+                                  background: '#F0FDF4',
+                                  color: '#166534',
+                                  fontSize: '0.72rem',
                                   fontWeight: 700,
-                                  color: '#073327',
-                                  background: '#FAF7F0',
-                                  textAlign: 'right',
-                                }}
-                              />
-                            </div>
-                          </div>
-
-                          {/* Stock Controls Block */}
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                            <label
-                              htmlFor={`stock-input-${variant.id}`}
-                              style={{ fontSize: '0.72rem', fontWeight: 700, color: '#073327' }}
-                            >
-                              Stock Units
-                            </label>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                              <button
-                                type="button"
-                                aria-label="Subtract 1 unit"
-                                onClick={() =>
-                                  updateDraft(variant.id, {
-                                    stock: Math.max(0, draft.stock - 1),
-                                  })
-                                }
-                                style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  borderRadius: '6px',
-                                  border: '1px solid #E8DFD1',
-                                  background: '#FAF7F0',
-                                  fontWeight: 800,
                                   cursor: 'pointer',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
+                                  whiteSpace: 'nowrap',
                                 }}
                               >
-                                −
+                                +10
                               </button>
 
-                              <input
-                                id={`stock-input-${variant.id}`}
-                                type="number"
-                                min="0"
-                                value={draft.stock}
-                                onChange={(e) => {
-                                  const val = parseInt(e.target.value, 10);
-                                  updateDraft(variant.id, {
-                                    stock: isNaN(val) ? 0 : Math.max(0, val),
-                                  });
-                                }}
-                                style={{
-                                  width: '65px',
-                                  padding: '0.35rem 0.4rem',
-                                  borderRadius: '8px',
-                                  border: '1.5px solid #E8DFD1',
-                                  fontSize: '0.88rem',
-                                  fontWeight: 800,
-                                  textAlign: 'center',
-                                  color: draft.stock === 0 ? '#DC2626' : '#073327',
-                                  background: '#FAF7F0',
-                                }}
-                              />
-
+                              {/* Save Button */}
                               <button
+                                id={`save-stock-btn-${variant.id}`}
                                 type="button"
-                                aria-label="Add 1 unit"
-                                onClick={() =>
-                                  updateDraft(variant.id, {
-                                    stock: draft.stock + 1,
-                                  })
-                                }
+                                onClick={() => void handleSaveStock(product.id, variant.id, draft.stock, draft.priceRupees)}
+                                disabled={draft.isSaving}
                                 style={{
-                                  width: '28px',
-                                  height: '28px',
-                                  borderRadius: '6px',
-                                  border: '1px solid #E8DFD1',
-                                  background: '#FAF7F0',
+                                  height: '30px',
+                                  padding: '0.2rem 0.85rem',
+                                  borderRadius: '9999px',
+                                  border: 'none',
+                                  background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+                                  color: '#FFFDF9',
+                                  fontSize: '0.76rem',
                                   fontWeight: 800,
-                                  cursor: 'pointer',
-                                  display: 'flex',
+                                  cursor: draft.isSaving ? 'not-allowed' : 'pointer',
+                                  boxShadow: '0 2px 5px rgba(7, 51, 39, 0.2)',
+                                  transition: 'all 0.15s ease',
+                                  display: 'inline-flex',
                                   alignItems: 'center',
-                                  justifyContent: 'center',
+                                  gap: '0.25rem',
+                                  whiteSpace: 'nowrap',
                                 }}
                               >
-                                +
+                                {draft.isSaving ? 'Saving...' : '✓ Save'}
                               </button>
                             </div>
-                          </div>
-
-                          {/* Quick Action Presets & Save */}
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                            {/* Instant Out of Stock Button */}
-                            <button
-                              id={`btn-out-of-stock-${variant.id}`}
-                              type="button"
-                              onClick={() => {
-                                updateDraft(variant.id, { stock: 0 });
-                                void handleSaveStock(product.id, variant.id, 0, draft.priceRupees);
-                              }}
-                              disabled={draft.isSaving}
-                              title="Set stock immediately to 0"
-                              style={{
-                                padding: '0.35rem 0.65rem',
-                                borderRadius: '8px',
-                                border: '1px solid #FECACA',
-                                background: '#FEF2F2',
-                                color: '#DC2626',
-                                fontSize: '0.75rem',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease',
-                              }}
-                            >
-                              🛑 Out of Stock
-                            </button>
-
-                            {/* +10 Restock preset */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const newQty = (currentOnHand || 0) + 10;
-                                updateDraft(variant.id, { stock: newQty });
-                                void handleSaveStock(product.id, variant.id, newQty, draft.priceRupees);
-                              }}
-                              disabled={draft.isSaving}
-                              title="Add 10 units"
-                              style={{
-                                padding: '0.35rem 0.6rem',
-                                borderRadius: '8px',
-                                border: '1px solid #BBF7D0',
-                                background: '#F0FDF4',
-                                color: '#166534',
-                                fontSize: '0.75rem',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              +10
-                            </button>
-
-                            {/* Save Button */}
-                            <button
-                              id={`save-stock-btn-${variant.id}`}
-                              type="button"
-                              onClick={() => void handleSaveStock(product.id, variant.id, draft.stock, draft.priceRupees)}
-                              disabled={draft.isSaving}
-                              style={{
-                                padding: '0.45rem 1rem',
-                                borderRadius: '9999px',
-                                border: 'none',
-                                background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
-                                color: '#FFFDF9',
-                                fontSize: '0.8rem',
-                                fontWeight: 800,
-                                cursor: draft.isSaving ? 'not-allowed' : 'pointer',
-                                boxShadow: '0 2px 6px rgba(7, 51, 39, 0.2)',
-                                transition: 'all 0.15s ease',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.3rem',
-                              }}
-                            >
-                              {draft.isSaving ? 'Saving...' : '✓ Save'}
-                            </button>
                           </div>
 
                           {/* Inline Feedback Toast */}
@@ -963,9 +1036,9 @@ export function QuickStockManagerModal({
                             <div
                               style={{
                                 width: '100%',
-                                padding: '0.35rem 0.65rem',
-                                borderRadius: '8px',
-                                fontSize: '0.75rem',
+                                padding: '0.25rem 0.5rem',
+                                borderRadius: '6px',
+                                fontSize: '0.72rem',
                                 fontWeight: 700,
                                 background: draft.feedback.type === 'success' ? '#ECFDF5' : '#FEF2F2',
                                 color: draft.feedback.type === 'success' ? '#065F46' : '#991B1B',
@@ -985,20 +1058,20 @@ export function QuickStockManagerModal({
             })}
         </div>
 
-        {/* Footer */}
+        {/* Compact Footer */}
         <div
           style={{
-            padding: '1rem 1.75rem',
+            padding: 'clamp(0.5rem, 1.5vw, 0.75rem) clamp(0.85rem, 2vw, 1.4rem)',
             background: '#FFFFFF',
             borderTop: '1.5px solid #E8DFD1',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '0.85rem',
+            gap: '0.5rem',
+            flexShrink: 0,
           }}
         >
-          <span style={{ fontSize: '0.8rem', color: '#6B7280' }}>
+          <span style={{ fontSize: '0.76rem', color: '#6B7280' }}>
             Showing {filteredProducts.length} of {products.length} products
           </span>
 
@@ -1006,12 +1079,12 @@ export function QuickStockManagerModal({
             type="button"
             onClick={onClose}
             style={{
-              padding: '0.55rem 1.4rem',
+              padding: '0.35rem 1.15rem',
               borderRadius: '9999px',
               border: '1.5px solid #E8DFD1',
               background: '#FAF7F0',
               color: '#073327',
-              fontSize: '0.85rem',
+              fontSize: '0.8rem',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -1027,12 +1100,15 @@ export function QuickStockManagerModal({
           to { opacity: 1; }
         }
         @keyframes slideUp {
-          from { transform: translateY(16px); opacity: 0; }
+          from { transform: translateY(14px); opacity: 0; }
           to { transform: translateY(0); opacity: 1; }
         }
         @keyframes spin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
+        }
+        .stock-tabs-scroll-strip::-webkit-scrollbar {
+          display: none;
         }
       `}</style>
     </div>

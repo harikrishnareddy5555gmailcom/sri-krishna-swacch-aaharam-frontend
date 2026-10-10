@@ -57,7 +57,18 @@ export function AdminLowStockCard(): React.ReactElement {
       window.removeEventListener('catalog:stock-updated', handleStockUpdate);
       window.removeEventListener('storage', handleStockUpdate);
     };
-  }, [load]);
+  // On-load automatic alert popup for stock managers when low stock exists
+  useEffect(() => {
+    if (count !== null && count > 0) {
+      try {
+        const alreadyAlerted = sessionStorage.getItem('sksa_low_stock_auto_alerted');
+        if (!alreadyAlerted) {
+          setIsModalOpen(true);
+          sessionStorage.setItem('sksa_low_stock_auto_alerted', 'true');
+        }
+      } catch {}
+    }
+  }, [count]);
 
   const isUrgent = (count ?? 0) > 0;
   const totalUnits = summary?.totalOnHand ?? 0;
@@ -231,6 +242,7 @@ export function AdminLowStockCard(): React.ReactElement {
             )}
 
             <span
+              className="manage-stock-action-pill"
               style={{
                 fontSize: 'clamp(0.7rem, 1.1vw, 0.76rem)',
                 fontWeight: 700,
@@ -241,12 +253,16 @@ export function AdminLowStockCard(): React.ReactElement {
                 borderRadius: '9999px',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.25rem',
+                gap: '0.3rem',
                 whiteSpace: 'nowrap',
                 boxShadow: '0 1px 3px rgba(0, 0, 0, 0.03)',
+                transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
             >
-              <span>⚡</span> Manage Stock
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#C48B28" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>Manage Stock</span>
             </span>
           </div>
         </div>
@@ -266,6 +282,17 @@ export function AdminLowStockCard(): React.ReactElement {
           .admin-low-stock-box:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 18px rgba(7, 51, 39, 0.08);
+          }
+          .admin-low-stock-box:active {
+            transform: scale(0.99);
+          }
+          .manage-stock-action-pill:hover {
+            background: #FFFFFF !important;
+            border-color: #C48B28 !important;
+            box-shadow: 0 2px 8px rgba(196, 139, 40, 0.2) !important;
+          }
+          .manage-stock-action-pill:active {
+            transform: scale(0.96);
           }
         `}</style>
       </Link>

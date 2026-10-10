@@ -184,6 +184,28 @@ export default function CheckoutPage(): React.ReactElement {
         setShippingPostalCode(defaultAddr.postalCode);
         setShippingCountry(defaultAddr.country || 'IN');
         setIsEditingAddress(false);
+
+        // Auto-persist default address to backend checkout session
+        if (data?.id) {
+          try {
+            const addrPayload: ShippingAddressInput = {
+              name: defaultAddr.recipientName.trim(),
+              phone: defaultAddr.phone.trim(),
+              line1: defaultAddr.line1.trim(),
+              city: defaultAddr.city.trim(),
+              state: defaultAddr.state.trim(),
+              postalCode: defaultAddr.postalCode.trim(),
+              country: defaultAddr.country?.trim() || 'IN',
+            };
+            if (defaultAddr.line2?.trim()) {
+              addrPayload.line2 = defaultAddr.line2.trim();
+            }
+            const updated = await checkoutApi.updateShippingAddress(data.id, addrPayload);
+            setSession(updated);
+          } catch (autoAddrErr) {
+            console.warn('[Checkout] Auto-attaching default address non-blocking warning:', autoAddrErr);
+          }
+        }
       } else {
         if (user) {
           setShippingName(`${user.firstName || ''} ${user.lastName || ''}`.trim());
@@ -425,6 +447,46 @@ export default function CheckoutPage(): React.ReactElement {
 
   const handleProceedToPayment = async (forceReset = false) => {
     if (!session?.id || !session.isValid || isExpired || isProcessingPayment) return;
+
+    // If session doesn't have a saved address yet, auto-save if form has details
+    if (!session.shippingAddress?.line1) {
+      if (
+        shippingName.trim() &&
+        shippingPhone.trim() &&
+        shippingLine1.trim() &&
+        shippingCity.trim() &&
+        shippingState.trim() &&
+        shippingPostalCode.trim()
+      ) {
+        try {
+          const addrPayload: ShippingAddressInput = {
+            name: shippingName.trim(),
+            phone: shippingPhone.trim(),
+            line1: shippingLine1.trim(),
+            city: shippingCity.trim(),
+            state: shippingState.trim(),
+            postalCode: shippingPostalCode.trim(),
+            country: shippingCountry.trim() || 'IN',
+          };
+          if (shippingLine2.trim()) {
+            addrPayload.line2 = shippingLine2.trim();
+          }
+          const updated = await checkoutApi.updateShippingAddress(session.id, addrPayload);
+          setSession(updated);
+        } catch (addrErr) {
+          setErrorMessage((addrErr as Error).message || 'Please provide a valid delivery address before proceeding to payment.');
+          const el = document.getElementById('checkout-address-card');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+      } else {
+        setErrorMessage('Please enter and confirm your delivery address before proceeding to payment.');
+        const el = document.getElementById('checkout-address-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+
     setIsProcessingPayment(true);
     setPaymentResultState('PROCESSING');
     setPaymentStatusMessage('Connecting to secure payment gateway...');
@@ -788,11 +850,11 @@ export default function CheckoutPage(): React.ReactElement {
       <main className="checkout-main">
         <div className="checkout-container">
           <div className="page-heading">
-            <h1 className="page-title">Authoritative Checkout Review</h1>
+            <h1 className="page-title">Checkout Review</h1>
             <p className="page-subtitle">
               {buyNowIntent.isBuyNow
-                ? 'Direct Buy Now Checkout — purchasing only the selected product variant. Your saved cart is preserved.'
-                : 'Verify your order items and prices before payment authorization.'}
+                ? 'Review your selected item and delivery details before payment.'
+                : 'Review your order items and delivery details before payment.'}
             </p>
           </div>
 
@@ -1374,9 +1436,6 @@ export default function CheckoutPage(): React.ReactElement {
                   <h2 className="section-title">
                     Order Items ({session.totalItems})
                   </h2>
-                  <span className="snapshot-tag" title="Immutable price snapshot taken directly from backend">
-                    🔒 Authoritative Snapshot
-                  </span>
                 </div>
 
                 <div className="items-table-container">
@@ -1384,9 +1443,9 @@ export default function CheckoutPage(): React.ReactElement {
                     <thead>
                       <tr>
                         <th>Product & Variant</th>
-                        <th>SKU</th>
-                        <th className="text-right">Unit Price</th>
-                        <th className="text-center">Qty</th>
+                        <th className="item-sku-col">SKU</th>
+                        <th className="text-right item-unit-price-col">Unit Price</th>
+                        <th className="text-center item-qty-col">Qty</th>
                         <th className="text-right">Line Total</th>
                       </tr>
                     </thead>
@@ -1406,6 +1465,9 @@ export default function CheckoutPage(): React.ReactElement {
                             )}
                             <div className="item-details">
                               <span className="item-name">{item.productName}</span>
+                              <span className="item-mobile-meta">
+                                {item.variantName ? `${item.variantName} • ` : ''}Qty: {item.quantity} × {formatPrice(item.unitPrice, item.currency)}
+                              </span>
                             </div>
                           </td>
                           <td className="item-sku">{item.productSku}</td>
@@ -2004,27 +2066,31 @@ export default function CheckoutPage(): React.ReactElement {
                       <button
                         id="btn-proceed-payment"
                         className="btn-primary"
-                        onClick={() => {
-                          const el = document.getElementById('checkout-address-card');
-                          if (el) el.scrollIntoView({ behavior: 'smooth' });
-                          setErrorMessage('Please enter and save your delivery address on the left before proceeding to payment.');
+                        onClick={async () => {
+                          if (shippingName.trim() && shippingPhone.trim() && shippingLine1.trim() && shippingCity.trim() && shippingPostalCode.trim()) {
+                            await handleProceedToPayment(true);
+                          } else {
+                            const el = document.getElementById('checkout-address-card');
+                            if (el) el.scrollIntoView({ behavior: 'smooth' });
+                            setErrorMessage('Please confirm your delivery address below before proceeding to payment.');
+                          }
                         }}
                         style={{
                           minHeight: '48px',
-                          padding: '1rem',
-                          borderRadius: '10px',
-                          background: '#d97706',
+                          padding: '0.85rem 1rem',
+                          borderRadius: '12px',
+                          background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
                           color: '#ffffff',
                           border: 'none',
                           fontWeight: 700,
-                          fontSize: '1.05rem',
+                          fontSize: '1rem',
                           cursor: 'pointer',
                           width: '100%',
                           textAlign: 'center',
-                          boxShadow: '0 4px 12px rgba(217, 119, 6, 0.3)',
+                          boxShadow: '0 4px 12px rgba(7, 51, 39, 0.25)',
                         }}
                       >
-                        📍 Enter Delivery Address First
+                        📍 Enter Delivery Address to Continue
                       </button>
                     ) : (
                       <button
@@ -2547,6 +2613,10 @@ export default function CheckoutPage(): React.ReactElement {
           color: #073327;
         }
 
+        .item-mobile-meta {
+          display: none;
+        }
+
         .item-sku {
           font-family: monospace;
           color: #78716c;
@@ -2675,81 +2745,150 @@ export default function CheckoutPage(): React.ReactElement {
         }
 
         @media (max-width: 640px) {
+          .page-title {
+            font-size: 1.35rem !important;
+            margin-bottom: 0.25rem !important;
+          }
+
+          .page-subtitle {
+            font-size: 0.825rem !important;
+            margin-top: 0.2rem !important;
+            line-height: 1.35 !important;
+          }
+
+          .checkout-layout {
+            gap: 1.25rem !important;
+          }
+
+          .checkout-items-section {
+            padding: 0.85rem !important;
+            border-radius: 14px !important;
+          }
+
+          .section-header {
+            margin-bottom: 0.75rem !important;
+            padding-bottom: 0.5rem !important;
+          }
+
+          .section-title {
+            font-size: 1.05rem !important;
+          }
+
           .items-table thead {
-            display: none;
+            display: none !important;
           }
 
           .items-table,
-          .items-table tbody,
-          .items-table tr,
-          .items-table td {
+          .items-table tbody {
             display: block;
             width: 100%;
           }
 
           .items-table tr.item-row {
-            margin-bottom: 1rem;
-            padding: 1rem;
-            border: 1.5px solid #E8DFD1;
-            border-radius: 14px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%);
-            box-shadow: 0 2px 8px rgba(7, 51, 39, 0.04);
-          }
-
-          .items-table td {
-            padding: 0.35rem 0;
-            border-bottom: none;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.75rem !important;
+            margin-bottom: 0.65rem !important;
+            padding: 0.65rem 0.75rem !important;
+            border: 1.5px solid #E8DFD1 !important;
+            border-radius: 12px !important;
+            background: #FFFFFF !important;
+            box-shadow: 0 2px 6px rgba(7, 51, 39, 0.04) !important;
           }
 
           .items-table td.item-info-cell {
-            padding-bottom: 0.75rem;
-            border-bottom: 1px solid #EFE9DE;
-            margin-bottom: 0.5rem;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.65rem !important;
+            flex: 1 !important;
+            padding: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            min-width: 0 !important;
           }
 
-          .items-table td.item-sku::before {
-            content: "SKU: ";
-            font-weight: 600;
-            color: #78716c;
+          .items-table td.item-info-cell .item-thumbnail {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 8px !important;
+            flex-shrink: 0 !important;
           }
 
+          .items-table td.item-info-cell .item-details {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.15rem !important;
+            min-width: 0 !important;
+          }
+
+          .items-table td.item-info-cell .item-name {
+            font-size: 0.88rem !important;
+            font-weight: 700 !important;
+            color: #073327 !important;
+            line-height: 1.25 !important;
+          }
+
+          .item-mobile-meta {
+            display: block !important;
+            font-size: 0.78rem !important;
+            color: #6A665E !important;
+            font-weight: 500 !important;
+          }
+
+          .item-sku-col,
+          .items-table td.item-sku {
+            display: none !important;
+          }
+
+          .item-unit-price-col,
           .items-table td.item-price {
-            text-align: left;
+            display: none !important;
           }
 
-          .items-table td.item-price::before {
-            content: "Unit Price: ";
-            font-weight: 500;
-            color: #78716c;
-          }
-
+          .item-qty-col,
           .items-table td.item-qty {
-            text-align: left;
-          }
-
-          .items-table td.item-qty::before {
-            content: "Quantity: ";
-            font-weight: 500;
-            color: #78716c;
+            display: none !important;
           }
 
           .items-table td.item-total {
-            text-align: left;
-            font-size: 1.05rem;
-            color: #073327;
-            padding-top: 0.5rem;
-            border-top: 1px dashed #E8DFD1;
-            margin-top: 0.25rem;
+            display: block !important;
+            width: auto !important;
+            text-align: right !important;
+            font-size: 0.95rem !important;
+            font-weight: 800 !important;
+            color: #073327 !important;
+            padding: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
           }
 
           .items-table td.item-total::before {
-            content: "Line Total: ";
-            font-weight: 700;
-            color: #073327;
+            display: none !important;
+            content: none !important;
+          }
+
+          .checkout-address-card {
+            padding: 0.85rem !important;
+            margin-top: 1rem !important;
+            border-radius: 14px !important;
+          }
+
+          .summary-card {
+            padding: 1rem 0.85rem !important;
+            border-radius: 14px !important;
+          }
+
+          .summary-title {
+            font-size: 1.1rem !important;
+            margin-bottom: 1rem !important;
           }
 
           .checkout-main {
-            padding: 1.25rem 0.75rem !important;
+            padding: 0.75rem 0.5rem !important;
           }
 
           .header-container {
@@ -2758,7 +2897,7 @@ export default function CheckoutPage(): React.ReactElement {
 
           .steps-list {
             gap: 0.35rem !important;
-            font-size: 0.78rem !important;
+            font-size: 0.75rem !important;
           }
 
           .confirmed-actions-row {

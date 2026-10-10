@@ -52,10 +52,10 @@ function AdminNavCard({
           display: 'flex',
           flexDirection: 'column',
           background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-          borderRadius: '20px',
+          borderRadius: 'clamp(14px, 2.5vw, 18px)',
           border: danger ? '1.5px solid #F87171' : '1.5px solid #E8DFD1',
-          boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02)',
-          padding: '1.5rem 1.35rem',
+          boxShadow: '0 4px 16px rgba(7, 51, 39, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02)',
+          padding: 'clamp(0.85rem, 2vw, 1.25rem)',
           transition: 'transform 0.22s cubic-bezier(0.16,1,0.3,1), box-shadow 0.22s ease, border-color 0.22s ease',
           boxSizing: 'border-box',
         }}
@@ -162,25 +162,25 @@ export default function AdminDashboardPage(): React.ReactElement {
         fontFamily: 'var(--font-family-sans)',
       }}
     >
-      {/* ── Page Title & Controls ── */}
+      {/* ── Page Title ── */}
       <div
         style={{
-          marginBottom: '2rem',
+          marginBottom: 'clamp(0.75rem, 1.8vw, 1.25rem)',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'flex-start',
+          alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '0.75rem',
         }}
       >
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
           <h1
             id="admin-heading"
             style={{
-              fontSize: 'clamp(1.75rem, 2.5vw, 2.2rem)',
-              fontWeight: 700,
+              fontSize: 'clamp(1.35rem, 2.5vw, 1.85rem)',
+              fontWeight: 800,
               color: '#073327',
-              marginBottom: '0.35rem',
+              margin: 0,
               fontFamily: 'serif',
               letterSpacing: '-0.02em',
             }}
@@ -188,40 +188,23 @@ export default function AdminDashboardPage(): React.ReactElement {
             Admin Dashboard
           </h1>
           {user && (
-            <p
+            <span
               style={{
-                color: '#5C5549',
-                fontSize: '0.875rem',
-                margin: 0,
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '0.5rem',
+                padding: '0.12rem 0.55rem',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
+                color: '#073327',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                border: '1.5px solid #D1E5DA',
+                boxShadow: '0 1px 3px rgba(7, 51, 39, 0.04)',
               }}
             >
-              <span>Logged in as <strong style={{ color: '#073327' }}>{user.email}</strong></span>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  padding: '0.15rem 0.65rem',
-                  borderRadius: '9999px',
-                  background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
-                  color: '#073327',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  border: '1.5px solid #D1E5DA',
-                  boxShadow: '0 2px 4px rgba(7, 51, 39, 0.04)',
-                }}
-              >
-                {user.role}
-              </span>
-            </p>
+              {user.role}
+            </span>
           )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {canViewOrders && <AdminNotificationBell />}
         </div>
       </div>
 
@@ -242,10 +225,10 @@ export default function AdminDashboardPage(): React.ReactElement {
             overflow: 'hidden',
             background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
             border: '1.5px solid #E8DFD1',
-            borderRadius: '20px',
-            padding: '1.5rem 1.75rem',
-            marginBottom: '2rem',
-            boxShadow: '0 8px 24px rgba(7, 51, 39, 0.06)',
+            borderRadius: 'clamp(14px, 2.5vw, 18px)',
+            padding: 'clamp(0.85rem, 2vw, 1.25rem)',
+            marginBottom: 'clamp(0.85rem, 2vw, 1.35rem)',
+            boxShadow: '0 4px 16px rgba(7, 51, 39, 0.05)',
           }}
         >
           {/* Decorative Corner Foliage */}
@@ -262,15 +245,15 @@ export default function AdminDashboardPage(): React.ReactElement {
             <ArtisanalFoliageCorner size={64} color="#073327" goldColor="#C48B28" />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem', position: 'relative', zIndex: 1 }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#C48B28' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.4rem', position: 'relative', zIndex: 1 }}>
+            <span style={{ fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#C48B28' }}>
               ⚡ Operational Quick Actions
             </span>
-            <span style={{ fontSize: '0.8rem', color: '#8A8275' }}>
-              Common administrative workflows
+            <span style={{ fontSize: '0.72rem', color: '#8A8275' }}>
+              Frequently used actions
             </span>
           </div>
-          <div className="admin-quick-actions-container">
+          <div className="admin-quick-actions-container" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', position: 'relative', zIndex: 1 }}>
             {isProductsEnabled && canCreateProduct && (
               <Link
                 to="/admin/catalog?quickAdd=true"
@@ -279,117 +262,126 @@ export default function AdminDashboardPage(): React.ReactElement {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.4rem',
                   textDecoration: 'none',
-                  padding: '0.55rem 1.25rem',
-                  minHeight: '44px',
-                  fontSize: '0.875rem',
+                  padding: '0.4rem 0.95rem',
+                  minHeight: '36px',
+                  fontSize: '0.8rem',
                   fontWeight: 700,
                   background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
                   border: '1px solid rgba(196, 139, 40, 0.35)',
-                  boxShadow: '0 4px 14px rgba(7, 51, 39, 0.2)',
+                  boxShadow: '0 2px 8px rgba(7, 51, 39, 0.16)',
                   color: '#FFFDF9',
                   borderRadius: '9999px',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <span style={{ color: '#E3B34C', fontSize: '1.1rem', fontWeight: 800 }}>+</span> Add Product
+                <span style={{ color: '#E3B34C', fontSize: '1rem', fontWeight: 800 }}>+</span> Add Product
               </Link>
             )}
             {isProductsEnabled && canViewProducts && (
               <Link
                 to="/admin/catalog"
-                id="shortcut-manage-products" className="admin-quick-action-btn"
+                id="shortcut-manage-products"
+                className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.4rem',
                   textDecoration: 'none',
-                  padding: '0.55rem 1.15rem',
-                  minHeight: '44px',
-                  fontSize: '0.875rem',
+                  padding: '0.4rem 0.85rem',
+                  minHeight: '36px',
+                  fontSize: '0.8rem',
                   fontWeight: 600,
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                   border: '1.5px solid #E8DFD1',
-                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.03)',
                   color: '#073327',
                   borderRadius: '9999px',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <ArtisanalLedgerIcon size={18} /> Manage Products
+                <ArtisanalLedgerIcon size={16} /> Manage Products
               </Link>
             )}
             {isCategoriesEnabled && canViewCategories && (
               <Link
                 to="/admin/catalog?tab=categories"
-                id="shortcut-manage-categories" className="admin-quick-action-btn"
+                id="shortcut-manage-categories"
+                className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.4rem',
                   textDecoration: 'none',
-                  padding: '0.55rem 1.15rem',
-                  minHeight: '44px',
-                  fontSize: '0.875rem',
+                  padding: '0.4rem 0.85rem',
+                  minHeight: '36px',
+                  fontSize: '0.8rem',
                   fontWeight: 600,
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                   border: '1.5px solid #E8DFD1',
-                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.03)',
                   color: '#073327',
                   borderRadius: '9999px',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <span style={{ fontSize: '1rem' }}>📁</span> Manage Categories
+                <span style={{ fontSize: '0.9rem' }}>📁</span> Categories
               </Link>
             )}
             {isOrdersEnabled && canViewOrders && (
               <Link
                 to="/admin/orders"
-                id="shortcut-view-orders" className="admin-quick-action-btn"
+                id="shortcut-view-orders"
+                className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.4rem',
                   textDecoration: 'none',
-                  padding: '0.55rem 1.15rem',
-                  minHeight: '44px',
-                  fontSize: '0.875rem',
+                  padding: '0.4rem 0.85rem',
+                  minHeight: '36px',
+                  fontSize: '0.8rem',
                   fontWeight: 600,
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                   border: '1.5px solid #E8DFD1',
-                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.03)',
                   color: '#073327',
                   borderRadius: '9999px',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <ArtisanalBottlesIcon size={18} /> View Orders
+                <ArtisanalBottlesIcon size={16} /> View Orders
               </Link>
             )}
             {canViewContent && (
               <Link
                 to="/admin/content"
-                id="shortcut-storefront-content" className="admin-quick-action-btn"
+                id="shortcut-storefront-content"
+                className="admin-quick-action-btn"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '0.5rem',
+                  gap: '0.4rem',
                   textDecoration: 'none',
-                  padding: '0.55rem 1.15rem',
-                  minHeight: '44px',
-                  fontSize: '0.875rem',
+                  padding: '0.4rem 0.85rem',
+                  minHeight: '36px',
+                  fontSize: '0.8rem',
                   fontWeight: 600,
                   background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF7F0 100%)',
                   border: '1.5px solid #E8DFD1',
-                  boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+                  boxShadow: '0 1px 4px rgba(0, 0, 0, 0.03)',
                   color: '#073327',
                   borderRadius: '9999px',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <ArtisanalPaletteIcon size={18} /> Storefront Content
+                <ArtisanalPaletteIcon size={16} /> Storefront Content
               </Link>
             )}
           </div>
@@ -398,8 +390,8 @@ export default function AdminDashboardPage(): React.ReactElement {
 
           {/* ── Navigation Cards ── */}
           <div className="admin-dashboard-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(160px, 45%), 1fr))",
-              gap: '1.25rem',
-              marginBottom: '2.5rem',
+              gap: 'clamp(0.6rem, 1.5vw, 1rem)',
+              marginBottom: 'clamp(1rem, 2vw, 1.75rem)',
             }}
           >
             {isProductsEnabled && canViewProducts && (

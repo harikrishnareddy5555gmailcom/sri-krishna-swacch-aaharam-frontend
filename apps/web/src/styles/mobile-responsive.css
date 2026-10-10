@@ -330,3 +330,55 @@ input[type="date"], input[type="url"], select, textarea {
   }
 }
 
+/* ── 21. ADMIN DASHBOARD & QUICK STOCK MANAGER MOBILE AUTO-FIT ── */
+@media (max-width: 640px) {
+  #admin-dashboard-page {
+    padding: 0.5rem 0.65rem 2rem !important;
+  }
+  
+  /* Compact metric cards grid 2x2 */
+  #admin-order-count-cards,
+  #admin-order-count-cards-skeleton {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+  
+  .admin-stat-card-item {
+    min-height: 78px !important;
+    padding: 0.65rem 0.75rem !important;
+    border-radius: 12px !important;
+  }
+
+  /* Compact low stock banner */
+  .admin-low-stock-box {
+    padding: 0.65rem 0.85rem !important;
+    border-radius: 12px !important;
+  }
+
+  /* Quick Stock & Price Manager modal mobile auto-fit */
+  #quick-stock-manager-modal {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+
+  #quick-stock-manager-modal .stock-manager-card {
+    width: 100% !important;
+    height: 95vh !important;
+    max-height: 95vh !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-bottom: none !important;
+  }
+
+  /* Compact product cards in modal */
+  .stock-product-card {
+    padding: 0.65rem 0.75rem !important;
+    border-radius: 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-stat-card-item {
+    padding: 0.5rem 0.6rem !important;
+  }
+}
+
