@@ -57,6 +57,8 @@ export function AdminLowStockCard(): React.ReactElement {
       window.removeEventListener('catalog:stock-updated', handleStockUpdate);
       window.removeEventListener('storage', handleStockUpdate);
     };
+  }, [load]);
+
   // On-load automatic alert popup for stock managers when low stock exists
   useEffect(() => {
     if (count !== null && count > 0) {

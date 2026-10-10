@@ -272,16 +272,39 @@ type SummaryData = {
   totalOrders: number;
 };
 
-function getTabCount(summary: SummaryData | null, tabValue: OrderStatus | ''): number | null {
-  if (!summary || tabValue === '') return null;
-  const map: Partial<Record<OrderStatus, number>> = {
-    CONFIRMED:  summary.confirmed,
-    PROCESSING: summary.processing,
-    SHIPPED:    summary.shipped,
-    DELIVERED:  summary.delivered,
-    CANCELLED:  summary.cancelled,
-  };
-  return map[tabValue as OrderStatus] ?? null;
+function getTabCount(
+  summary: SummaryData | null,
+  tabValue: OrderStatus | '',
+  totalOrders: number,
+  loadedOrders: AdminOrderListItemDto[],
+): number | null {
+  if (tabValue === '') {
+    if (summary?.totalOrders !== undefined && summary.totalOrders !== null) {
+      return summary.totalOrders;
+    }
+    return totalOrders > 0 ? totalOrders : loadedOrders.length > 0 ? loadedOrders.length : null;
+  }
+
+  const map: Partial<Record<OrderStatus, number>> = summary
+    ? {
+        CONFIRMED:  summary.confirmed,
+        PROCESSING: summary.processing,
+        SHIPPED:    summary.shipped,
+        DELIVERED:  summary.delivered,
+        CANCELLED:  summary.cancelled,
+      }
+    : {};
+
+  if (map[tabValue as OrderStatus] !== undefined && map[tabValue as OrderStatus] !== null) {
+    return map[tabValue as OrderStatus]!;
+  }
+
+  // Fallback count from loaded orders if summary API hasn't loaded yet
+  if (loadedOrders.length > 0) {
+    return loadedOrders.filter((o) => o.status === tabValue).length;
+  }
+
+  return null;
 }
 
 export default function AdminOrdersPage(): React.ReactElement {
@@ -321,17 +344,6 @@ export default function AdminOrdersPage(): React.ReactElement {
     return () => clearTimeout(handler);
   }, [searchQuery, debouncedSearch]);
 
-  // Load summary for tab count badges
-  useEffect(() => {
-    if (!hasViewPermission) return;
-    if (typeof orderApi.adminGetOrderSummary === 'function') {
-      const p = orderApi.adminGetOrderSummary();
-      if (p && typeof p.then === 'function') {
-        p.then(setSummary).catch(() => null);
-      }
-    }
-  }, [hasViewPermission]);
-
   const handleStatusFilter = (status: OrderStatus | '') => {
     setStatusFilter(status);
     setPage(1);
@@ -342,6 +354,7 @@ export default function AdminOrdersPage(): React.ReactElement {
     }
   };
 
+  // High-performance parallelized data loader
   const loadOrders = useCallback(async () => {
     if (!hasViewPermission) {
       setLoading(false);
@@ -350,15 +363,30 @@ export default function AdminOrdersPage(): React.ReactElement {
     setLoading(true);
     setError(null);
     try {
-      const res = await orderApi.adminGetOrders({
-        page,
-        limit,
-        status: statusFilter || undefined,
-        search: debouncedSearch.trim() || undefined,
-      });
-      if (res && Array.isArray(res.orders)) {
-        setOrders(res.orders);
-        setTotal(res.total ?? 0);
+      const [ordersRes, summaryRes] = await Promise.allSettled([
+        orderApi.adminGetOrders({
+          page,
+          limit,
+          status: statusFilter || undefined,
+          search: debouncedSearch.trim() || undefined,
+        }),
+        typeof orderApi.adminGetOrderSummary === 'function'
+          ? orderApi.adminGetOrderSummary()
+          : Promise.resolve(null),
+      ]);
+
+      if (ordersRes.status === 'fulfilled' && ordersRes.value) {
+        const res = ordersRes.value;
+        if (Array.isArray(res.orders)) {
+          setOrders(res.orders);
+          setTotal(res.total ?? res.orders.length);
+        }
+      } else if (ordersRes.status === 'rejected') {
+        throw ordersRes.reason;
+      }
+
+      if (summaryRes.status === 'fulfilled' && summaryRes.value) {
+        setSummary(summaryRes.value);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to fetch admin orders';
@@ -371,12 +399,6 @@ export default function AdminOrdersPage(): React.ReactElement {
   // Refresh orders and summary after quick status change
   const handleOrderStatusChanged = useCallback(() => {
     void loadOrders();
-    if (typeof orderApi.adminGetOrderSummary === 'function') {
-      const p = orderApi.adminGetOrderSummary();
-      if (p && typeof p.then === 'function') {
-        p.then(setSummary).catch(() => null);
-      }
-    }
   }, [loadOrders]);
 
   useEffect(() => {
@@ -472,7 +494,7 @@ export default function AdminOrdersPage(): React.ReactElement {
         <div style={{ display: 'flex', gap: '0.5rem', overflowX: 'auto', paddingBottom: '0.25rem', scrollbarWidth: 'none', marginBottom: '1.25rem' }}>
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.value;
-            const count = getTabCount(summary, tab.value);
+            const count = getTabCount(summary, tab.value, total, orders);
             return (
               <button
                 key={tab.value || 'all'}
