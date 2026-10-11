@@ -3,12 +3,13 @@
  *
  * Provides:
  * 1. 2-Second Rich Harmonic Chime (Web Audio API synthetic chime)
- * 2. Natural Voice Announcement with realistic Indian D2C formatting:
- *    "Hi, Pavan! You received an order of 2 liters of Sesame oil, and 2 liters of Groundnut oil. Start packaging!"
- * 3. Deliberate, clear, medium pace (rate 0.82) with loud & clear pronunciation.
- * 4. Immediate Stop & Dismiss: Instant cancel of speech (`stopOrderSpeech()`) when Admin closes toast or clicks Stop.
- * 5. Sequential Multi-order Queue: Multiple simultaneous orders announced one-by-one with clean pauses.
- * 6. Cross-Window Instant Broadcast: 0ms real-time event sync across tabs.
+ * 2. Natural Voice Announcement with Crystal-Clear Indian D2C pronunciation:
+ *    "Hi Pavan! You received an order for 2 liters of Sesame oil, and 2 liters of Groundnut oil. Start packaging!"
+ * 3. Single-flight Guarantee: Strictly deduplicates orders and announcements (zero duplicate speech).
+ * 4. High-Clarity Voice Selection: Automatically picks the highest-clarity native neural voice with en-US/en-IN fallback.
+ * 5. Instant Stop & Dismiss: Instant cancel of speech (`stopOrderSpeech()`) when Admin closes toast or clicks Mute.
+ * 6. Sequential Multi-order Queue: Multiple simultaneous orders announced one-by-one with clean pauses.
+ * 7. Cross-Window Instant Broadcast: 0ms real-time event sync across tabs without double-triggering.
  */
 
 // Global AudioContext singleton
@@ -102,6 +103,9 @@ export function playTwoSecondChime(): void {
 let speechQueue: string[] = [];
 let isSpeaking = false;
 
+// Global deduplication cache to prevent any order from being announced twice within 30 seconds
+const recentlyAnnouncedOrderKeys = new Set<string>();
+
 /**
  * Instantly stops and clears all currently speaking announcements and queued orders.
  */
@@ -117,6 +121,43 @@ export function stopOrderSpeech(): void {
   }
 }
 
+/**
+ * Picks the highest-clarity, best-pronouncing voice available on the device.
+ * Prioritizes natural/neural English voices so words sound crisp and human.
+ */
+function getBestVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return null;
+
+  // 1. Natural / Neural Indian English voice (e.g. Microsoft Neerja Online / Google हिन्दी / Ravi)
+  const indianNatural = voices.find(
+    (v) =>
+      v.lang.replace('_', '-').toLowerCase() === 'en-in' &&
+      (v.name.includes('Natural') || v.name.includes('Online') || v.name.includes('Neural'))
+  );
+  if (indianNatural) return indianNatural;
+
+  // 2. Standard Indian English voice
+  const indianVoice = voices.find((v) => v.lang.replace('_', '-').toLowerCase() === 'en-in');
+  if (indianVoice) return indianVoice;
+
+  // 3. High quality natural English voices (e.g. Microsoft Jenny / Google US English / Samantha)
+  const premiumEnglish = voices.find(
+    (v) =>
+      v.lang.toLowerCase().startsWith('en') &&
+      (v.name.includes('Natural') || v.name.includes('Online') || v.name.includes('Premium') || v.name.includes('Enhanced'))
+  );
+  if (premiumEnglish) return premiumEnglish;
+
+  // 4. Default English voice
+  const defaultEnglish = voices.find((v) => v.lang.toLowerCase().startsWith('en') && v.default);
+  if (defaultEnglish) return defaultEnglish;
+
+  // 5. Any English voice
+  return voices.find((v) => v.lang.toLowerCase().startsWith('en')) || voices[0] || null;
+}
+
 function processNextSpeech(): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   if (isSpeaking || speechQueue.length === 0) return;
@@ -127,27 +168,23 @@ function processNextSpeech(): void {
   isSpeaking = true;
 
   try {
-    // Ensure synthesis is active
     if (window.speechSynthesis.paused) {
       window.speechSynthesis.resume();
     }
 
     const utterance = new SpeechSynthesisUtterance(nextText);
-    // Medium, deliberate pace (0.84) - NOT hurried, loud and crystal clear
-    utterance.rate = 0.84;
-    utterance.pitch = 1.02;
+    
+    // Medium, clear, natural pace (0.90 is optimal for high intelligibility without sounding robotic or hurried)
+    utterance.rate = 0.90;
+    utterance.pitch = 1.0;
     utterance.volume = 1.0;
-    utterance.lang = 'en-IN';
 
-    // Pick best natural voice (Indian English or high-quality English voice)
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice =
-      voices.find((v) => v.lang === 'en-IN' && (v.name.includes('India') || v.name.includes('Ravi') || v.name.includes('Heera'))) ||
-      voices.find((v) => v.lang === 'en-IN') ||
-      voices.find((v) => v.name.includes('Natural') || v.name.includes('Enhanced')) ||
-      voices.find((v) => v.lang.startsWith('en'));
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
+    const selectedVoice = getBestVoice();
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang;
+    } else {
+      utterance.lang = 'en-IN';
     }
 
     utterance.onend = () => {
@@ -155,7 +192,7 @@ function processNextSpeech(): void {
       // Gentle pause before starting the next order announcement
       setTimeout(() => {
         processNextSpeech();
-      }, 550);
+      }, 500);
     };
 
     utterance.onerror = () => {
@@ -251,6 +288,19 @@ export interface NewOrderAlertItem {
 }
 
 /**
+ * Cleans up and normalizes product names so speech synthesis pronounces them perfectly:
+ * e.g. "Wood Pressed Sesame Oil" -> "Sesame oil"
+ * "Cold Pressed Groundnut Oil" -> "Groundnut oil"
+ */
+function cleanProductNameForSpeech(name: string): string {
+  let cleaned = name.trim();
+  // Strip redundant marketing prefixes for clean speech flow
+  cleaned = cleaned.replace(/^(wood\s*pressed|cold\s*pressed|organic|pure|natural|artisanal)\s+/i, '');
+  cleaned = cleaned.replace(/\s+/g, ' ');
+  return cleaned;
+}
+
+/**
  * Natural voice formatter matching the exact real customer request:
  * "2 liters of Sesame oil, and 2 liters of Groundnut oil"
  * Handles "1 liter", "2 liters", "500 ml", "1 kg", "500 grams", etc. seamlessly.
@@ -262,11 +312,10 @@ export function formatOrderItemsForVoice(items?: OrderItemPreview[]): string {
     .map((it) => {
       const qty = it.quantity || 1;
       const rawVariant = (it.variantName || '').trim();
-      const prodName = it.productName.trim();
+      const prodName = cleanProductNameForSpeech(it.productName);
 
       // Check if variant already contains units like '1L', '1 Liter', '500ml', '1kg'
       if (rawVariant) {
-        // e.g. variant is "1L" or "1 Liter" and qty is 2 -> "two liters of Sesame oil"
         const match = rawVariant.match(/^(\d+(?:\.\d+)?)\s*(l|litre|liter|kg|kilo|ml|gm|g)?/i);
         if (match) {
           const num = parseFloat(match[1] || '1');
@@ -301,10 +350,27 @@ export function formatOrderItemsForVoice(items?: OrderItemPreview[]): string {
 /**
  * Main coordinator: Called when new order(s) are detected.
  * Tells the administrator:
- * "Hi, Pavan! You received an order of 2 liters of Sesame oil, 2 liters of Groundnut oil. Start packaging!"
+ * "Hi Pavan! You received an order for 2 liters of Sesame oil, and 2 liters of Groundnut oil. Start packaging!"
+ * Includes single-flight deduplication to completely eliminate double voices.
  */
 export function triggerNewOrderAlert(newOrders: NewOrderAlertItem[]): void {
   if (!newOrders || newOrders.length === 0) return;
+
+  // Filter out any orders that were already announced within the last 30 seconds
+  const ordersToAnnounce = newOrders.filter((ord) => {
+    const key = ord.orderNumber || ord.id;
+    if (!key) return true;
+    if (recentlyAnnouncedOrderKeys.has(key)) {
+      return false; // Skip already announced order to avoid double voices
+    }
+    recentlyAnnouncedOrderKeys.add(key);
+    setTimeout(() => {
+      recentlyAnnouncedOrderKeys.delete(key);
+    }, 30000);
+    return true;
+  });
+
+  if (ordersToAnnounce.length === 0) return;
 
   const settings = getAudioNotifierSettings();
 
@@ -315,31 +381,29 @@ export function triggerNewOrderAlert(newOrders: NewOrderAlertItem[]): void {
 
   // 2. Prepare announcement text & speech queue
   if (settings.voiceEnabled) {
-    if (newOrders.length === 1 && newOrders[0]) {
-      const order = newOrders[0];
+    if (ordersToAnnounce.length === 1 && ordersToAnnounce[0]) {
+      const order = ordersToAnnounce[0];
       const itemsVoiceText = formatOrderItemsForVoice(order.items);
-      const text = `Hi, Pavan! You received an order of ${itemsVoiceText}. Start packaging!`;
+      const text = `Hi Pavan! You received an order for ${itemsVoiceText}. Start packaging!`;
       setTimeout(() => {
         speakOrderAnnouncement(text);
       }, 500);
-    } else if (newOrders.length <= 4) {
-      // Announce each order one by one sequentially
+    } else if (ordersToAnnounce.length <= 4) {
       setTimeout(() => {
-        speakOrderAnnouncement(`Hi, Pavan! You received ${newOrders.length} new orders.`);
-        newOrders.forEach((order, index) => {
+        speakOrderAnnouncement(`Hi Pavan! You received ${ordersToAnnounce.length} new orders.`);
+        ordersToAnnounce.forEach((order, index) => {
           const itemsVoiceText = formatOrderItemsForVoice(order.items);
           const text = `Order ${index + 1}: ${itemsVoiceText}. Start packaging!`;
           speakOrderAnnouncement(text);
         });
       }, 500);
     } else {
-      // 5+ simultaneous orders: Provide total overview plus top items
-      const totalUnits = newOrders.reduce(
+      const totalUnits = ordersToAnnounce.reduce(
         (acc, ord) => acc + (ord.items?.reduce((s, it) => s + it.quantity, 0) || 1),
         0
       );
-      const firstItems = formatOrderItemsForVoice(newOrders[0]?.items);
-      const text = `Hi, Pavan! You received ${newOrders.length} new orders with ${totalUnits} total items. First order includes ${firstItems}. Start packaging!`;
+      const firstItems = formatOrderItemsForVoice(ordersToAnnounce[0]?.items);
+      const text = `Hi Pavan! You received ${ordersToAnnounce.length} new orders with ${totalUnits} total items. First order includes ${firstItems}. Start packaging!`;
       setTimeout(() => {
         speakOrderAnnouncement(text);
       }, 500);
@@ -348,12 +412,12 @@ export function triggerNewOrderAlert(newOrders: NewOrderAlertItem[]): void {
 
   // 3. Background browser notification if window is hidden
   if (typeof document !== 'undefined' && document.hidden) {
-    const previewSummary = newOrders[0]?.items
-      ? formatOrderItemsForVoice(newOrders[0].items)
-      : `${newOrders.length} orders`;
+    const previewSummary = ordersToAnnounce[0]?.items
+      ? formatOrderItemsForVoice(ordersToAnnounce[0].items)
+      : `${ordersToAnnounce.length} orders`;
     sendBrowserNotification(
-      `🔔 ${newOrders.length} New Order${newOrders.length > 1 ? 's' : ''} Placed!`,
-      `Hi Pavan! Order #${newOrders[0]?.orderNumber}: ${previewSummary}. Start packaging!`,
+      `🔔 ${ordersToAnnounce.length} New Order${ordersToAnnounce.length > 1 ? 's' : ''} Placed!`,
+      `Hi Pavan! Order #${ordersToAnnounce[0]?.orderNumber}: ${previewSummary}. Start packaging!`,
       '/admin/orders'
     );
   }
@@ -372,10 +436,10 @@ try {
 export function broadcastNewOrderPlaced(order: NewOrderAlertItem): void {
   try {
     const payload = { ...order, timestamp: Date.now() };
-    localStorage.setItem('sksa_latest_placed_order', JSON.stringify(payload));
-    window.dispatchEvent(new CustomEvent('orders:new-order-placed', { detail: payload }));
     if (orderChannel) {
       orderChannel.postMessage(payload);
+    } else {
+      localStorage.setItem('sksa_latest_placed_order', JSON.stringify(payload));
     }
   } catch {
     // silent fallback for isolated environments
@@ -385,18 +449,21 @@ export function broadcastNewOrderPlaced(order: NewOrderAlertItem): void {
 export function subscribeToNewOrderEvents(
   callback: (order: NewOrderAlertItem) => void
 ): () => void {
-  const customHandler = (e: Event) => {
-    const customEvent = e as CustomEvent<NewOrderAlertItem>;
-    if (customEvent.detail) {
-      callback(customEvent.detail);
-    }
-  };
-
-  const channelHandler = (e: MessageEvent) => {
-    if (e.data) {
-      callback(e.data);
-    }
-  };
+  // Use ONLY BroadcastChannel when available, falling back to StorageEvent ONLY if BroadcastChannel is missing.
+  // This eliminates the double-firing issue where both storage and channel triggered simultaneously!
+  if (orderChannel) {
+    const channelHandler = (e: MessageEvent) => {
+      if (e.data) {
+        callback(e.data);
+      }
+    };
+    orderChannel.addEventListener('message', channelHandler);
+    return () => {
+      if (orderChannel) {
+        orderChannel.removeEventListener('message', channelHandler);
+      }
+    };
+  }
 
   const storageHandler = (e: StorageEvent) => {
     if (e.key === 'sksa_latest_placed_order' && e.newValue) {
@@ -409,17 +476,8 @@ export function subscribeToNewOrderEvents(
     }
   };
 
-  window.addEventListener('orders:new-order-placed', customHandler);
-  if (orderChannel) {
-    orderChannel.addEventListener('message', channelHandler);
-  }
   window.addEventListener('storage', storageHandler);
-
   return () => {
-    window.removeEventListener('orders:new-order-placed', customHandler);
-    if (orderChannel) {
-      orderChannel.removeEventListener('message', channelHandler);
-    }
     window.removeEventListener('storage', storageHandler);
   };
 }
