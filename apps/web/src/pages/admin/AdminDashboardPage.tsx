@@ -21,6 +21,19 @@ import { AdminOrderCountCards } from '../../components/admin/AdminOrderCountCard
 import { AdminLowStockCard } from '../../components/admin/AdminLowStockCard.js';
 import { AdminRecentOrdersFeed } from '../../components/admin/AdminRecentOrdersFeed.js';
 import { AdminNotificationBell } from '../../components/admin/AdminNotificationBell.js';
+import {
+  triggerNewOrderAlert,
+  playTwoSecondChime,
+  speakOrderAnnouncement,
+  stopOrderSpeech,
+  getAudioNotifierSettings,
+  saveAudioNotifierSettings,
+  unlockAudioContext,
+  subscribeToNewOrderEvents,
+  type NewOrderAlertItem,
+} from '../../utils/orderAudioNotifier.js';
+import { orderApi } from '../../api/orders.js';
+import { OrderStatus } from '@vishkaraa/types';
 
 interface AdminNavCardProps {
   to: string;
@@ -147,6 +160,94 @@ export default function AdminDashboardPage(): React.ReactElement {
   // Storefront content currently has no dedicated permission or feature key in types
   const canViewContent = true;
 
+  const [audioSettings, setAudioSettings] = React.useState(() => getAudioNotifierSettings());
+  const [newOrderAlert, setNewOrderAlert] = React.useState<{ orderNumber: string; text: string } | null>(null);
+  const knownDashboardOrderIdsRef = React.useRef<Set<string>>(new Set());
+  const isInitialLoadRef = React.useRef(true);
+
+  // Cross-Window Instant Order Broadcast Listener (0ms latency)
+  React.useEffect(() => {
+    if (!isOrdersEnabled || !canViewOrders) return;
+
+    const unsubscribe = subscribeToNewOrderEvents((newOrder: NewOrderAlertItem) => {
+      if (newOrder?.orderNumber && !knownDashboardOrderIdsRef.current.has(newOrder.orderNumber)) {
+        knownDashboardOrderIdsRef.current.add(newOrder.orderNumber);
+
+        // Instant voice & audio announcement
+        triggerNewOrderAlert([newOrder]);
+
+        const itemPreview = newOrder.items && newOrder.items.length > 0
+          ? newOrder.items.map((it) => `${it.productName}${it.variantName ? ` ${it.variantName}` : ''} × ${it.quantity}`).join(', ')
+          : 'Items';
+        setNewOrderAlert({
+          orderNumber: newOrder.orderNumber,
+          text: itemPreview,
+        });
+        setTimeout(() => setNewOrderAlert(null), 12000);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [isOrdersEnabled, canViewOrders]);
+
+  // Ultra-fast 6-second polling backup for when placed in other browsers/devices
+  React.useEffect(() => {
+    if (!isOrdersEnabled || !canViewOrders) return;
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await orderApi.adminGetOrders({ page: 1, limit: 10, status: 'CONFIRMED' as OrderStatus });
+        if (res && Array.isArray(res.orders)) {
+          const freshOrders = res.orders.filter(
+            (o) => !knownDashboardOrderIdsRef.current.has(o.id) && !knownDashboardOrderIdsRef.current.has(o.orderNumber)
+          );
+          if (!isInitialLoadRef.current && freshOrders.length > 0) {
+            freshOrders.forEach((o) => {
+              knownDashboardOrderIdsRef.current.add(o.id);
+              knownDashboardOrderIdsRef.current.add(o.orderNumber);
+            });
+
+            const alertPayload: NewOrderAlertItem[] = freshOrders.map((ord) => ({
+              id: ord.id,
+              orderNumber: ord.orderNumber,
+              customerName: ord.customer ? `${ord.customer.firstName} ${ord.customer.lastName}`.trim() : 'Customer',
+              totalAmount: ord.totalAmount,
+              items: ord.items?.map((it) => ({
+                productName: it.productName,
+                variantName: it.variantName,
+                quantity: it.quantity,
+              })),
+            }));
+
+            triggerNewOrderAlert(alertPayload);
+
+            const firstOrd = freshOrders[0];
+            if (firstOrd) {
+              const itemPreview = firstOrd.items && firstOrd.items.length > 0
+                ? firstOrd.items.map((it) => `${it.productName}${it.variantName ? ` ${it.variantName}` : ''} × ${it.quantity}`).join(', ')
+                : 'New items';
+              setNewOrderAlert({
+                orderNumber: firstOrd.orderNumber,
+                text: itemPreview,
+              });
+              setTimeout(() => setNewOrderAlert(null), 12000);
+            }
+          } else {
+            freshOrders.forEach((o) => {
+              knownDashboardOrderIdsRef.current.add(o.id);
+              knownDashboardOrderIdsRef.current.add(o.orderNumber);
+            });
+            isInitialLoadRef.current = false;
+          }
+        }
+      } catch {
+        // silent polling catch
+      }
+    }, 6000);
+
+    return () => clearInterval(interval);
+  }, [isOrdersEnabled, canViewOrders]);
+
   const showQuickActions =
     (isProductsEnabled && (canCreateProduct || canViewProducts)) ||
     (isCategoriesEnabled && canViewCategories) ||
@@ -162,7 +263,7 @@ export default function AdminDashboardPage(): React.ReactElement {
         fontFamily: 'var(--font-family-sans)',
       }}
     >
-      {/* ── Page Title ── */}
+      {/* ── Page Title & Live Audio Notifier Controls ── */}
       <div
         style={{
           marginBottom: 'clamp(0.75rem, 1.8vw, 1.25rem)',
@@ -206,7 +307,179 @@ export default function AdminDashboardPage(): React.ReactElement {
             </span>
           )}
         </div>
+
+        {/* Instant Order Sound & Voice Toggle Bar */}
+        {isOrdersEnabled && canViewOrders && (
+          <div
+            id="dashboard-order-audio-bar"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              background: 'linear-gradient(180deg, #FFFFFF 0%, #FDFCF9 100%)',
+              border: '1.5px solid #E8DFD1',
+              borderRadius: '9999px',
+              padding: '0.25rem 0.55rem',
+              boxShadow: '0 2px 6px rgba(7, 51, 39, 0.03)',
+              flexWrap: 'wrap',
+            }}
+          >
+            <span style={{ fontSize: '0.85rem' }}>🔔</span>
+            <button
+              type="button"
+              id="dashboard-btn-toggle-sound"
+              onClick={() => {
+                unlockAudioContext();
+                const next = !audioSettings.soundEnabled;
+                setAudioSettings((prev) => ({ ...prev, soundEnabled: next }));
+                saveAudioNotifierSettings({ soundEnabled: next });
+              }}
+              style={{
+                padding: '0.16rem 0.45rem',
+                borderRadius: '9999px',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                border: audioSettings.soundEnabled ? '1px solid #10B981' : '1px solid #D1D5DB',
+                background: audioSettings.soundEnabled ? '#ECFDF5' : '#F3F4F6',
+                color: audioSettings.soundEnabled ? '#065F46' : '#6B7280',
+                cursor: 'pointer',
+              }}
+            >
+              {audioSettings.soundEnabled ? '✓ Chime: ON' : '✕ Chime: OFF'}
+            </button>
+
+            <button
+              type="button"
+              id="dashboard-btn-toggle-voice"
+              onClick={() => {
+                unlockAudioContext();
+                const next = !audioSettings.voiceEnabled;
+                setAudioSettings((prev) => ({ ...prev, voiceEnabled: next }));
+                saveAudioNotifierSettings({ voiceEnabled: next });
+              }}
+              style={{
+                padding: '0.16rem 0.45rem',
+                borderRadius: '9999px',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                border: audioSettings.voiceEnabled ? '1px solid #8B5CF6' : '1px solid #D1D5DB',
+                background: audioSettings.voiceEnabled ? '#F5F3FF' : '#F3F4F6',
+                color: audioSettings.voiceEnabled ? '#6D28D9' : '#6B7280',
+                cursor: 'pointer',
+              }}
+            >
+              {audioSettings.voiceEnabled ? '✓ Voice: ON' : '✕ Voice: OFF'}
+            </button>
+
+            <button
+              type="button"
+              id="dashboard-btn-test-sound"
+              onClick={() => {
+                unlockAudioContext();
+                playTwoSecondChime();
+                if (audioSettings.voiceEnabled) {
+                  setTimeout(() => {
+                    speakOrderAnnouncement(
+                      'Hi, Pavan! You received an order of 2 liters of Sesame oil, and 2 liters of Groundnut oil. Start packaging!'
+                    );
+                  }, 450);
+                }
+              }}
+              style={{
+                padding: '0.18rem 0.55rem',
+                borderRadius: '9999px',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #073327 0%, #0F4D3A 100%)',
+                color: '#FFFFFF',
+                border: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              🔊 Test
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* ── Real-Time Order Toast Alert for Dashboard ── */}
+      {newOrderAlert && (
+        <div
+          id="dashboard-realtime-order-toast"
+          style={{
+            background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+            border: '1.5px solid #10B981',
+            borderRadius: '14px',
+            padding: '0.75rem 1rem',
+            marginBottom: '0.95rem',
+            color: '#065F46',
+            fontWeight: 700,
+            fontSize: '0.875rem',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            boxShadow: '0 4px 16px rgba(16, 185, 129, 0.2)',
+            animation: 'pulse 1.5s infinite',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <span style={{ fontSize: '1.25rem' }}>⚡</span>
+            <span>
+              <strong>New Order #{newOrderAlert.orderNumber}:</strong> {newOrderAlert.text}
+            </span>
+            <Link
+              to={`/admin/orders`}
+              style={{
+                color: '#047857',
+                textDecoration: 'underline',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                marginLeft: '0.35rem',
+              }}
+            >
+              View Order →
+            </Link>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={() => {
+                stopOrderSpeech();
+              }}
+              style={{
+                background: '#FEE2E2',
+                border: '1px solid #FECACA',
+                color: '#991B1B',
+                cursor: 'pointer',
+                fontWeight: 700,
+                fontSize: '0.74rem',
+                padding: '0.18rem 0.55rem',
+                borderRadius: '9999px',
+              }}
+            >
+              🔇 Mute
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopOrderSpeech();
+                setNewOrderAlert(null);
+              }}
+              aria-label="Dismiss dashboard order alert"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#065F46',
+                cursor: 'pointer',
+                fontWeight: 800,
+                fontSize: '1rem',
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Live Order Status Cards (Phase 1 Command Center) ── */}
       {isOrdersEnabled && canViewOrders && <AdminOrderCountCards />}

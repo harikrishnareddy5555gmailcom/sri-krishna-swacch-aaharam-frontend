@@ -15,6 +15,7 @@ import type {
   ShippingAddressInput,
 } from '@vishkaraa/types';
 import { CheckoutIssueCode, CheckoutStatus, PaymentStatus } from '@vishkaraa/types';
+import { broadcastNewOrderPlaced } from '../utils/orderAudioNotifier.js';
 
 export type PaymentResultState =
   | 'IDLE'
@@ -629,6 +630,22 @@ export default function CheckoutPage(): React.ReactElement {
                     orderNumber: orderData.orderNumber,
                     message: 'Order placed and confirmed successfully! You can now view your order in My Orders.',
                   });
+
+                  // Real-time broadcast to Admin Dashboard and Orders page
+                  try {
+                    broadcastNewOrderPlaced({
+                      orderNumber: orderData.orderNumber,
+                      customerName: (session.shippingAddress?.name || user?.firstName || 'Customer').trim(),
+                      totalAmount: orderData.totalPaise ?? attempt.amount,
+                      items: session.items?.map((it) => ({
+                        productName: it.productName,
+                        variantName: it.variantName,
+                        quantity: it.quantity,
+                      })),
+                    });
+                  } catch {
+                    // non-blocking
+                  }
                 } else {
                   setPaymentResultState('PENDING_VERIFICATION');
                   setPaymentStatusMessage(
@@ -714,6 +731,22 @@ export default function CheckoutPage(): React.ReactElement {
               orderNumber: orderData.orderNumber,
               message: 'Order placed and confirmed successfully! You can now view your order in My Orders.',
             });
+
+            // Real-time broadcast to Admin Dashboard and Orders page
+            try {
+              broadcastNewOrderPlaced({
+                orderNumber: orderData.orderNumber,
+                customerName: (session.shippingAddress?.name || user?.firstName || 'Customer').trim(),
+                totalAmount: orderData.totalPaise ?? attempt.amount,
+                items: session.items?.map((it) => ({
+                  productName: it.productName,
+                  variantName: it.variantName,
+                  quantity: it.quantity,
+                })),
+              });
+            } catch {
+              // non-blocking
+            }
           } else {
             setPaymentResultState('PENDING_VERIFICATION');
             setPaymentStatusMessage('Payment verified, awaiting backend order confirmation...');

@@ -120,6 +120,7 @@ export default function ProductDetailPage(): React.ReactElement {
   const [addErrorMessage, setAddErrorMessage] = useState<string | null>(null);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [isMainImgLoaded, setIsMainImgLoaded] = useState(false);
 
   const isVariantOutOfStock = Boolean(
     product?.isOutOfStock ||
@@ -127,6 +128,11 @@ export default function ProductDetailPage(): React.ReactElement {
     ((selectedVariant as any)?.availableStock !== undefined && (selectedVariant as any).availableStock <= 0)
   );
   const productVideoUrl = typeof product?.metadata?.['videoUrl'] === 'string' ? product.metadata['videoUrl'].trim() : '';
+
+  // Reset main image loaded status when switching images for smooth shimmer
+  useEffect(() => {
+    setIsMainImgLoaded(false);
+  }, [activeImageIndex, selectedVariant?.id]);
 
   // Monitor scroll to display bottom sticky purchase bar
   useEffect(() => {
@@ -619,7 +625,10 @@ export default function ProductDetailPage(): React.ReactElement {
                   borderRadius: 'var(--radius-2xl)',
                   border: '1.5px solid #E8DFD1',
                   overflow: 'hidden',
-                  height: '460px',
+                  height: '520px',
+                  minHeight: '480px',
+                  maxHeight: '580px',
+                  aspectRatio: '4 / 5',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -631,17 +640,38 @@ export default function ProductDetailPage(): React.ReactElement {
               >
                 {currentImage ? (
                   <>
+                    {!isMainImgLoaded && (
+                      <div
+                        className="pdp-img-shimmer"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          background: 'linear-gradient(90deg, #F3ECE0 0%, #FFFDF9 50%, #F3ECE0 100%)',
+                          backgroundSize: '200% 100%',
+                          animation: 'sksa-shimmer 1.2s infinite ease-in-out',
+                          zIndex: 1,
+                        }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <img
                       id="pdp-main-image"
                       src={currentImage.url}
                       alt={currentImage.altText ?? product.name}
+                      loading="eager"
+                      decoding="async"
+                      {...({ fetchPriority: 'high' } as any)}
+                      onLoad={() => setIsMainImgLoaded(true)}
                       style={{
                         width: '100%',
                         height: '100%',
                         objectFit: 'contain',
-                        padding: '1.5rem',
+                        padding: '0.85rem',
+                        opacity: isMainImgLoaded ? 1 : 0,
                         transition: 'opacity 0.2s ease, transform 0.2s ease',
                         cursor: 'zoom-in',
+                        position: 'relative',
+                        zIndex: 2,
                       }}
                       title="Tap to view full screen & zoom photo"
                     />
@@ -1649,7 +1679,9 @@ export default function ProductDetailPage(): React.ReactElement {
             position: static !important;
           }
           .pdp-main-image-wrap {
-            height: clamp(260px, 68vw, 380px) !important;
+            height: clamp(380px, 105vw, 490px) !important;
+            min-height: 380px !important;
+            aspect-ratio: 4 / 5 !important;
           }
           .sticky-pdp-bar {
             bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;

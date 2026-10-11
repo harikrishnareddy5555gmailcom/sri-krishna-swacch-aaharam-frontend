@@ -11,7 +11,7 @@ import { useWishlist } from '../wishlist/WishlistContext.js';
 import { Header, Footer, Breadcrumbs } from '../components/index.js';
 import { useCurrency } from '../context/CurrencyContext.js';
 import { BrandLogo } from '../components/BrandLogo.js';
-import { SmartProductImage } from '../components/SmartProductImage.js';
+import { SmartProductImage, preloadProductImage } from '../components/SmartProductImage.js';
 import {
   WishlistHeartIcon,
   ColdPressedAllIcon,
@@ -31,7 +31,10 @@ export default function CatalogPage(): React.ReactElement {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [isFiltering, setIsFiltering] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const allCatalogProductsRef = useRef<PublicProductListItem[]>([]);
+  const isInitialLoading = loading && products.length === 0;
 
   // Filters & query states (synced with URL)
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
@@ -206,9 +209,30 @@ export default function CatalogPage(): React.ReactElement {
     };
   }, []);
 
+  // ─── 4b. Pre-warm Catalog Pool & Image Cache for Instant Filtering ─────────
+  useEffect(() => {
+    getPublicProducts({ page: 1, limit: 50 })
+      .then((res) => {
+        if (res?.data) {
+          allCatalogProductsRef.current = res.data;
+          // Pre-warm browser image cache for zero delay rendering
+          res.data.forEach((p) => {
+            if (p.primaryImage?.url) {
+              preloadProductImage(p.primaryImage.url);
+            }
+          });
+        }
+      })
+      .catch(() => {});
+  }, [stockSyncVersion]);
+
   // ─── 5. Fetch Products (Server-Side Filter, Search & Sort) ───────────────────
   useEffect(() => {
-    setLoading(true);
+    if (products.length === 0) {
+      setLoading(true);
+    } else {
+      setIsFiltering(true);
+    }
     setError(null);
     const requestId = ++latestRequestIdRef.current;
 
@@ -224,9 +248,27 @@ export default function CatalogPage(): React.ReactElement {
       .then((res) => {
         if (!res) return;
         if (requestId !== latestRequestIdRef.current) return; // Prevent race conditions
-        setProducts(res.data || []);
+        const fetchedProducts = res.data || [];
+        setProducts(fetchedProducts);
         setTotal(res.total || 0);
         setTotalPages(res.totalPages || 1);
+
+        // Pre-warm images of fetched products
+        fetchedProducts.forEach((p) => {
+          if (p.primaryImage?.url) {
+            preloadProductImage(p.primaryImage.url);
+          }
+        });
+
+        // Compute "You may also like" products immediately from catalog pool
+        if (selectedCategoryIds.length > 0 && !debouncedSearch.trim()) {
+          const matchedIds = new Set(fetchedProducts.map((p) => p.id));
+          const pool = allCatalogProductsRef.current.length > 0 ? allCatalogProductsRef.current : fetchedProducts;
+          const others = pool.filter((p) => !matchedIds.has(p.id)).slice(0, 8);
+          setOtherProducts(others);
+        } else {
+          setOtherProducts([]);
+        }
       })
       .catch((err: Error) => {
         if (requestId !== latestRequestIdRef.current) return;
@@ -238,14 +280,15 @@ export default function CatalogPage(): React.ReactElement {
       .finally(() => {
         if (requestId === latestRequestIdRef.current) {
           setLoading(false);
+          setIsFiltering(false);
         }
       });
   }, [selectedCategoryIds, debouncedSearch, sortBy, page, stockSyncVersion]);
 
-  // ─── 5b. Fetch Related & Trending Products (Flipkart / Amazon Discovery) ───
+  // ─── 5b. Fetch Related & Trending Products (Search Discovery) ───
   useEffect(() => {
     // When searching: fetch related products and trending/other products
-    if (!loading && debouncedSearch.trim() !== '') {
+    if (!isInitialLoading && debouncedSearch.trim() !== '') {
       getPublicProducts({ page: 1, limit: 16 })
         .then((res) => {
           if (res?.data) {
@@ -278,25 +321,7 @@ export default function CatalogPage(): React.ReactElement {
       setRelatedProducts([]);
       setTrendingProducts([]);
     }
-
-    // When category filter is active (selectedCategoryIds.length > 0):
-    // Fetch remaining products from other categories to display below the selected category items (Indian marketplace experience)
-    if (!loading && selectedCategoryIds.length > 0 && !debouncedSearch.trim()) {
-      getPublicProducts({ page: 1, limit: 12 })
-        .then((res) => {
-          if (res?.data) {
-            const matchedIds = new Set(products.map((p) => p.id));
-            const others = res.data.filter((p) => !matchedIds.has(p.id));
-            setOtherProducts(others);
-          }
-        })
-        .catch(() => {
-          setOtherProducts([]);
-        });
-    } else if (!debouncedSearch.trim()) {
-      setOtherProducts([]);
-    }
-  }, [loading, products, debouncedSearch, selectedCategoryIds]);
+  }, [isInitialLoading, products, debouncedSearch]);
 
   // ─── Filter Interaction Handlers ─────────────────────────────────────────────
 

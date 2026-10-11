@@ -90,6 +90,26 @@ export interface PublicProductsParams {
   sortBy?: CatalogSortOption | undefined;
 }
 
+const productsClientCache = new Map<string, { data: any; timestamp: number }>();
+const PRODUCTS_CLIENT_CACHE_TTL_MS = 60_000; // 60 seconds
+
+const productDetailClientCache = new Map<string, { data: PublicProductDetailDto; timestamp: number }>();
+const PRODUCT_DETAIL_CLIENT_CACHE_TTL_MS = 60_000; // 60 seconds
+
+export function clearProductsClientCache(): void {
+  productsClientCache.clear();
+  productDetailClientCache.clear();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('catalog:stock-updated', clearProductsClientCache);
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'sksa_stock_last_updated') {
+      clearProductsClientCache();
+    }
+  });
+}
+
 /**
  * List active products with pagination, multi-category filter, search, and server-side sorting.
  */
@@ -131,14 +151,38 @@ export async function getPublicProducts(params?: PublicProductsParams): Promise<
     if (trimmed) qs.set('sortBy', trimmed);
   }
   const query = qs.toString() ? `?${qs.toString()}` : '';
-  return publicGet(`/catalog/products${query}`);
+  const cacheKey = `products:${query}`;
+
+  const cached = productsClientCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < PRODUCTS_CLIENT_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const result = await publicGet<{
+    data: PublicProductListItem[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  }>(`/catalog/products${query}`);
+
+  productsClientCache.set(cacheKey, { data: result, timestamp: Date.now() });
+  return result;
 }
 
 /**
  * Get a public product detail by slug (active variants and media).
  */
 export async function getPublicProductBySlug(slug: string): Promise<PublicProductDetailDto> {
-  return publicGet<PublicProductDetailDto>(`/catalog/products/${slug}`);
+  const cacheKey = `product:${slug}`;
+  const cached = productDetailClientCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < PRODUCT_DETAIL_CLIENT_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const result = await publicGet<PublicProductDetailDto>(`/catalog/products/${slug}`);
+  productDetailClientCache.set(cacheKey, { data: result, timestamp: Date.now() });
+  return result;
 }
 
 // ─── Admin Catalog API ──────────────────────────────────────────────────────

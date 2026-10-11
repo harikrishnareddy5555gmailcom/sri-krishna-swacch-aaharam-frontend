@@ -7,9 +7,12 @@ import {
   triggerNewOrderAlert,
   playTwoSecondChime,
   speakOrderAnnouncement,
+  stopOrderSpeech,
   getAudioNotifierSettings,
   saveAudioNotifierSettings,
   unlockAudioContext,
+  subscribeToNewOrderEvents,
+  type NewOrderAlertItem,
 } from '../../utils/orderAudioNotifier.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -536,7 +539,32 @@ export default function AdminOrdersPage(): React.ReactElement {
     return Array.from(itemMap.values()).sort((a, b) => b.quantity - a.quantity).slice(0, 5);
   }, [orders]);
 
-  // Background Auto-Poller for Real-time New Orders (12-second interval)
+  // Real-Time Instant Broadcast Listener (0ms latency across tabs/windows)
+  useEffect(() => {
+    if (!hasViewPermission) return;
+
+    const unsubscribe = subscribeToNewOrderEvents((newOrder: NewOrderAlertItem) => {
+      if (newOrder?.orderNumber && !knownOrderIdsRef.current.has(newOrder.orderNumber)) {
+        knownOrderIdsRef.current.add(newOrder.orderNumber);
+
+        // Instant voice & audio announcement
+        triggerNewOrderAlert([newOrder]);
+
+        const itemPreview = newOrder.items && newOrder.items.length > 0
+          ? newOrder.items.map((it) => `${it.productName}${it.variantName ? ` ${it.variantName}` : ''} × ${it.quantity}`).join(', ')
+          : 'Items';
+        setNewOrderBanner(`⚡ Just Placed! #${newOrder.orderNumber}: ${itemPreview}`);
+        setTimeout(() => setNewOrderBanner(null), 12000);
+
+        // Immediately refresh the orders list and summary counts
+        void loadOrders();
+      }
+    });
+
+    return () => unsubscribe();
+  }, [hasViewPermission, loadOrders]);
+
+  // Background Auto-Poller for Real-time New Orders (5-second ultra-responsive interval)
   useEffect(() => {
     if (!hasViewPermission) return;
 
@@ -544,33 +572,54 @@ export default function AdminOrdersPage(): React.ReactElement {
       try {
         const res = await orderApi.adminGetOrders({ page: 1, limit: 10, status: 'CONFIRMED' as OrderStatus });
         if (res && Array.isArray(res.orders)) {
-          const freshOrders = res.orders.filter((o) => !knownOrderIdsRef.current.has(o.id));
+          const freshOrders = res.orders.filter(
+            (o) => !knownOrderIdsRef.current.has(o.id) && !knownOrderIdsRef.current.has(o.orderNumber)
+          );
           if (!isInitialLoadRef.current && freshOrders.length > 0) {
             // Register IDs so alert doesn't re-trigger
-            freshOrders.forEach((o) => knownOrderIdsRef.current.add(o.id));
+            freshOrders.forEach((o) => {
+              knownOrderIdsRef.current.add(o.id);
+              knownOrderIdsRef.current.add(o.orderNumber);
+            });
 
-            // Trigger 2-second dual-harmonic chime + natural voice announcement!
-            triggerNewOrderAlert(freshOrders);
+            // Map to rich voice format with variant details
+            const alertPayload: NewOrderAlertItem[] = freshOrders.map((ord) => ({
+              id: ord.id,
+              orderNumber: ord.orderNumber,
+              customerName: ord.customer ? `${ord.customer.firstName} ${ord.customer.lastName}`.trim() : 'Customer',
+              totalAmount: ord.totalAmount,
+              items: ord.items?.map((it) => ({
+                productName: it.productName,
+                variantName: it.variantName,
+                quantity: it.quantity,
+              })),
+            }));
+
+            // Trigger audio chime + natural sequential voice announcement!
+            triggerNewOrderAlert(alertPayload);
 
             const firstOrd = freshOrders[0];
             if (firstOrd) {
               const itemPreview = firstOrd.items && firstOrd.items.length > 0
-                ? firstOrd.items.map((it: { productName: string; quantity: number }) => `${it.productName} × ${it.quantity}`).join(', ')
+                ? firstOrd.items.map((it) => `${it.productName}${it.variantName ? ` ${it.variantName}` : ''} × ${it.quantity}`).join(', ')
                 : 'New items';
               setNewOrderBanner(`🔔 New Order #${firstOrd.orderNumber} placed: ${itemPreview}`);
-              setTimeout(() => setNewOrderBanner(null), 8000);
+              setTimeout(() => setNewOrderBanner(null), 10000);
             }
 
             // Silently reload current view to show the new card immediately
             void loadOrders();
           } else {
-            freshOrders.forEach((o) => knownOrderIdsRef.current.add(o.id));
+            freshOrders.forEach((o) => {
+              knownOrderIdsRef.current.add(o.id);
+              knownOrderIdsRef.current.add(o.orderNumber);
+            });
           }
         }
       } catch {
         // Silent polling catch
       }
-    }, 12000);
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [hasViewPermission, loadOrders]);
@@ -722,7 +771,9 @@ export default function AdminOrdersPage(): React.ReactElement {
               playTwoSecondChime();
               if (audioSettings.voiceEnabled) {
                 setTimeout(() => {
-                  speakOrderAnnouncement('New order received! Groundnut oil 2 liters, 2 bottles.');
+                  speakOrderAnnouncement(
+                    'Hi, Pavan! You received an order of 2 liters of Sesame oil, and 2 liters of Groundnut oil. Start packaging!'
+                  );
                 }, 450);
               }
             }}
@@ -765,13 +816,47 @@ export default function AdminOrdersPage(): React.ReactElement {
               animation: 'pulse 1.5s infinite',
             }}
           >
-            <span>{newOrderBanner}</span>
-            <button
-              onClick={() => setNewOrderBanner(null)}
-              style={{ background: 'none', border: 'none', color: '#065F46', cursor: 'pointer', fontWeight: 800 }}
-            >
-              ✕
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+              <span>{newOrderBanner}</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+              <button
+                type="button"
+                onClick={() => {
+                  stopOrderSpeech();
+                }}
+                style={{
+                  background: '#FEE2E2',
+                  border: '1px solid #FECACA',
+                  color: '#991B1B',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  fontSize: '0.74rem',
+                  padding: '0.18rem 0.55rem',
+                  borderRadius: '9999px',
+                }}
+              >
+                🔇 Mute
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  stopOrderSpeech();
+                  setNewOrderBanner(null);
+                }}
+                aria-label="Dismiss order alert"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#065F46',
+                  cursor: 'pointer',
+                  fontWeight: 800,
+                  fontSize: '1rem',
+                }}
+              >
+                ✕
+              </button>
+            </div>
           </div>
         )}
 
